@@ -1,3 +1,3 @@
--keepclasseswithmembernames class com.rockiestar.beancore.android.python.PythonService {
+-keepclasseswithmembernames class io.github.mikechongcan.superbean.android.python.PythonService {
     native <methods>;
 }

@@ -1,10 +1,10 @@
 plugins { id 'com.android.application' }
 
 android {
-    namespace 'com.rockiestar.beancore.sample'
+    namespace 'io.github.mikechongcan.superbean.sample'
     compileSdk 36
     defaultConfig {
-        applicationId = rootProject.qaBuild ? 'com.rockiestar.beancore.sample.qa' : 'com.rockiestar.beancore.sample'
+        applicationId = rootProject.qaBuild ? 'io.github.mikechongcan.superbean.sample.qa' : 'io.github.mikechongcan.superbean.sample'
         minSdk 24
         targetSdk 36
         versionCode 1

@@ -1,7 +1,7 @@
-use beancore_api::*;
-use beancore_plugin::{Body, Message};
-use beancore_types::Entry;
 use std::sync::Mutex;
+use superbean_api::*;
+use superbean_plugin::{Body, Message};
+use superbean_types::Entry;
 
 const IMPLICIT: &str = include_str!("../../../tests/ledgers/edit/EDIT-1-good.bean");
 const SCOPED: &str = include_str!("../../../tests/ledgers/edit/EDIT-2-good.bean");

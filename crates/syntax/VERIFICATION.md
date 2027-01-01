@@ -8,14 +8,14 @@ Run from the repository root into an empty temporary directory:
 
 ```sh
 export CARGO_TARGET_DIR="$PWD/target/syntax" CARGO_BUILD_JOBS=6
-cargo build --release --locked -p beancore-conformance
-cargo test --locked -p beancore-syntax -p beancore-conformance
-cargo run --release --locked -p beancore-syntax --example throughput
+cargo build --release --locked -p superbean-conformance
+cargo test --locked -p superbean-syntax -p superbean-conformance
+cargo run --release --locked -p superbean-syntax --example throughput
 dir=$(mktemp -d)
 cd tools/baseline
 uv sync --locked
 .venv/bin/python gen_syntax.py 42 --count 20000 --output "$dir" --baseline-counts > "$dir/counts.json"
-.venv/bin/python compare.py "$CARGO_TARGET_DIR/release/beancore-conformance" --mode parse "$dir"/*.bean
+.venv/bin/python compare.py "$CARGO_TARGET_DIR/release/superbean-conformance" --mode parse "$dir"/*.bean
 cd ../../crates/syntax
 for t in parse format; do
     mkdir -p "fuzz/corpus/$t"
@@ -35,8 +35,8 @@ done
 
 ## Layering Notes
 
-- The baseline file API returns directives sorted by `(date, type, lineno)`. `beancore-syntax` preserves source order; `beancore-conformance` sorts before comparing.
-- `document` paths remain verbatim in `beancore-syntax` and are resolved relative to the containing file's directory by the engine.
-- `beancore-syntax` records active account root names at each usage site; root validity is checked by the engine.
+- The baseline file API returns directives sorted by `(date, type, lineno)`. `superbean-syntax` preserves source order; `superbean-conformance` sorts before comparing.
+- `document` paths remain verbatim in `superbean-syntax` and are resolved relative to the containing file's directory by the engine.
+- `superbean-syntax` records active account root names at each usage site; root validity is checked by the engine.
 - `allow_pipe_separator` applies only to subsequent transactions and emits `DeprecatedError`. `allow_deprecated_none_for_tags_and_links` does not convert empty sets to `null`. `long_string_maxlines` does not restrict the current parse. `display_precision` overrides observed precision at end of file.
 - Division by zero in ledger expressions emits a diagnostic in Rust instead of crashing (the baseline exited 139 on `1 / 0 USD`). Default limits: expression depth 48, tokens per logical line / lines per directive body 65,536, inherited data expansion budget 64 MiB.

@@ -1,5 +1,5 @@
-use beancore_engine::*;
-use beancore_types::*;
+use superbean_engine::*;
+use superbean_types::*;
 #[test]
 fn inc_1_wrong_answers_missing_and_cancel() {
     let mut l = Load::new(Request::new("/main", ["/"]));
@@ -26,7 +26,7 @@ fn pipe_7_commit_then_failure_then_continue() {
         let Step::NeedPlugin { mut message } = l.step() else {
             panic!()
         };
-        let beancore_plugin::Body::Run(r) = message.body else {
+        let superbean_plugin::Body::Run(r) = message.body else {
             panic!()
         };
         assert_eq!(r.config.as_deref(), (i == 0).then_some(""));
@@ -38,12 +38,12 @@ fn pipe_7_commit_then_failure_then_continue() {
         s.entries.reverse();
         s.options.title = "new".into();
         message.body = if i == 1 {
-            beancore_plugin::Body::Failure {
+            superbean_plugin::Body::Failure {
                 message: "failed".into(),
                 traceback: String::new(),
             }
         } else {
-            beancore_plugin::Body::Success(Box::new(s))
+            superbean_plugin::Body::Success(Box::new(s))
         };
         l.resume_plugin(message).unwrap();
     }
@@ -154,7 +154,7 @@ fn opt_5_input_hash_and_invalid_encoding() {
 }
 #[test]
 fn pipe_1_2_5_documents_then_plugin_then_pad() {
-    use beancore_plugin::Body;
+    use superbean_plugin::Body;
     let mut l = Load::new(Request::new("/main", ["/"]));
     let Step::NeedFile { id, .. } = l.step() else {
         panic!()
@@ -220,7 +220,7 @@ fn pipe_1_2_5_documents_then_plugin_then_pad() {
 
 #[test]
 fn val_10_worker_reads_are_authorized_and_handles_freeze() {
-    use beancore_plugin::{Body, Message};
+    use superbean_plugin::{Body, Message};
     let mut l = Load::new(Request::new("/book/main", ["/book"]));
     let Step::NeedFile { id, .. } = l.step() else {
         panic!()
@@ -351,14 +351,14 @@ fn ops_3_price_cutoff_excludes_endpoint() {
 }
 #[test]
 fn pipe_7_cancel_during_booking_and_worker_poll() {
-    let p = beancore_syntax::parse(
+    let p = superbean_syntax::parse(
         "m",
         b"2000-01-01 open Assets:A\n2000-01-02 open Assets:B\n",
         Default::default(),
     );
     let mut count = 0;
     let token = Cancel::default();
-    let result = beancore_booking::book_with_check(&p.directives, &p.options, || {
+    let result = superbean_booking::book_with_check(&p.directives, &p.options, || {
         count += 1;
         if count == 2 {
             token.cancel()
@@ -369,13 +369,16 @@ fn pipe_7_cancel_during_booking_and_worker_poll() {
     use std::sync::atomic::{AtomicBool, Ordering};
     struct Waiting(Cancel, AtomicBool);
     impl PluginRunner for Waiting {
-        fn send(&self, msg: beancore_plugin::Message) -> Result<(), String> {
-            if matches!(msg.body, beancore_plugin::Body::Cancel) {
+        fn send(&self, msg: superbean_plugin::Message) -> Result<(), String> {
+            if matches!(msg.body, superbean_plugin::Body::Cancel) {
                 self.1.store(true, Ordering::Relaxed);
             }
             Ok(())
         }
-        fn poll(&self, _: std::time::Duration) -> Result<Option<beancore_plugin::Message>, String> {
+        fn poll(
+            &self,
+            _: std::time::Duration,
+        ) -> Result<Option<superbean_plugin::Message>, String> {
             self.0.cancel();
             Ok(None)
         }

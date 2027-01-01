@@ -1,9 +1,9 @@
 /.build/
 /Artifacts/
-/Sources/Beancore/Generated.swift
-/Sample/BeancoreSample.xcodeproj/
+/Sources/Superbean/Generated.swift
+/Sample/SuperbeanSample.xcodeproj/
 /Sample/TestResources/
-/Sources/BeancoreWithPython/Generated.swift
-/Sources/BeancoreWithPython/LedgerFolder.swift
-/Sample/BeancoreSampleQA.xcodeproj/
-/Sample/BeancoreMacSmoke.xcodeproj/
+/Sources/SuperbeanWithPython/Generated.swift
+/Sources/SuperbeanWithPython/LedgerFolder.swift
+/Sample/SuperbeanSampleQA.xcodeproj/
+/Sample/SuperbeanMacSmoke.xcodeproj/

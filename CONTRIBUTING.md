@@ -1,10 +1,10 @@
 # Contributing
 
-Thank you for contributing to `beancore`.
+Thank you for contributing to `superbean`.
 
 ## Clean-Room & License Policy (Required)
 
-`beancore` is dual-licensed under **MIT OR Apache-2.0**. To keep the project permissively licensed and embeddable in any open-source or commercial software:
+`superbean` is dual-licensed under **MIT OR Apache-2.0**. To keep the project permissively licensed and embeddable in any open-source or commercial software:
 
 - **Do not** open, copy, paste, or translate implementation code or test suites from `beancount` (GPL-2.0), `beanquery` (GPL-2.0), or `rustledger` (GPL-3.0).
 - Derive behavior strictly from public documentation and external black-box runs of the baseline binaries.

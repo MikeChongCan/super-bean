@@ -1,6 +1,6 @@
-use beancore_engine::{Child, Failure, FileData, FileSource, PluginRunner, Request, load};
-use beancore_plugin::{Body, Message};
 use std::{collections::BTreeSet, sync::Mutex, time::Duration};
+use superbean_engine::{Child, Failure, FileData, FileSource, PluginRunner, Request, load};
+use superbean_plugin::{Body, Message};
 
 struct Probe<'a> {
     entry: &'a str,

@@ -9,7 +9,7 @@ import {
   type Kind,
   type Snapshot,
   type UnresolvedPosting,
-} from '@rockiestar/beancore';
+} from 'superbean';
 const text = '2020-01-01 open Assets:A\n';
 const snapshot: Snapshot = await loadLedger({
   entry: 'main.bean',

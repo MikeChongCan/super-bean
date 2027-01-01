@@ -1,5 +1,5 @@
-import uniffi.beancore_uniffi.*
-import uniffi.beancore_uniffi.Operation
+import uniffi.superbean_uniffi.*
+import uniffi.superbean_uniffi.Operation
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit

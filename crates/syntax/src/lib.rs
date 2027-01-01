@@ -6,7 +6,6 @@ mod money;
 mod settings;
 use Field::{Known, Missing};
 use Kind as K;
-use beancore_types::*;
 pub use edit::replace_changed_fields;
 pub use format::*;
 pub use lexer::{Kind, Line, Token, Tree, invalid_token, lex, symbol_name};
@@ -14,6 +13,7 @@ use std::{
     collections::{BTreeMap, BTreeSet},
     sync::Arc,
 };
+use superbean_types::*;
 
 #[derive(Clone, Copy, Debug)]
 pub struct Limits {

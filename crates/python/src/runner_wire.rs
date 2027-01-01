@@ -1,7 +1,7 @@
 //! Compact transport between the Rust worker and the Python runner.
-use beancore_plugin::{Body, File, PluginState, Request};
-use beancore_types::{Diagnostic, Directive, Entry, Options, Posting};
 use serde::{Deserialize, Serialize, Serializer, ser::SerializeSeq};
+use superbean_plugin::{Body, File, PluginState, Request};
+use superbean_types::{Diagnostic, Directive, Entry, Options, Posting};
 
 #[derive(Serialize)]
 struct RunnerRequest<'a> {

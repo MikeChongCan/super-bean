@@ -1,5 +1,4 @@
 use super::{read_packet, write_packet};
-use beancore_plugin::{Body, Message, PluginRunner};
 use std::{
     io::Read,
     path::PathBuf,
@@ -10,6 +9,7 @@ use std::{
     },
     time::{Duration, Instant},
 };
+use superbean_plugin::{Body, Message, PluginRunner};
 
 enum Watch {
     Start(Instant),
@@ -74,12 +74,12 @@ impl Runner {
     fn spawn(&self, load: u64) -> Result<Process, String> {
         let mut cmd = Command::new(&self.executable);
         cmd.args(&self.paths)
-            .env("BEANCORE_LEDGER_PATHS", "pipe")
+            .env("SUPERBEAN_LEDGER_PATHS", "pipe")
             .env_remove("PYTHONPATH")
-            .env_remove("BEANCORE_SEED")
+            .env_remove("SUPERBEAN_SEED")
             .env(
                 "PYTHONHOME",
-                std::env::var_os("BEANCORE_PYTHON_HOME")
+                std::env::var_os("SUPERBEAN_PYTHON_HOME")
                     .unwrap_or_else(|| env!("BC_PYTHON_HOME").into()),
             )
             .env("PYTHONNOUSERSITE", "1")
@@ -92,13 +92,13 @@ impl Runner {
         if let Some(root) = self
             .executable
             .parent()
-            .filter(|p| p.join("beancore.version").is_file())
+            .filter(|p| p.join("superbean.version").is_file())
         {
             cmd.env("PYTHONHOME", root.join("python"))
-                .env("BEANCORE_COMPAT", root.join("compat"));
+                .env("SUPERBEAN_COMPAT", root.join("compat"));
         }
         if let Some(seed) = self.seed {
-            cmd.env("BEANCORE_SEED", seed.to_string());
+            cmd.env("SUPERBEAN_SEED", seed.to_string());
         }
         let mut child = cmd.spawn().map_err(|e| e.to_string())?;
         let mut stdin = child.stdin.take().unwrap();

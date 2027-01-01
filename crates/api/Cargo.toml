@@ -1,5 +1,5 @@
 [package]
-name = "beancore-api"
+name = "superbean-api"
 description = "The one public interface"
 version.workspace = true
 edition.workspace = true
@@ -12,11 +12,11 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-beancore-types.workspace = true
-beancore-engine.workspace = true
-beancore-query.workspace = true
-beancore-syntax.workspace = true
-beancore-plugin.workspace = true
-beancore-booking.workspace = true
+superbean-types.workspace = true
+superbean-engine.workspace = true
+superbean-query.workspace = true
+superbean-syntax.workspace = true
+superbean-plugin.workspace = true
+superbean-booking.workspace = true
 sha2 = "0.11"
 unicode-normalization = "0.1"

@@ -1,7 +1,7 @@
 //! Operations on the sorted, booked state.
 use super::*;
 use ErrorCode::{Balance, Pad, Validation};
-use beancore_booking::{Tolerances, check_balance};
+use superbean_booking::{Tolerances, check_balance};
 
 fn zero() -> Decimal {
     "0".parse().expect("zero")
@@ -279,7 +279,7 @@ pub fn balance(s: &mut PluginState, cancel: &Cancel) -> Result<(), Failure> {
 pub(crate) fn balance_partial(
     s: &mut PluginState,
     cancel: &Cancel,
-    partial: &[beancore_booking::Unresolved],
+    partial: &[superbean_booking::Unresolved],
 ) -> Result<(), Failure> {
     if !partial.is_empty() {
         let mut missing = std::collections::HashMap::<_, Vec<_>>::new();
@@ -427,7 +427,7 @@ pub fn validate(s: &mut PluginState, cancel: &Cancel) -> Result<(), Failure> {
 pub(crate) fn validate_partial(
     s: &mut PluginState,
     cancel: &Cancel,
-    partial: &[beancore_booking::Unresolved],
+    partial: &[superbean_booking::Unresolved],
 ) -> Result<(), Failure> {
     s.diagnostics
         .extend(validation_groups(s, cancel, partial)?.into_iter().flatten());
@@ -438,7 +438,7 @@ pub(crate) fn validate_partial(
 pub fn validation_groups(
     s: &PluginState,
     cancel: &Cancel,
-    partial: &[beancore_booking::Unresolved],
+    partial: &[superbean_booking::Unresolved],
 ) -> Result<[Vec<Diagnostic>; 7], Failure> {
     let mut opened = BTreeSet::new();
     let mut closed = BTreeSet::new();
@@ -508,7 +508,7 @@ pub fn validation_groups(
                         }
                     }
                 }
-                let residual = beancore_booking::residual(&tx.postings)?;
+                let residual = superbean_booking::residual(&tx.postings)?;
                 if !residual.is_empty()
                     && !check_balance(&tx.postings, &booked_tolerances(tx, &s.options)?)?
                 {
@@ -607,7 +607,7 @@ fn booked_tolerances(tx: &Transaction, o: &Options) -> Result<Tolerances, Decima
             meta: p.meta.clone(),
         })
         .collect();
-    beancore_booking::infer_tolerances(&ps, o)
+    superbean_booking::infer_tolerances(&ps, o)
 }
 
 pub(crate) fn discard_plugin_metadata(entries: &mut [Directive], diagnostics: &mut [Diagnostic]) {
@@ -641,7 +641,7 @@ pub(crate) fn apply_plugin_partial(
     entries: Vec<Directive>,
     options: &mut Options,
     config: Option<&str>,
-    unresolved: &[beancore_booking::Unresolved],
+    unresolved: &[superbean_booking::Unresolved],
 ) -> plugins::Output {
     let count = entries.len();
     let (mut entries, mut errors) = match module {
@@ -653,7 +653,7 @@ pub(crate) fn apply_plugin_partial(
         }
         _ => plugin.run(entries, options, config),
     }?;
-    if let Err((source, reason)) = beancore_plugin::check_plugin_output(&entries, &errors, options)
+    if let Err((source, reason)) = superbean_plugin::check_plugin_output(&entries, &errors, options)
     {
         discard_plugin_metadata(&mut entries, &mut errors);
         return Err(match source {

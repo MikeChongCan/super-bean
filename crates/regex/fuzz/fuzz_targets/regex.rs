@@ -1,6 +1,6 @@
 #![no_main]
 //! Input: one flag byte, then pattern, subject and replacement separated by NUL.
-use beancore_regex::Regex;
+use superbean_regex::Regex;
 use libfuzzer_sys::fuzz_target;
 
 type Groups = Option<((usize, usize), Vec<Option<String>>)>;

@@ -1,13 +1,13 @@
 include: project.yml
-name: BeancoreSampleQA
+name: SuperbeanSampleQA
 targets:
-  BeancoreSample:
+  SuperbeanSample:
     sources:
       - path: TestResources/Fixtures
         type: folder
     settings:
       base:
-        SWIFT_ACTIVE_COMPILATION_CONDITIONS: '$(inherited) BEANCORE_FIXTURES'
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: '$(inherited) SUPERBEAN_FIXTURES'
     postBuildScripts:
       - name: Install fixture extension
         script: '"$PROJECT_DIR/../Scripts/install-fixture-extension"'

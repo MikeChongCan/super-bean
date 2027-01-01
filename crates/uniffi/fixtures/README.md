@@ -36,9 +36,9 @@ To run locally on desktop:
 
 ```sh
 eval "$(scripts/python-env)"
-export BEANCORE_QA_FIXTURES="$PWD/target/mobile/qa-data"
-export BEANCORE_WORKER="$PWD/target/release/beancore-worker"
+export SUPERBEAN_QA_FIXTURES="$PWD/target/mobile/qa-data"
+export SUPERBEAN_WORKER="$PWD/target/release/superbean-worker"
 cargo run --locked --manifest-path crates/uniffi/fixtures/Cargo.toml --example desktop
 ```
 
-Use separate `CARGO_TARGET_DIR` values for the root workspace and this manifest. On macOS, add CPython's `lib/` directory to `DYLD_LIBRARY_PATH`. Optionally set `BEANCORE_QA_REPORT` to write the JSON report to disk.
+Use separate `CARGO_TARGET_DIR` values for the root workspace and this manifest. On macOS, add CPython's `lib/` directory to `DYLD_LIBRARY_PATH`. Optionally set `SUPERBEAN_QA_REPORT` to write the JSON report to disk.

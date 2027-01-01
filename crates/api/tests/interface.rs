@@ -1,4 +1,4 @@
-use beancore_api::*;
+use superbean_api::*;
 #[test]
 fn k1_load_edit() {
     let s = "2000-01-01 open Assets:A\n";

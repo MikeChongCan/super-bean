@@ -143,7 +143,7 @@ def run(entries,opts):
     app.on('console', (msg) => {
       if (msg.type() === 'error') console.error(msg.text().slice(0, 300));
     });
-    await example(app, url, process.env.BEANCORE_WEB_SCREENSHOTS);
+    await example(app, url, process.env.SUPERBEAN_WEB_SCREENSHOTS);
     assert(await app.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     console.log('Example and offline reload passed');
     await app.close();

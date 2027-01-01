@@ -1,4 +1,4 @@
-import BeancoreWithPython
+import SuperbeanWithPython
 import Foundation
 
 // MOBILE-19. Hold the shared host only while the second load tries to prestart it.
@@ -33,10 +33,10 @@ struct MacSmoke {
             let errors = try await result.diagnostics(start: 0, count: .max)
             let table = try await result.query("SELECT narration FROM #transactions", today: "2026-01-03")
             guard errors.isEmpty, table.rows.count == 2, table.text.contains("Lunch · Python") else {
-                print("BEANCORE macOS sample plugin failed: \(errors)")
+                print("SUPERBEAN macOS sample plugin failed: \(errors)")
                 exit(1)
             }
         }
-        print("BEANCORE macOS plugin PASS")
+        print("SUPERBEAN macOS plugin PASS")
     }
 }

@@ -1,4 +1,4 @@
-use beancore_syntax::{Limits, parse};
+use superbean_syntax::{Limits, parse};
 fn main() {
     let text="2026-01-01 * \"Example\" \"Purchase\" #test\n  Expenses:Food  12.34 USD\n  Assets:Cash  -12.34 USD\n".repeat(10000);
     let mut times = [0; 11];

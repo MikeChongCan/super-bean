@@ -1,4 +1,4 @@
-"""Pipe into cargo test -p beancore-regex --release differential -- --ignored."""
+"""Pipe into cargo test -p superbean-regex --release differential -- --ignored."""
 import argparse
 import json
 import random

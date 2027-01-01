@@ -18,8 +18,8 @@ mod nounused;
 mod onecommodity;
 mod sellgains;
 mod unique_prices;
-use beancore_types::*;
 use std::collections::{BTreeMap, BTreeSet};
+use superbean_types::*;
 
 pub type Output = Result<(Vec<Directive>, Vec<Diagnostic>), String>;
 pub type Native = fn(Vec<Directive>, &mut Options, Option<&str>) -> Output;

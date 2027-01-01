@@ -15,7 +15,7 @@ work="$android/build/native"
 release="$android/build/generated/release"
 qa="$android/build/generated/qa"
 artifacts="$android/build/artifacts"
-cache="${RUNNER_TOOL_CACHE:-$work/cache}/beancore-android"
+cache="${RUNNER_TOOL_CACHE:-$work/cache}/superbean-android"
 mkdir -p "$work" "$cache"
 rm -rf "$release" "$qa" "$artifacts"
 mkdir -p "$artifacts" "$release/core/libs" "$release/python/libs/arm64-v8a"
@@ -72,7 +72,7 @@ prefix="$python_work/android/prefix"
     llvm-strip Modules/_decimal.*.so
 )
 python3 "$android/package-python.py" "$python_work/host/python" "$prefix/lib/python3.15" \
-    "$python_work"/cross/Modules/_decimal.*.so "$root/crates/python/compat" "$release/python/assets/beancore-python"
+    "$python_work"/cross/Modules/_decimal.*.so "$root/crates/python/compat" "$release/python/assets/superbean-python"
 
 mobile="$root/crates/uniffi/mobile"
 lib="$release/python/libs/arm64-v8a"
@@ -87,10 +87,10 @@ build_worker() {
         cargo build --manifest-path "$mobile/Cargo.toml" --locked --release \
         --features "$features" --target aarch64-linux-android
     "$cc" -shared -O3 -Wl,-z,max-page-size=16384 -Wl,--no-undefined \
-        -o "$destination/libbeancore_python_android.so" \
-        "$android/python/native/worker.c" "$CARGO_TARGET_DIR/aarch64-linux-android/release/libbeancore_mobile.a" \
+        -o "$destination/libsuperbean_python_android.so" \
+        "$android/python/native/worker.c" "$CARGO_TARGET_DIR/aarch64-linux-android/release/libsuperbean_mobile.a" \
         -L"$destination" -lpython3.15 -llog -landroid -ldl -lm
-    "$bin/llvm-strip" "$destination/libbeancore_python_android.so"
+    "$bin/llvm-strip" "$destination/libsuperbean_python_android.so"
 }
 
 build_worker "$lib" python
@@ -101,20 +101,20 @@ build_core() {
     local target abi args=("$@")
     cargo build --locked --release "${args[@]}" --features bindgen
     "$CARGO_TARGET_DIR/release/bindgen" generate \
-        "$CARGO_TARGET_DIR/release/libbeancore_uniffi.so" -n -o "$dest/kotlin" -l kotlin
+        "$CARGO_TARGET_DIR/release/libsuperbean_uniffi.so" -n -o "$dest/kotlin" -l kotlin
     for target in aarch64-linux-android x86_64-linux-android; do
         if [[ $target == aarch64* ]]; then abi=arm64-v8a; else abi=x86_64; fi
         cargo build --locked --release --lib "${args[@]}" --target "$target"
         mkdir -p "$dest/core/libs/$abi"
-        cp "$CARGO_TARGET_DIR/$target/release/libbeancore_uniffi.so" "$dest/core/libs/$abi/"
+        cp "$CARGO_TARGET_DIR/$target/release/libsuperbean_uniffi.so" "$dest/core/libs/$abi/"
     done
 }
 
-build_core "$release" -p beancore-uniffi
+build_core "$release" -p superbean-uniffi
 "$gradle" -p "$android" --no-daemon --max-workers=6 \
     :core:publishReleasePublicationToMavenRepository :python:publishReleasePublicationToMavenRepository \
     :core:testDebugUnitTest :python:testDebugUnitTest :sample:assembleRelease
-cp "$android/sample/build/outputs/apk/release/sample-release.apk" "$artifacts/beancore-sample.apk"
+cp "$android/sample/build/outputs/apk/release/sample-release.apk" "$artifacts/superbean-sample.apk"
 cp -R "$android/build/maven" "$artifacts/maven"
 
 if (( release_only )); then
@@ -132,12 +132,12 @@ else
         -I"$src/Include" -I"$python_work/cross" -I"$xxhash/deps/xxhash" \
         "$xxhash/src/_xxhash.c" "$xxhash/deps/xxhash/xxhash.c" -L"$lib" -lpython3.15 \
         -o "$fixture_stage/plugins/xxhash/_xxhash.so"
-    python3 -m zipfile -c "$qa/qa/assets/beancore-fixtures.zip" "$fixture_stage"
+    python3 -m zipfile -c "$qa/qa/assets/superbean-fixtures.zip" "$fixture_stage"
     rm -rf "$fixture_stage"
 
     build_core "$qa" --manifest-path "$root/crates/uniffi/fixtures/Cargo.toml"
-    "$gradle" -p "$android" --no-daemon --max-workers=6 -PbeancoreQa=true :sample:assembleDebug
-    cp "$android/sample/build/outputs/apk/debug/sample-debug.apk" "$artifacts/beancore-qa.apk"
+    "$gradle" -p "$android" --no-daemon --max-workers=6 -PsuperbeanQa=true :sample:assembleDebug
+    cp "$android/sample/build/outputs/apk/debug/sample-debug.apk" "$artifacts/superbean-qa.apk"
     python3 "$android/verify-packages.py" "$artifacts"
 fi
 zipalign="$(find "$ANDROID_HOME/build-tools" -name zipalign | sort -V | tail -1)"

@@ -156,164 +156,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "beancore-api"
-version = "0.1.1"
-dependencies = [
- "beancore-booking",
- "beancore-engine",
- "beancore-plugin",
- "beancore-query",
- "beancore-syntax",
- "beancore-types",
- "sha2",
- "unicode-normalization",
-]
-
-[[package]]
-name = "beancore-booking"
-version = "0.1.1"
-dependencies = [
- "beancore-types",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "beancore-cli"
-version = "0.1.1"
-dependencies = [
- "beancore-api",
- "beancore-python",
- "chrono",
- "clap",
- "same-file",
- "serde_json",
- "tempfile",
-]
-
-[[package]]
-name = "beancore-conformance"
-version = "0.1.1"
-dependencies = [
- "beancore-api",
- "beancore-booking",
- "beancore-engine",
- "beancore-python",
- "beancore-syntax",
- "beancore-types",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "beancore-engine"
-version = "0.1.1"
-dependencies = [
- "beancore-booking",
- "beancore-plugin",
- "beancore-regex",
- "beancore-syntax",
- "beancore-types",
- "chrono",
- "md5",
- "unicode-general-category",
-]
-
-[[package]]
-name = "beancore-plugin"
-version = "0.1.1"
-dependencies = [
- "beancore-types",
- "rmp-serde",
- "serde",
- "serde_bytes",
-]
-
-[[package]]
-name = "beancore-python"
-version = "0.1.1"
-dependencies = [
- "beancore-booking",
- "beancore-engine",
- "beancore-plugin",
- "beancore-syntax",
- "beancore-types",
- "pyo3",
- "pyo3-build-config",
- "pythonize",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "beancore-query"
-version = "0.1.1"
-dependencies = [
- "beancore-booking",
- "beancore-regex",
- "beancore-syntax",
- "beancore-types",
- "chrono",
- "md5",
- "num-bigint",
- "num-traits",
- "regex",
- "serde_json",
-]
-
-[[package]]
-name = "beancore-regex"
-version = "0.1.1"
-dependencies = [
- "regex",
- "serde_json",
- "unicode-ident",
- "unicode_names2",
-]
-
-[[package]]
-name = "beancore-syntax"
-version = "0.1.1"
-dependencies = [
- "beancore-types",
- "regex",
- "sha2",
-]
-
-[[package]]
-name = "beancore-types"
-version = "0.1.1"
-dependencies = [
- "indexmap",
- "num-bigint",
- "serde",
-]
-
-[[package]]
-name = "beancore-uniffi"
-version = "0.1.1"
-dependencies = [
- "beancore-api",
- "thiserror",
- "uniffi",
-]
-
-[[package]]
-name = "beancore-wasm"
-version = "0.1.1"
-dependencies = [
- "beancore-api",
- "beancore-booking",
- "beancore-engine",
- "beancore-plugin",
- "beancore-syntax",
- "beancore-types",
- "serde",
- "serde_json",
- "wasm-bindgen",
-]
-
-[[package]]
 name = "bitflags"
 version = "2.13.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1179,6 +1021,164 @@ name = "strsim"
 version = "0.11.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
+
+[[package]]
+name = "superbean-api"
+version = "0.1.1"
+dependencies = [
+ "sha2",
+ "superbean-booking",
+ "superbean-engine",
+ "superbean-plugin",
+ "superbean-query",
+ "superbean-syntax",
+ "superbean-types",
+ "unicode-normalization",
+]
+
+[[package]]
+name = "superbean-booking"
+version = "0.1.1"
+dependencies = [
+ "serde",
+ "serde_json",
+ "superbean-types",
+]
+
+[[package]]
+name = "superbean-cli"
+version = "0.1.1"
+dependencies = [
+ "chrono",
+ "clap",
+ "same-file",
+ "serde_json",
+ "superbean-api",
+ "superbean-python",
+ "tempfile",
+]
+
+[[package]]
+name = "superbean-conformance"
+version = "0.1.1"
+dependencies = [
+ "serde",
+ "serde_json",
+ "superbean-api",
+ "superbean-booking",
+ "superbean-engine",
+ "superbean-python",
+ "superbean-syntax",
+ "superbean-types",
+]
+
+[[package]]
+name = "superbean-engine"
+version = "0.1.1"
+dependencies = [
+ "chrono",
+ "md5",
+ "superbean-booking",
+ "superbean-plugin",
+ "superbean-regex",
+ "superbean-syntax",
+ "superbean-types",
+ "unicode-general-category",
+]
+
+[[package]]
+name = "superbean-plugin"
+version = "0.1.1"
+dependencies = [
+ "rmp-serde",
+ "serde",
+ "serde_bytes",
+ "superbean-types",
+]
+
+[[package]]
+name = "superbean-python"
+version = "0.1.1"
+dependencies = [
+ "pyo3",
+ "pyo3-build-config",
+ "pythonize",
+ "serde",
+ "serde_json",
+ "superbean-booking",
+ "superbean-engine",
+ "superbean-plugin",
+ "superbean-syntax",
+ "superbean-types",
+]
+
+[[package]]
+name = "superbean-query"
+version = "0.1.1"
+dependencies = [
+ "chrono",
+ "md5",
+ "num-bigint",
+ "num-traits",
+ "regex",
+ "serde_json",
+ "superbean-booking",
+ "superbean-regex",
+ "superbean-syntax",
+ "superbean-types",
+]
+
+[[package]]
+name = "superbean-regex"
+version = "0.1.1"
+dependencies = [
+ "regex",
+ "serde_json",
+ "unicode-ident",
+ "unicode_names2",
+]
+
+[[package]]
+name = "superbean-syntax"
+version = "0.1.1"
+dependencies = [
+ "regex",
+ "sha2",
+ "superbean-types",
+]
+
+[[package]]
+name = "superbean-types"
+version = "0.1.1"
+dependencies = [
+ "indexmap",
+ "num-bigint",
+ "serde",
+]
+
+[[package]]
+name = "superbean-uniffi"
+version = "0.1.1"
+dependencies = [
+ "superbean-api",
+ "thiserror",
+ "uniffi",
+]
+
+[[package]]
+name = "superbean-wasm"
+version = "0.1.1"
+dependencies = [
+ "serde",
+ "serde_json",
+ "superbean-api",
+ "superbean-booking",
+ "superbean-engine",
+ "superbean-plugin",
+ "superbean-syntax",
+ "superbean-types",
+ "wasm-bindgen",
+]
 
 [[package]]
 name = "syn"

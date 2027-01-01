@@ -1,12 +1,12 @@
 //! Typed Beancount queries over a booked snapshot.
 pub mod parser;
 mod scalar;
-use beancore_types::*;
 use num_bigint::{BigInt, Sign};
 use std::{
     collections::{BTreeMap, BTreeSet},
     sync::Arc,
 };
+use superbean_types::*;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Error {
     pub kind: &'static str,

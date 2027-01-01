@@ -1,12 +1,12 @@
-use beancore_engine::plugins::lookup;
-use beancore_types::*;
+use superbean_engine::plugins::lookup;
+use superbean_types::*;
 fn apply(id: u8, kind: &str) -> (Vec<Directive>, Vec<Diagnostic>) {
     let path = format!("../../tests/ledgers/plugins/PLUG-{id}-{kind}.bean");
     let s = std::fs::read_to_string(&path).unwrap();
     let mut args = s.lines().next().unwrap().split('"').skip(1).step_by(2);
     let plugin = lookup(args.next().unwrap()).unwrap();
-    let mut p = beancore_syntax::parse(&path, s.as_bytes(), Default::default());
-    let b = beancore_booking::book(&p.directives, &p.options);
+    let mut p = superbean_syntax::parse(&path, s.as_bytes(), Default::default());
+    let b = superbean_booking::book(&p.directives, &p.options);
     plugin(b.directives, &mut p.options, args.next()).unwrap()
 }
 #[test]
@@ -108,8 +108,8 @@ fn plug_21_22_unsupported_configs_request_python() {
     ] {
         let module = format!("beancount.plugins.{name}");
         assert!(matches!(
-            beancore_engine::plugins::resolve(&module, Some(config)),
-            beancore_engine::plugins::Resolution::NeedsPython
+            superbean_engine::plugins::resolve(&module, Some(config)),
+            superbean_engine::plugins::Resolution::NeedsPython
         ));
         let err =
             lookup(&module).unwrap()(vec![], &mut Options::default(), Some(config)).unwrap_err();
@@ -128,8 +128,8 @@ fn plug_21_python_literal_forms() {
         ("{'kind': [2 - 0j]}", "2"),
     ] {
         let ledger = format!("2000-01-01 commodity USD\n  kind: {metadata}\n");
-        let parsed = beancore_syntax::parse("case.bean", ledger.as_bytes(), Default::default());
-        let booked = beancore_booking::book(&parsed.directives, &parsed.options);
+        let parsed = superbean_syntax::parse("case.bean", ledger.as_bytes(), Default::default());
+        let booked = superbean_booking::book(&parsed.directives, &parsed.options);
         assert_eq!(booked.directives.len(), 1);
         assert!(
             run(booked.directives, &mut Options::default(), Some(config))
@@ -150,7 +150,7 @@ fn plug_21_python_literal_forms() {
 
 #[test]
 fn plug_21_22_load_reports_python_requirement_and_continues() {
-    use beancore_engine::load_string;
+    use superbean_engine::load_string;
     let ledger = r#"plugin "beancount.plugins.commodity_attr" "dict(kind=['stock'])"
 plugin "beancount.plugins.onecommodity" "(?<=^)Income:"
 plugin "beancount.plugins.check_average_cost" "1 / 100"
@@ -182,7 +182,7 @@ fn re_1_fixed_count_lazy_filters() {
             1,
         ),
     ] {
-        let snapshot = beancore_engine::load_string(ledger).unwrap();
+        let snapshot = superbean_engine::load_string(ledger).unwrap();
         assert_eq!(snapshot.errors().len(), count);
         for e in snapshot.errors() {
             assert_eq!((e.class(), e.source.line), ("OneCommodityError", 7));
@@ -199,8 +199,8 @@ fn re_1_native_patterns_without_python() {
     ] {
         let module = format!("beancount.plugins.{name}");
         assert!(matches!(
-            beancore_engine::plugins::resolve(&module, Some(config)),
-            beancore_engine::plugins::Resolution::Native(_)
+            superbean_engine::plugins::resolve(&module, Some(config)),
+            superbean_engine::plugins::Resolution::Native(_)
         ));
         let (_, issues) =
             lookup(&module).unwrap()(vec![], &mut Options::default(), Some(config)).unwrap();
@@ -208,8 +208,8 @@ fn re_1_native_patterns_without_python() {
     }
 }
 
-fn check_incomplete_opens(text: &str) -> beancore_engine::Snapshot {
-    let snapshot = beancore_engine::load_string(text).unwrap();
+fn check_incomplete_opens(text: &str) -> superbean_engine::Snapshot {
+    let snapshot = superbean_engine::load_string(text).unwrap();
     let opens: Vec<_> = snapshot
         .entries()
         .iter()

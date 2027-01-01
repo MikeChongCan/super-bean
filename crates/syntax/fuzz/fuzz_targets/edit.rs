@@ -1,6 +1,6 @@
 #![no_main]
 //! Input: one byte that selects a directive, then the ledger.
-use beancore_syntax::*;
+use superbean_syntax::*;
 use libfuzzer_sys::fuzz_target;
 
 fn directives(parsed: &ParseResult) -> Vec<Option<String>> {

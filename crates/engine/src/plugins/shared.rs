@@ -37,10 +37,10 @@ pub(super) fn check_scenarios(
     expected: &[(&str, i64)],
 ) {
     for (contents, expected) in [(good, &[][..]), (bad, expected)] {
-        let mut parsed = beancore_syntax::parse("probe.bean", contents, Default::default());
+        let mut parsed = superbean_syntax::parse("probe.bean", contents, Default::default());
         assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
         parsed.directives.sort_by_key(ParsedDirective::sort_key);
-        let booked = beancore_booking::book(&parsed.directives, &parsed.options);
+        let booked = superbean_booking::book(&parsed.directives, &parsed.options);
         assert!(booked.diagnostics.is_empty(), "{:?}", booked.diagnostics);
         let (entries, diagnostics) =
             run(booked.directives.clone(), &mut parsed.options, None).unwrap();
@@ -98,11 +98,11 @@ pub(super) fn truthy(value: &Value) -> bool {
     }
 }
 
-pub(super) struct AccountRegex(beancore_regex::Regex);
+pub(super) struct AccountRegex(superbean_regex::Regex);
 
 impl AccountRegex {
     pub(super) fn new(pattern: &str) -> Result<Self, String> {
-        beancore_regex::Regex::new(pattern, false)
+        superbean_regex::Regex::new(pattern, false)
             .map(Self)
             .map_err(|e| e.to_string())
     }

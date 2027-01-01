@@ -19,9 +19,9 @@ def _offline(name: str) -> NoReturn:
 
 def _dispatch(op, **request):
     try:
-        from _beancore import dispatch
+        from _superbean import dispatch
     except ModuleNotFoundError as exc:
-        if exc.name != "_beancore":
+        if exc.name != "_superbean":
             raise
         _offline(request.get("name", op))
     return json.loads(dispatch(json.dumps(dict(op=op, **request))))
@@ -197,7 +197,7 @@ def load(source, *, file: bool, **options) -> tuple[list, list, dict]:
     entries, errors, opts = _decode_triple(
         _dispatch("load", source=source, file=file, options=options)
     )
-    from _beancore import standalone
+    from _superbean import standalone
 
     if standalone():
         opts["input_hash"] = loader.compute_input_hash(opts["include"])

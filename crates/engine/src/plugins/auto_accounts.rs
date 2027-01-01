@@ -6,7 +6,7 @@ pub fn run(entries: Vec<Directive>, _: &mut Options, config: Option<&str>) -> Ou
 pub(crate) fn run_partial(
     mut entries: Vec<Directive>,
     config: Option<&str>,
-    unresolved: &[beancore_booking::Unresolved],
+    unresolved: &[superbean_booking::Unresolved],
 ) -> Output {
     if config.is_some() {
         return Err("auto_accounts takes no configuration".into());

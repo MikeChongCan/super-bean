@@ -45,17 +45,17 @@ NPM_PERMISSIVE_LICENSES = frozenset(
 )
 
 CORE_CRATES = (
-    "beancore-types",
-    "beancore-regex",
-    "beancore-syntax",
-    "beancore-booking",
-    "beancore-plugin",
-    "beancore-query",
-    "beancore-engine",
-    "beancore-api",
-    "beancore-cli",
-    "beancore-wasm",
-    "beancore-python",
+    "superbean-types",
+    "superbean-regex",
+    "superbean-syntax",
+    "superbean-booking",
+    "superbean-plugin",
+    "superbean-query",
+    "superbean-engine",
+    "superbean-api",
+    "superbean-cli",
+    "superbean-wasm",
+    "superbean-python",
 )
 
 STANDALONE_MANIFESTS = (

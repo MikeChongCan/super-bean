@@ -4,12 +4,12 @@ mod native;
 mod operations;
 #[cfg(feature = "json-worker")]
 mod runner_wire;
-use beancore_plugin::{Body, Request};
 use pyo3::{exceptions::PyRuntimeError, prelude::*};
 use std::cell::RefCell;
+use superbean_plugin::{Body, Request};
 
 #[pymodule]
-fn _beancore(m: &Bound<'_, PyModule>) -> PyResult<()> {
+fn _superbean(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(standalone, m)?)?;
     m.add_function(wrap_pyfunction!(dispatch, m)?)
 }
@@ -72,14 +72,14 @@ fn local_files(body: Body) -> Result<Body, String> {
 
 fn invoke(py: Python<'_>, request: Request) -> PyResult<Body> {
     let modules = py.import("sys")?.getattr("modules")?;
-    let module = if modules.contains("_beancore_runner")? {
-        modules.get_item("_beancore_runner")?
+    let module = if modules.contains("_superbean_runner")? {
+        modules.get_item("_superbean_runner")?
     } else {
         PyModule::from_code(
             py,
             &std::ffi::CString::new(include_str!("runner.py"))?,
             c"runner.py",
-            c"_beancore_runner",
+            c"_superbean_runner",
         )?
         .into_any()
     };
@@ -110,9 +110,9 @@ fn failure(py: Python<'_>, e: PyErr) -> Body {
 }
 
 mod host;
-use beancore_plugin::{MAX_FRAME, Message, decode, encode, encode_reply};
 pub use host::Runner;
 use std::io::{Read, Write};
+use superbean_plugin::{MAX_FRAME, Message, decode, encode, encode_reply};
 
 /// Blocking endpoint. Each call exchanges exactly one BCPL packet.
 pub trait Transport {
@@ -175,12 +175,12 @@ pub fn serve<T: Transport + 'static>(transport: T) -> Result<(), String> {
 /// Initialize CPython once in a dedicated desktop process.
 pub fn initialize(paths: Vec<std::path::PathBuf>, seed: Option<u64>) -> PyResult<()> {
     EMBEDDED.store(true, std::sync::atomic::Ordering::Relaxed);
-    pyo3::append_to_inittab!(_beancore);
+    pyo3::append_to_inittab!(_superbean);
     Python::initialize();
     Python::attach(|py| {
         let sys = py.import("sys")?;
         let path = sys.getattr("path")?;
-        let compat = std::env::var_os("BEANCORE_COMPAT")
+        let compat = std::env::var_os("SUPERBEAN_COMPAT")
             .unwrap_or_else(|| concat!(env!("CARGO_MANIFEST_DIR"), "/compat").into());
         let os = py.import("os")?;
         path.call_method1("insert", (0, os.call_method1("fsdecode", (compat,))?))?;
@@ -199,5 +199,5 @@ pub fn initialize(paths: Vec<std::path::PathBuf>, seed: Option<u64>) -> PyResult
 /// Register the compat bridge before the mobile host initializes isolated CPython.
 pub fn register_mobile() {
     EMBEDDED.store(true, std::sync::atomic::Ordering::Relaxed);
-    pyo3::append_to_inittab!(_beancore);
+    pyo3::append_to_inittab!(_superbean);
 }

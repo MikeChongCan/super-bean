@@ -4,7 +4,7 @@ use std::process::{Command, Stdio};
 
 #[test]
 fn dir_1_stream_flushes_and_recovers_after_unsupported_modes() {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_beancore-conformance"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_superbean-conformance"))
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()

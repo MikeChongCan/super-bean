@@ -12,7 +12,7 @@ pub(crate) fn run_partial(
     entries: Vec<Directive>,
     options: &mut Options,
     config: Option<&str>,
-    unresolved: &[beancore_booking::Unresolved],
+    unresolved: &[superbean_booking::Unresolved],
 ) -> Output {
     // With a configuration, both functions must report their own LoadError.
     if config.is_some() {

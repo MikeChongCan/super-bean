@@ -1,6 +1,6 @@
 #![no_main]
 
-use beancore_types::{Amount, Cost, Date, Directive, Entry, Options, Posting, Source, Transaction};
+use superbean_types::{Amount, Cost, Date, Directive, Entry, Options, Posting, Source, Transaction};
 use libfuzzer_sys::fuzz_target;
 use std::sync::OnceLock;
 
@@ -84,7 +84,7 @@ fuzz_target!(|bytes: &[u8]| {
         (ledger(today), Options::default(), today)
     });
     let sql = String::from_utf8_lossy(bytes);
-    if let Ok(output) = beancore_query::execute(&sql, entries, options, *today) {
+    if let Ok(output) = superbean_query::execute(&sql, entries, options, *today) {
         assert!(
             output
                 .rows

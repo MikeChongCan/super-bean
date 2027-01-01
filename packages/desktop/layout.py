@@ -7,9 +7,9 @@ expected = {
     "compat",
     "licenses",
     "python",
-    "beancore.version",
-    "beancore" + suffix,
-    "beancore-worker" + suffix,
+    "superbean.version",
+    "superbean" + suffix,
+    "superbean-worker" + suffix,
 }
 if suffix:
     expected.update(p.name for p in (root / "python").glob("*.dll"))

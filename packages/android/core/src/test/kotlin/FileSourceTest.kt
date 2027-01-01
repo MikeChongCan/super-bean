@@ -1,4 +1,4 @@
-package com.rockiestar.beancore.android
+package io.github.mikechongcan.superbean.android
 
 import java.nio.file.Files
 import org.junit.Assert.*

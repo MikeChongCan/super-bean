@@ -1,7 +1,7 @@
-use beancore_query::{QueryValue as V, execute};
-use beancore_types::*;
 use serde_json::{Value as J, json};
 use std::io::BufRead;
+use superbean_query::{QueryValue as V, execute};
+use superbean_types::*;
 
 fn s(x: &J) -> &str {
     x.as_str().unwrap()
@@ -213,10 +213,10 @@ fn check(data: &J) -> (usize, usize) {
     let raw = data["directives"].as_array().unwrap();
     // Hashing needs the real metadata order, which is lost in canonical JSON.
     let entries = if let Some(source) = data["source"].as_str() {
-        let mut parsed = beancore_syntax::parse("<string>", source.as_bytes(), Default::default());
+        let mut parsed = superbean_syntax::parse("<string>", source.as_bytes(), Default::default());
         assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
         parsed.directives.sort_by_key(|d| d.sort_key());
-        let mut booked = beancore_booking::book(&parsed.directives, &parsed.options);
+        let mut booked = superbean_booking::book(&parsed.directives, &parsed.options);
         assert!(booked.diagnostics.is_empty(), "{:?}", booked.diagnostics);
         booked.directives.sort_by_key(Directive::sort_key);
         booked.directives
@@ -362,8 +362,8 @@ fn bql_13_generated_sample() {
 
 #[test]
 fn bql_8_9_booking_contract() {
-    use beancore_query::{Ledger, Period, execute_with};
     use std::cell::Cell;
+    use superbean_query::{Ledger, Period, execute_with};
     struct Quotes {
         passed: Cell<Option<Period>>,
     }
@@ -380,7 +380,7 @@ fn bql_8_9_booking_contract() {
             entries: &[Directive],
             p: Period,
             _: &Options,
-        ) -> beancore_query::Result<Vec<Directive>> {
+        ) -> superbean_query::Result<Vec<Directive>> {
             self.passed.set(Some(p));
             Ok(entries.to_vec())
         }
@@ -419,12 +419,12 @@ fn bql_8_9_booking_contract() {
 
 #[test]
 fn bql_12_id_includes_ordered_tolerances() {
-    let parsed = beancore_syntax::parse(
+    let parsed = superbean_syntax::parse(
         "<string>",
         include_bytes!("../../../tests/ledgers/bql/BQL-12-good.bean"),
         Default::default(),
     );
-    let booked = beancore_booking::book(&parsed.directives, &parsed.options);
+    let booked = superbean_booking::book(&parsed.directives, &parsed.options);
     let result = execute(
         "select id from #postings order by lineno limit 1",
         &booked.directives,

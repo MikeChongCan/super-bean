@@ -1,5 +1,5 @@
-use beancore_booking::{Tolerances, check_balance, residual};
-use beancore_types::*;
+use superbean_booking::{Tolerances, check_balance, residual};
+use superbean_types::*;
 fn cash(n: &str) -> Posting {
     Posting {
         account: "Assets:A".into(),

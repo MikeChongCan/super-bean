@@ -1,5 +1,5 @@
 //! Run the Apple C transport against staged device fixtures on a Mac.
-extern crate beancore_mobile;
+extern crate superbean_mobile;
 use device_fixtures::{LedgerError, PluginRunner, run_fixtures};
 use std::{
     ffi::{CStr, CString, c_char},

@@ -1,5 +1,5 @@
 use super::*;
-use beancore_types::{
+use superbean_types::{
     self as t,
     Field::{Known, Missing},
 };

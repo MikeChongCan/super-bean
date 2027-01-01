@@ -1,4 +1,4 @@
-package com.rockiestar.beancore.android.python
+package io.github.mikechongcan.superbean.android.python
 
 import java.io.IOException
 import org.junit.Assert.assertEquals

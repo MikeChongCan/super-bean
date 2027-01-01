@@ -634,7 +634,7 @@ mod tests {
         for _ in 0..40 {
             let n = (random() % 32) as i64;
             let date = Date::new(2020, 1, (n % 28 + 1) as u8).unwrap();
-            let source = beancore_types::Source::file("test.bean", n as u32);
+            let source = superbean_types::Source::file("test.bean", n as u32);
             let units = Amount {
                 number: n.to_string().parse().unwrap(),
                 currency: "USD".into(),

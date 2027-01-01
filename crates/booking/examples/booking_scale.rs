@@ -1,6 +1,6 @@
-use beancore_booking::book;
-use beancore_types::*;
 use std::time::{Duration, Instant};
+use superbean_booking::book;
+use superbean_types::*;
 
 const SPAN: Span = Span { start: 0, end: 0 };
 const LIVE_LOTS: usize = 3_000;

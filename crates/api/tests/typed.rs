@@ -1,4 +1,4 @@
-use beancore_api::*;
+use superbean_api::*;
 #[test]
 fn fmt_2_booked_include_edit() {
     let input = "; é\r\n2025-01-02 close Assets:A\r\n2025-01-01 open Assets:A\r\n";

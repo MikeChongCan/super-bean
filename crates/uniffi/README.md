@@ -13,7 +13,7 @@ A ledger is an immutable snapshot and is safe to share across threads.
 File callbacks use absolute slash paths. Check authorized roots after resolving
 symlinks. List only immediate children. Return the original bytes and modification
 time in nanoseconds. Use zero if the time is unknown. A plugin runner transports
-the encoded frames from `beancore-plugin`. Use one runner per concurrent load.
+the encoded frames from `superbean-plugin`. Use one runner per concurrent load.
 Return null when a poll times out. Omit the runner to report unsupported Python
 plugins in the ledger diagnostics.
 

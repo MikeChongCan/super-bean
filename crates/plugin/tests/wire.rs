@@ -1,5 +1,5 @@
-use beancore_plugin::*;
-use beancore_types::*;
+use superbean_plugin::*;
+use superbean_types::*;
 fn check(m: Message) {
     let bytes = encode(&m).unwrap();
     assert_eq!(decode(&bytes).unwrap(), m);

@@ -2,8 +2,8 @@ use super::{
     Output,
     shared::{Literal, binary64_decimal, parse_config},
 };
-use beancore_types::*;
 use std::collections::{BTreeMap, BTreeSet};
+use superbean_types::*;
 
 pub(super) fn run(entries: Vec<Directive>, _: &mut Options, config: Option<&str>) -> Output {
     let config = config
@@ -94,22 +94,22 @@ mod tests {
     #[test]
     fn plug_3_weighted_average_flags_a_reduction_outside_tolerance() {
         let config = None;
-        let parsed = beancore_syntax::parse(
+        let parsed = superbean_syntax::parse(
             "case.bean",
             include_bytes!("../../../../tests/ledgers/plugins/PLUG-3-bad.bean"),
             Default::default(),
         );
-        let booked = beancore_booking::book(&parsed.directives, &parsed.options);
+        let booked = superbean_booking::book(&parsed.directives, &parsed.options);
         let (_entries, errors) = run(booked.directives, &mut Options::default(), config).unwrap();
         assert_eq!(errors[0].class(), "MatchBasisError");
         assert_eq!(errors[0].source.line, 10);
 
-        let parsed = beancore_syntax::parse(
+        let parsed = superbean_syntax::parse(
             "case.bean",
             include_bytes!("../../../../tests/ledgers/plugins/PLUG-3-good.bean"),
             Default::default(),
         );
-        let booked = beancore_booking::book(&parsed.directives, &parsed.options);
+        let booked = superbean_booking::book(&parsed.directives, &parsed.options);
         let (_clean, errors) = run(booked.directives, &mut Options::default(), config).unwrap();
         assert!(errors.is_empty());
     }
@@ -120,8 +120,8 @@ mod tests {
 2000-01-03 * \"sale\"\n  Assets:A -2 ABC {2 USD}\n  Equity:B\n\
 2000-01-04 * \"purchase\"\n  Assets:A 1 ABC {3 USD}\n  Equity:B\n\
 2000-01-05 * \"sale\"\n  Assets:A -1 ABC {1 USD}\n  Equity:B\n";
-        let parsed = beancore_syntax::parse("case.bean", ledger, Default::default());
-        let booked = beancore_booking::book(&parsed.directives, &parsed.options);
+        let parsed = superbean_syntax::parse("case.bean", ledger, Default::default());
+        let booked = superbean_booking::book(&parsed.directives, &parsed.options);
         let (_, errors) = run(booked.directives, &mut Options::default(), None).unwrap();
         assert_eq!(
             errors
@@ -137,8 +137,8 @@ mod tests {
         let ledger = b"2000-01-01 open Assets:A \"NONE\"\n2000-01-01 open Equity:B\n\
 2000-01-02 * \"purchase\"\n  Assets:A 2 ABC\n  Equity:B\n\
 2000-01-03 * \"sale\"\n  Assets:A -1 ABC\n  Equity:B\n";
-        let parsed = beancore_syntax::parse("case.bean", ledger, Default::default());
-        let booked = beancore_booking::book(&parsed.directives, &parsed.options);
+        let parsed = superbean_syntax::parse("case.bean", ledger, Default::default());
+        let booked = superbean_booking::book(&parsed.directives, &parsed.options);
         assert!(run(booked.directives, &mut Options::default(), None).is_err());
     }
 

@@ -5,7 +5,7 @@ Verified against external black-box runs of Beancount 3.2.3 and beanquery 0.2.0 
 ## Interface
 
 - `execute(sql, entries, options, today)` accepts sorted booked directives and never reads the system clock.
-- `execute_with` accepts a reusable `Ledger` backed by `beancore-booking`'s `PriceMap` and period functions.
+- `execute_with` accepts a reusable `Ledger` backed by `superbean-booking`'s `PriceMap` and period functions.
 - `Output.columns` preserves column names and static types; `Output.rows` preserves typed values. Pass the ledger `DisplayContext` when rendering `text` or `csv`. Diagnostic offsets are UTF-8 byte offsets into the query string.
 - Queries are read-only; stateful statements (`CREATE TABLE`, `INSERT INTO`) are out of scope. Known differences for regexes, date parsing, set ordering, and input limits are documented in [docs/SPEC.md](../../docs/SPEC.md).
 
@@ -27,9 +27,9 @@ export CARGO_BUILD_JOBS=6 CARGO_TARGET_DIR=target/query
 mkdir -p target/query
 tools/baseline/.venv/bin/python tools/baseline/gen_bql.py --seed 42 --count 20000 \
   >target/query/generated.jsonl 2>target/query/counts.log
-cargo test --release --locked -p beancore-query --test baseline -- \
+cargo test --release --locked -p superbean-query --test baseline -- \
   --include-ignored --nocapture --test-threads=1 <target/query/generated.jsonl
-cargo test --locked -p beancore-query
+cargo test --locked -p superbean-query
 mkdir -p target/query/corpus
 tools/baseline/.venv/bin/python - <<'PY'
 import json

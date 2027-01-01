@@ -1,11 +1,11 @@
-use beancore_conformance::{Canonical, amount, cost, position, validate_accounts};
-use beancore_engine::{Child, FileData, FileSource, Memory, PluginRunner, Request, load};
-use beancore_query::{
+use superbean_conformance::{Canonical, amount, cost, position, validate_accounts};
+use superbean_engine::{Child, FileData, FileSource, Memory, PluginRunner, Request, load};
+use superbean_query::{
     QueryValue, execute,
     parser::{self, Statement},
 };
-use beancore_syntax::{Limits, parse};
-use beancore_types::{Date, Directive, Options};
+use superbean_syntax::{Limits, parse};
+use superbean_types::{Date, Directive, Options};
 use serde::Serialize;
 use serde_json::{Value, json};
 use std::{
@@ -187,7 +187,7 @@ fn query_value(v: &QueryValue, canonical: &Canonical<'_>, root: &Path) -> Value 
         V::Amount(a) => amount(a),
         V::Cost(c) => cost(c),
         V::Position(p) => position(p),
-        V::Inventory(lots) => beancore_conformance::inventory(lots),
+        V::Inventory(lots) => superbean_conformance::inventory(lots),
         V::Set(items) | V::FrozenSet(items) => json!(items),
         V::List(items) | V::Tuple(items) => Value::Array(items.iter().map(encode).collect()),
         V::Entry(entry) => canonical.booked_directive(entry),
@@ -379,7 +379,7 @@ fn benchmark(root: &Path) -> Result<f64, String> {
 pub fn run(root: &Path, runner: &dyn PluginRunner) -> Result<String, String> {
     let root = root.canonicalize().map_err(|e| e.to_string())?;
     let mut fixtures: Vec<_> = fixture_files(&root)?.into_iter().collect();
-    if let Some(seed) = std::env::var_os("BEANCORE_FIXTURE_ORDER") {
+    if let Some(seed) = std::env::var_os("SUPERBEAN_FIXTURE_ORDER") {
         use std::hash::{DefaultHasher, Hash, Hasher};
         fixtures.sort_by_cached_key(|path| {
             let mut h = DefaultHasher::new();
@@ -420,7 +420,7 @@ pub fn run(root: &Path, runner: &dyn PluginRunner) -> Result<String, String> {
         );
 
         parsed.directives.sort_by_key(|d| d.sort_key());
-        let booked = beancore_booking::book(&parsed.directives, &parsed.options);
+        let booked = superbean_booking::book(&parsed.directives, &parsed.options);
         parsed.diagnostics.extend(booked.diagnostics);
         let actual = canonical
             .booked(
@@ -428,7 +428,7 @@ pub fn run(root: &Path, runner: &dyn PluginRunner) -> Result<String, String> {
                 &booked.directives,
                 &parsed.diagnostics,
                 &parsed.options,
-                beancore_engine::long_string_option(&parsed).as_deref(),
+                superbean_engine::long_string_option(&parsed).as_deref(),
                 &booked.unresolved,
             )
             .map_err(&result)?;

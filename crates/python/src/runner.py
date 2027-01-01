@@ -7,7 +7,7 @@ import os
 import sys
 import warnings
 
-import _beancore
+import _superbean
 from beancount import _codec, loader
 from beancount.core import data
 
@@ -35,7 +35,7 @@ class Modules:
         exec(compile(self.files[name], name, "exec"), module.__dict__)
 
 
-ledger_paths = getattr(_beancore, "ledger_paths", [])
+ledger_paths = getattr(_superbean, "ledger_paths", [])
 modules = Modules()
 sys.meta_path.insert(0, modules)
 

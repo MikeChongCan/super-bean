@@ -4,12 +4,12 @@
     feature = "apple-core",
     not(feature = "fixtures")
 ))]
-extern crate beancore_uniffi;
+extern crate superbean_uniffi;
 #[cfg(all(target_vendor = "apple", feature = "fixtures"))]
 extern crate device_fixtures;
 
-use beancore_plugin::{Body, Message, decode};
-use beancore_python::{Transport, read_packet, serve, write_packet};
+use superbean_plugin::{Body, Message, decode};
+use superbean_python::{Transport, read_packet, serve, write_packet};
 use pyo3::{ffi, prelude::*};
 use std::{
     cell::{Cell, RefCell},
@@ -51,7 +51,7 @@ fn initialize(home: &str, compat: &str) -> Result<Py<PyModule>, String> {
         if ffi::Py_IsInitialized() != 0 {
             return Err("Python already initialized".into());
         }
-        beancore_python::register_mobile();
+        superbean_python::register_mobile();
         let cfg = ffi::PyInitConfig_Create();
         if cfg.is_null() {
             return Err("cannot allocate Python config".into());
@@ -207,7 +207,7 @@ fn prestart(home: String, compat: String, plugins: String, ms: u64) -> Result<()
     if host.jobs.is_none() {
         let (tx, rx) = mpsc::channel();
         std::thread::Builder::new()
-            .name("beancore-python".into())
+            .name("superbean-python".into())
             .stack_size(8 << 20)
             .spawn(move || worker(home, compat, rx))
             .map_err(|e| e.to_string())?;
@@ -295,7 +295,7 @@ fn poll(ms: u64) -> Result<Option<Vec<u8>>, String> {
             if matches!(msg.body, Body::Success(_) | Body::Failure { .. }) {
                 load.deadline = None
             }
-            beancore_plugin::encode_reply(&msg)
+            superbean_plugin::encode_reply(&msg)
                 .map(Some)
                 .map_err(|e| e.to_string())
         }

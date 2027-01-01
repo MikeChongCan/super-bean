@@ -1,4 +1,4 @@
-import BeancoreWithPython
+import SuperbeanWithPython
 import Foundation
 import SwiftUI
 import UniformTypeIdentifiers
@@ -9,7 +9,7 @@ struct SampleApp: App {
         WindowGroup {
             LedgerView()
                 .task {
-                    #if BEANCORE_FIXTURES
+                    #if SUPERBEAN_FIXTURES
                     if ProcessInfo.processInfo.arguments.contains("--startup") {
                         await runStartupCheck()
                     } else if ProcessInfo.processInfo.arguments.contains("--fixtures") {
@@ -123,7 +123,7 @@ private struct LedgerView: View {
                 }
             }
             .disabled(busy)
-            .navigationTitle("Beancore Sample")
+            .navigationTitle("Superbean Sample")
             .fileImporter(isPresented: $importing, allowedContentTypes: [.folder]) { outcome in
                 perform { try await openFolder(outcome.get()) }
             }

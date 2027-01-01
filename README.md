@@ -1,12 +1,12 @@
-# beancore
+# superbean
 
-[![CI](https://github.com/MikeChongCan/super-bean/actions/workflows/ci.yml/badge.svg)](https://github.com/MikeChongCan/super-bean/actions/workflows/ci.yml)
+[![CI](https://github.com/MikeChongCan/superbean/actions/workflows/ci.yml/badge.svg)](https://github.com/MikeChongCan/superbean/actions/workflows/ci.yml)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](LICENSE-MIT)
-[![Releases](https://img.shields.io/github/v/release/MikeChongCan/super-bean)](https://github.com/MikeChongCan/super-bean/releases)
+[![Releases](https://img.shields.io/github/v/release/MikeChongCan/superbean)](https://github.com/MikeChongCan/superbean/releases)
 
 A clean-room Rust implementation of the Beancount v3 ledger engine and BQL query language, dual-licensed under **MIT OR Apache-2.0**.
 
-`beancore` reads Beancount v3 ledgers, matches lots, executes built-in and optional Python plugins, validates balances, produces immutable snapshots, answers BQL queries, and generates SHA-256-guarded source edits. It is designed to embed cleanly in open-source or commercial Rust, CLI, desktop, Apple, Android, and Web/Node software without GPL dependencies.
+`superbean` reads Beancount v3 ledgers, matches lots, executes built-in and optional Python plugins, validates balances, produces immutable snapshots, answers BQL queries, and generates SHA-256-guarded source edits. It is designed to embed cleanly in open-source or commercial Rust, CLI, desktop, Apple, Android, and Web/Node software without GPL dependencies.
 
 Compatibility is verified against external black-box runs of Beancount 3.2.3 and beanquery 0.2.0. Parsing, booking, loading, querying, formatting, and single-directive editing are implemented. Known differences—including regular expression limits, input bounds, and display ordering—are documented in [docs/SPEC.md](docs/SPEC.md). Check diagnostics after every load; postings from failed booking steps remain inspectable through `unresolved`.
 
@@ -22,19 +22,19 @@ let request = Request::new(file, roots).with_required_validation();
 
 In this mode, default `documents`, `pad`, and `balance` checks always run, supported native plugins run as usual, plugins requiring Python emit diagnostics without aborting the load, and any provided Python runner is ignored.
 
-- **macOS, Linux, and Windows**: Follow [packages/desktop/README.md](packages/desktop/README.md) to unpack the platform archive, then run `./beancore check /path/main.bean` and `./beancore query /path/main.bean "BALANCES"` (`.\beancore.exe` on Windows). The same guide covers the Python wheel and Kotlin/JVM JAR.
-- **iOS and macOS**: On an Apple Silicon Mac, run `packages/apple/Scripts/build`, add `packages/apple` as a local Swift package in Xcode, and choose `Beancore` or `BeancoreWithPython`. See [packages/apple/README.md](packages/apple/README.md).
-- **Android**: Build with `packages/android/build-ci` (or CI workflow), add the generated Maven repository, and depend on `beancore-core` and optionally `beancore-python`. See [packages/android/README.md](packages/android/README.md).
+- **macOS, Linux, and Windows**: Follow [packages/desktop/README.md](packages/desktop/README.md) to unpack the platform archive, then run `./superbean check /path/main.bean` and `./superbean query /path/main.bean "BALANCES"` (`.\superbean.exe` on Windows). The same guide covers the Python wheel and Kotlin/JVM JAR.
+- **iOS and macOS**: On an Apple Silicon Mac, run `packages/apple/Scripts/build`, add `packages/apple` as a local Swift package in Xcode, and choose `Superbean` or `SuperbeanWithPython`. See [packages/apple/README.md](packages/apple/README.md).
+- **Android**: Build with `packages/android/build-ci` (or CI workflow), add the generated Maven repository, and depend on `superbean-core` and optionally `superbean-python`. See [packages/android/README.md](packages/android/README.md).
 - **Browser and Node**: Install prerequisites from [packages/web/README.md](packages/web/README.md), run `npm ci && npm run build` inside `packages/web`, then serve `dist/` with `python3 -m http.server 8080 --bind 127.0.0.1 --directory dist` and open <http://127.0.0.1:8080/>. Node callers can import `loadLedger` from `dist/index.js`.
 
 ## Build and Check from Source
 
-The core Rust engine and default CLI do not require Python plugins at runtime. For workspace builds that include `beancore-python`, initialize the pinned CPython 3.15.3 toolchain first:
+The core Rust engine and default CLI do not require Python plugins at runtime. For workspace builds that include `superbean-python`, initialize the pinned CPython 3.15.3 toolchain first:
 
 ```sh
 export CARGO_BUILD_JOBS=6
 eval "$(scripts/python-env)"
-cargo run --locked -p beancore-cli -- check tests/ledgers/python/PY-1-good.bean
+cargo run --locked -p superbean-cli -- check tests/ledgers/python/PY-1-good.bean
 python3 scripts/audit-licenses.py
 scripts/check
 ```
@@ -43,14 +43,14 @@ scripts/check
 
 ## Downloads and Releases
 
-- **Stable / RC Releases (`vX.Y.Z`)**: Immutable versioned builds tagged from `main` with `SHA256SUMS.txt` and SLSA build provenance attestations. See [GitHub Releases](https://github.com/MikeChongCan/super-bean/releases) and [CHANGELOG.md](CHANGELOG.md).
+- **Stable / RC Releases (`vX.Y.Z`)**: Immutable versioned builds tagged from `main` with `SHA256SUMS.txt` and SLSA build provenance attestations. See [GitHub Releases](https://github.com/MikeChongCan/superbean/releases) and [CHANGELOG.md](CHANGELOG.md).
 - **Canary Pre-release (`canary`)**: Rolling pre-release rebuilt automatically after CI passes on every non-documentation commit to `main` (docs-only commits are skipped).
 - **Published Assets**:
-  - Standalone core CLI (zero Python, 100% MIT/Apache-2.0): `beancore-cli-{macos-arm64,linux-x86_64,linux-aarch64}.tar.gz`, `beancore-cli-windows-x86_64.zip`
-  - Desktop bundles with CPython 3.15.3: `beancore-desktop-{macos-arm64,linux-x86_64}.tar.gz`, `beancore-desktop-windows-x86_64.zip`
-  - Apple XCFrameworks (`ditto`-archived with SwiftPM checksums in `XCFRAMEWORK_CHECKSUMS.txt`): `BeancoreFFI.xcframework.zip`, `BeancorePythonFFI.xcframework.zip`, `Python.xcframework.zip`, `beancore-apple-swift.tar.gz`
-  - Android Maven AARs (release-only, excluding QA fixtures): `beancore-android-maven.tar.gz`, `beancore-sample.apk`
-  - Language bindings & Web: `beancore_uniffi-*.whl`, `beancore.jar`, `beancore-web-dist.tar.gz`
+  - Standalone core CLI (zero Python, 100% MIT/Apache-2.0): `superbean-cli-{macos-arm64,linux-x86_64,linux-aarch64}.tar.gz`, `superbean-cli-windows-x86_64.zip`
+  - Desktop bundles with CPython 3.15.3: `superbean-desktop-{macos-arm64,linux-x86_64}.tar.gz`, `superbean-desktop-windows-x86_64.zip`
+  - Apple XCFrameworks (`ditto`-archived with SwiftPM checksums in `XCFRAMEWORK_CHECKSUMS.txt`): `SuperbeanFFI.xcframework.zip`, `SuperbeanPythonFFI.xcframework.zip`, `Python.xcframework.zip`, `superbean-apple-swift.tar.gz`
+  - Android Maven AARs (release-only, excluding QA fixtures): `superbean-android-maven.tar.gz`, `superbean-sample.apk`
+  - Language bindings & Web: `superbean_uniffi-*.whl`, `superbean.jar`, `superbean-web-dist.tar.gz`
 
 ## Documentation
 

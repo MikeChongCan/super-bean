@@ -1,7 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Event
-import beancore_uniffi as b
+import superbean_uniffi as b
 
 sample = Path(__file__).with_name("sample.bean").read_text()
 number = "12345678901234567890123456.00"

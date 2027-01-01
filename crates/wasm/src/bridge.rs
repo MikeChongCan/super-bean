@@ -1,5 +1,5 @@
-use beancore_plugin::{Body, File, Message, decode, encode, encode_reply};
 use std::collections::BTreeMap;
+use superbean_plugin::{Body, File, Message, decode, encode, encode_reply};
 use wasm_bindgen::prelude::*;
 
 #[path = "../../python/src/operations.rs"]
@@ -9,9 +9,9 @@ mod runner_wire;
 
 #[wasm_bindgen]
 extern "C" {
-    #[wasm_bindgen(catch, js_namespace = globalThis, js_name = __beancoreDispatch)]
+    #[wasm_bindgen(catch, js_namespace = globalThis, js_name = __superbeanDispatch)]
     fn exchange(kind: &str, payload: &str) -> Result<String, JsValue>;
-    #[wasm_bindgen(catch, js_namespace = globalThis, js_name = __beancoreFile)]
+    #[wasm_bindgen(catch, js_namespace = globalThis, js_name = __superbeanFile)]
     fn host_file(packet: &[u8]) -> Result<Vec<u8>, JsValue>;
 }
 

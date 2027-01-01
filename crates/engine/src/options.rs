@@ -1,5 +1,5 @@
-use beancore_syntax::ParseResult;
-use beancore_types::*;
+use superbean_syntax::ParseResult;
+use superbean_types::*;
 use unicode_general_category::{GeneralCategory, get_general_category};
 /// Add the account policy diagnostics that the baseline file API applies during parsing.
 pub fn validate_accounts(result: &mut ParseResult) {
@@ -68,7 +68,7 @@ pub fn long_string_option(parsed: &ParseResult) -> Option<String> {
         .iter()
         .rev()
         .find_map(|s| match &s.declaration {
-            beancore_syntax::Declaration::Option(k, v) if k == "long_string_maxlines" => {
+            superbean_syntax::Declaration::Option(k, v) if k == "long_string_maxlines" => {
                 Some(v.clone())
             }
             _ => None,

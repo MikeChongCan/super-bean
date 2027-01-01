@@ -9,12 +9,12 @@ Run from the repository root. `scripts/python-env` downloads and verifies the pi
 ```sh
 eval "$(scripts/python-env)"
 cargo build --workspace --locked
-cargo test --locked -p beancore-python -p beancore-plugin
+cargo test --locked -p superbean-python -p superbean-plugin
 ```
 
 Do not mix mismatched interpreter versions and shared libraries.
 
-`cargo build -p beancore-api` and the default CLI do not require Python. Hosts enabling Python instantiate `beancore_python::Runner::new(worker_path, plugin_dirs, time_limit)` and pass it to `load`, using a separate `Runner` per concurrent load. Packaged distributions must include the worker binary, `libpython`, stdlib, and the `compat` directory. After relocating the bundle, set `BEANCORE_PYTHON_HOME` to the Python root, `BEANCORE_COMPAT` to the directory containing `beancount`, and configure the OS shared library search path.
+`cargo build -p superbean-api` and the default CLI do not require Python. Hosts enabling Python instantiate `superbean_python::Runner::new(worker_path, plugin_dirs, time_limit)` and pass it to `load`, using a separate `Runner` per concurrent load. Packaged distributions must include the worker binary, `libpython`, stdlib, and the `compat` directory. After relocating the bundle, set `SUPERBEAN_PYTHON_HOME` to the Python root, `SUPERBEAN_COMPAT` to the directory containing `beancount`, and configure the OS shared library search path.
 
 ## Lifecycle
 
@@ -27,18 +27,18 @@ Do not mix mismatched interpreter versions and shared libraries.
 
 ```sh
 crates/python/official
-cargo test -p beancore-python --locked --release --test desktop desktop_release_p95 -- --ignored --nocapture
-cargo build --locked --release -p beancore-python -p beancore-conformance --features beancore-conformance/python
+cargo test -p superbean-python --locked --release --test desktop desktop_release_p95 -- --ignored --nocapture
+cargo build --locked --release -p superbean-python -p superbean-conformance --features superbean-conformance/python
 plugins="$(mktemp -d)"
 uv pip install --python "$PYO3_PYTHON" --target "$plugins" --no-deps \
   beancount-interpolate==2.5.1 beancount-reds-plugins==0.4.0 \
   beancount-tb-plugins==0.1.0 beancount-plugin-utils==0.0.4 \
   python-dateutil==4.0.0 xxhash==4.1.0
-export BEANCORE_PLUGIN_PATH="$PWD/tools/baseline:$plugins"
-export BEANCORE_WORKER="$PWD/$CARGO_TARGET_DIR/release/beancore-worker"
-cargo test -p beancore-conformance --locked --release --features python
+export SUPERBEAN_PLUGIN_PATH="$PWD/tools/baseline:$plugins"
+export SUPERBEAN_WORKER="$PWD/$CARGO_TARGET_DIR/release/superbean-worker"
+cargo test -p superbean-conformance --locked --release --features python
 tools/baseline/.venv/bin/python crates/conformance/generate_load.py \
-  "$CARGO_TARGET_DIR/release/beancore-conformance" --mode plugin --count 500
+  "$CARGO_TARGET_DIR/release/superbean-conformance" --mode plugin --count 500
 ```
 
 Prepare the separate baseline environment per [tools/baseline/README.md](../../tools/baseline/README.md). Running the official upstream test suite requires `uv`, network access, and GnuPG. The script installs test dependencies into a temporary directory, loads the standalone extension, and runs `official.py` unmodified. That extension resolves Python symbols from the running interpreter and must not be loaded into a statically linked interpreter. See [skips.txt](../../tools/baseline/skips.txt) for documented exclusions.

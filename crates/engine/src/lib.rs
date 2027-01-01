@@ -5,13 +5,6 @@ mod options;
 pub mod pipeline;
 pub mod plugins;
 mod provenance;
-use beancore_booking::{
-    prices::PriceMap,
-    realization::{self, RealAccount},
-};
-pub use beancore_plugin::PluginRunner;
-use beancore_plugin::{Body, Message, PluginState};
-use beancore_types::*;
 pub use files::*;
 pub use options::{long_string_option, validate_accounts};
 use plugins::Plugin;
@@ -23,6 +16,13 @@ use std::{
         atomic::{AtomicBool, Ordering},
     },
 };
+use superbean_booking::{
+    prices::PriceMap,
+    realization::{self, RealAccount},
+};
+pub use superbean_plugin::PluginRunner;
+use superbean_plugin::{Body, Message, PluginState};
+use superbean_types::*;
 #[derive(Clone, Debug, Default)]
 pub struct Cancel(Arc<AtomicBool>);
 impl Cancel {
@@ -56,7 +56,7 @@ pub struct Request {
     /// Start a Python worker before the first file read, even before plugin discovery.
     pub prestart_python: bool,
     require_validation: bool,
-    pub plugin_files: Vec<beancore_plugin::File>,
+    pub plugin_files: Vec<superbean_plugin::File>,
     pub cancel: Cancel,
     pub max_files: usize,
     pub max_bytes: usize,
@@ -70,7 +70,7 @@ impl Request {
         Self {
             file: file.into(),
             roots: roots.into_iter().map(Into::into).collect(),
-            load_id: beancore_plugin::next_load_id(),
+            load_id: superbean_plugin::next_load_id(),
             prestart_python: false,
             require_validation: false,
             plugin_files: vec![],
@@ -94,7 +94,7 @@ pub struct Snapshot(Arc<SnapshotData>);
 #[derive(Debug)]
 struct SnapshotData {
     entry_path: String,
-    unresolved: Vec<beancore_booking::Unresolved>,
+    unresolved: Vec<superbean_booking::Unresolved>,
     state: PluginState,
     prices: PriceMap,
     long_string: Option<String>,
@@ -110,7 +110,7 @@ impl Snapshot {
     pub fn source_directive(&self, index: usize) -> Option<&SourceDirective> {
         self.0.origins.get(index)?.as_ref()
     }
-    pub fn unresolved(&self) -> &[beancore_booking::Unresolved] {
+    pub fn unresolved(&self) -> &[superbean_booking::Unresolved] {
         &self.0.unresolved
     }
     pub fn entries(&self) -> &[Directive] {
@@ -170,7 +170,7 @@ enum Work {
     Finish,
 }
 pub struct Load {
-    unresolved: Vec<beancore_booking::Unresolved>,
+    unresolved: Vec<superbean_booking::Unresolved>,
     request: Request,
     queue: VecDeque<Work>,
     files: VecDeque<String>,
@@ -424,7 +424,7 @@ impl Load {
                     } else if self.request.require_validation {
                         self.report_missing_plugin_runner(module);
                     } else {
-                        let req = beancore_plugin::Request {
+                        let req = superbean_plugin::Request {
                             module: module.clone(),
                             config: config.clone(),
                             files: self.request.plugin_files.clone(),
@@ -494,7 +494,7 @@ impl Load {
         self.parsed.sort_by_key(ParsedDirective::sort_key);
         self.request.cancel.check()?;
         let result =
-            beancore_booking::book_with_check(&self.parsed, o, || self.request.cancel.check())?;
+            superbean_booking::book_with_check(&self.parsed, o, || self.request.cancel.check())?;
         self.parsed = vec![];
         self.unresolved = result.unresolved;
         s.entries = result.directives;
@@ -594,7 +594,7 @@ impl Load {
                 let first = self.seen.is_empty();
                 self.seen
                     .insert(path.clone(), (data.modified_ns, data.bytes.len()));
-                let mut parsed = beancore_syntax::parse(
+                let mut parsed = superbean_syntax::parse(
                     if self.virtual_files.contains(&path) {
                         "<string>"
                     } else {
@@ -844,7 +844,7 @@ impl Load {
             }
             Body::Success(mut s) => {
                 if let Err((source, reason)) =
-                    beancore_plugin::check_plugin_output(&s.entries, &s.diagnostics, &s.options)
+                    superbean_plugin::check_plugin_output(&s.entries, &s.diagnostics, &s.options)
                 {
                     pipeline::discard_plugin_metadata(&mut s.entries, &mut s.diagnostics);
                     let source = source.unwrap_or_else(|| Source::plugin("<load>", 0));

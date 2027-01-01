@@ -1,13 +1,13 @@
 mod support;
 
-use beancore_booking::book;
-use beancore_types::Diagnostic;
 use serde_json::{Value, json};
 use std::{
     fs::{self, File},
     io::{BufRead, BufReader},
     path::Path,
 };
+use superbean_booking::book;
+use superbean_types::Diagnostic;
 
 fn diagnostic_key(v: &Value) -> Value {
     json!([v["class"], v["file"], v["line"]])
@@ -118,13 +118,13 @@ fn compare(pair: &Value) -> Option<String> {
                 .iter()
                 .position(|d| d.source == u.transaction)
                 .unwrap();
-            let Some(beancore_types::PriceSpec::Unit(q)) = &u.posting.price else {
+            let Some(superbean_types::PriceSpec::Unit(q)) = &u.posting.price else {
                 panic!()
             };
-            let beancore_types::Field::Known(currency) = &q.currency else {
+            let superbean_types::Field::Known(currency) = &q.currency else {
                 panic!()
             };
-            assert_eq!(q.number, beancore_types::Field::Missing);
+            assert_eq!(q.number, superbean_types::Field::Missing);
             actual_directives[i]["postings"][u.index]["price"] =
                 json!({"type":"Amount","currency":currency,"number":{"missing":true}});
         }
@@ -195,10 +195,10 @@ fn canonical_ledgers() {
 }
 
 #[test]
-#[ignore = "set BEANCORE_BOOKING_PAIRS to the generated JSONL file"]
+#[ignore = "set SUPERBEAN_BOOKING_PAIRS to the generated JSONL file"]
 fn canonical_generated_pairs() {
-    let path = std::env::var_os("BEANCORE_BOOKING_PAIRS").expect("BEANCORE_BOOKING_PAIRS");
-    let seed_filter = std::env::var("BEANCORE_BOOKING_SEED").ok();
+    let path = std::env::var_os("SUPERBEAN_BOOKING_PAIRS").expect("SUPERBEAN_BOOKING_PAIRS");
+    let seed_filter = std::env::var("SUPERBEAN_BOOKING_SEED").ok();
     let mut tested = 0;
     let mut failures = 0;
     let file = BufReader::new(File::open(path).unwrap());
@@ -220,7 +220,7 @@ fn canonical_generated_pairs() {
 
 #[test]
 fn cost_4_total_price_is_per_original_quantity_before_lot_split() {
-    use beancore_types::{Entry, Field, ParsedAmount, PriceSpec};
+    use superbean_types::{Entry, Field, ParsedAmount, PriceSpec};
     let pair: Value = serde_json::from_str(include_str!(
         "../../../tests/expected/booking/GROUP-6-good.json"
     ))
@@ -236,7 +236,7 @@ fn cost_4_total_price_is_per_original_quantity_before_lot_split() {
     else {
         panic!()
     };
-    let rate = "7".parse::<beancore_types::Decimal>().unwrap();
+    let rate = "7".parse::<superbean_types::Decimal>().unwrap();
     tx.postings[0].price = Some(PriceSpec::Total(ParsedAmount {
         number: Field::Known(rate.mul(&n.abs().unwrap()).unwrap()),
         currency: Field::Known("USD".into()),

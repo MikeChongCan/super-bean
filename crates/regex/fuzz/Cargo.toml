@@ -1,5 +1,5 @@
 [package]
-name = "beancore-regex-fuzz"
+name = "superbean-regex-fuzz"
 version = "0.0.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
@@ -9,7 +9,7 @@ publish = false
 cargo-fuzz = true
 
 [dependencies]
-beancore-regex = { path = ".." }
+superbean-regex = { path = ".." }
 libfuzzer-sys = "0.4"
 
 [[bin]]

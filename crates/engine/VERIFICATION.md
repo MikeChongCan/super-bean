@@ -8,13 +8,13 @@ From the repository root, after syncing the pinned tools/baseline environment, r
 
 ```sh
 export CARGO_BUILD_JOBS=6 CARGO_TARGET_DIR=target/engine PYTHONHASHSEED=1
-cargo build --release --locked -p beancore-conformance
-cargo test --locked -p beancore-engine -p beancore-conformance
-candidate=target/engine/release/beancore-conformance
+cargo build --release --locked -p superbean-conformance
+cargo test --locked -p superbean-engine -p superbean-conformance
+candidate=target/engine/release/superbean-conformance
 tools/baseline/.venv/bin/python crates/conformance/generate_load.py "$candidate" --mode booking --count 20000
 tools/baseline/.venv/bin/python crates/conformance/generate_load.py "$candidate" --mode syntax --seed 42 --count 20000
 tools/baseline/.venv/bin/python crates/conformance/generate_load.py "$candidate" --mode tree --count 2000
-cargo run --release --locked -p beancore-engine --example performance
+cargo run --release --locked -p superbean-engine --example performance
 ```
 
 The generator uses the repository's compare.normalized contract. It compares
@@ -22,7 +22,7 @@ directives, options, diagnostics by class, file and line, inventory and balances
 On syntax failure it compares the first lexer or syntax error location.
 The fixture test additionally compares the syntax error class and directives.
 BQL requests return a candidate rejection from `compare.py`. Use
-`cargo test --locked -p beancore-query --test baseline` for the BQL fixture
+`cargo test --locked -p superbean-query --test baseline` for the BQL fixture
 comparison. The binary accepts trusted
 local fixtures and grants access to the filesystem root. Application hosts
 must supply their own roots and enforce them after resolving symlinks.

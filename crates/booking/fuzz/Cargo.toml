@@ -1,5 +1,5 @@
 [package]
-name = "beancore-booking-fuzz"
+name = "superbean-booking-fuzz"
 version = "0.0.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
@@ -11,8 +11,8 @@ cargo-fuzz = true
 [dependencies]
 arbitrary = "1"
 libfuzzer-sys = "0.4"
-beancore-booking = { path = ".." }
-beancore-types = { path = "../../types" }
+superbean-booking = { path = ".." }
+superbean-types = { path = "../../types" }
 
 [[bin]]
 name = "book"

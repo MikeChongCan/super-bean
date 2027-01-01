@@ -1,8 +1,8 @@
 #![cfg(feature = "python")]
-extern crate beancore_mobile;
+extern crate superbean_mobile;
 
-use beancore_plugin::{Body, File, Message, PluginState, Request};
-use beancore_python::{read_packet, write_packet};
+use superbean_plugin::{Body, File, Message, PluginState, Request};
+use superbean_python::{read_packet, write_packet};
 use std::{
     ffi::{CString, c_char},
     os::{fd::IntoRawFd, unix::net::UnixStream},

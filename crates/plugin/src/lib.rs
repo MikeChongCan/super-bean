@@ -1,11 +1,11 @@
 //! Single-plugin worker interface.
 #![deny(missing_docs)]
 #![doc=include_str!("../WIRE.md")]
-use beancore_types::{
-    Diagnostic, Directive, MAX_VALUE_DEPTH, Options, RelatedEntry, Source, check_account_size,
-};
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicU64, Ordering};
+use superbean_types::{
+    Diagnostic, Directive, MAX_VALUE_DEPTH, Options, RelatedEntry, Source, check_account_size,
+};
 
 /// A transport for one worker. Implementations enqueue messages without
 /// waiting for execution. The host feeds worker replies back to the engine.

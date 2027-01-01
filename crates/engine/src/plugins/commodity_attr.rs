@@ -1,5 +1,5 @@
 use super::Output;
-use beancore_types::*;
+use superbean_types::*;
 
 pub(super) fn run(entries: Vec<Directive>, _: &mut Options, config: Option<&str>) -> Output {
     let literal = parse_config(config.ok_or("commodity_attr needs a configuration")?)?;
@@ -111,30 +111,30 @@ mod tests {
     #[test]
     fn plug_9_missing_required_attribute_is_an_error() {
         let config = Some("{'kind': ['cash']}");
-        let parsed = beancore_syntax::parse(
+        let parsed = superbean_syntax::parse(
             "case.bean",
             include_bytes!("../../../../tests/ledgers/plugins/PLUG-9-bad.bean"),
             Default::default(),
         );
-        let booked = beancore_booking::book(&parsed.directives, &parsed.options);
+        let booked = superbean_booking::book(&parsed.directives, &parsed.options);
         let (_entries, errors) = run(booked.directives, &mut Options::default(), config).unwrap();
         assert_eq!(errors[0].class(), "CommodityError");
         assert_eq!(errors[0].source.line, 2);
 
-        let parsed = beancore_syntax::parse(
+        let parsed = superbean_syntax::parse(
             "case.bean",
             include_bytes!("../../../../tests/ledgers/plugins/PLUG-9-good.bean"),
             Default::default(),
         );
-        let booked = beancore_booking::book(&parsed.directives, &parsed.options);
+        let booked = superbean_booking::book(&parsed.directives, &parsed.options);
         let (_clean, errors) = run(booked.directives, &mut Options::default(), config).unwrap();
         assert!(errors.is_empty());
     }
     #[test]
     fn plug_9_null_attribute_is_missing() {
         let ledger = b"2000-01-01 commodity USD\n  kind:\n";
-        let parsed = beancore_syntax::parse("case.bean", ledger, Default::default());
-        let booked = beancore_booking::book(&parsed.directives, &parsed.options);
+        let parsed = superbean_syntax::parse("case.bean", ledger, Default::default());
+        let booked = superbean_booking::book(&parsed.directives, &parsed.options);
         let (_, errors) = run(
             booked.directives,
             &mut Options::default(),

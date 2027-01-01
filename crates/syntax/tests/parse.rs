@@ -1,5 +1,5 @@
-use beancore_syntax::*;
-use beancore_types::*;
+use superbean_syntax::*;
+use superbean_types::*;
 fn check(input: &[u8]) -> ParseResult {
     let r = parse("input", input, Limits::default());
     assert_eq!(r.tree.reconstruct(), input);

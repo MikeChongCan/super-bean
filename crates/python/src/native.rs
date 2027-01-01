@@ -1,12 +1,12 @@
 //! Native plugin conversion. Python owns the mutable objects for one call.
-use beancore_plugin::{Body, PluginState, Request};
-use beancore_types::{Amount, Date, Decimal, Directive, Entry, Metadata, Source, Span, Value};
 use pyo3::{
     prelude::*,
     types::{PyDict, PyFrozenSet, PyList, PyString},
 };
 use pythonize::{depythonize, pythonize};
 use std::collections::{BTreeSet, HashMap};
+use superbean_plugin::{Body, PluginState, Request};
+use superbean_types::{Amount, Date, Decimal, Directive, Entry, Metadata, Source, Span, Value};
 
 type Object<'py> = Bound<'py, PyAny>;
 
@@ -117,7 +117,7 @@ impl<'py> Objects<'py> {
         let py = self.py;
         let date = self.date(entry.date)?;
         let meta = self.metadata(Some(&entry.meta), Some(&entry.source), entry.span)?;
-        let account = |a: &beancore_types::Account| PyString::intern(py, a.as_str());
+        let account = |a: &superbean_types::Account| PyString::intern(py, a.as_str());
         match &entry.entry {
             Entry::Transaction(tx) => {
                 let postings = PyList::empty(py);

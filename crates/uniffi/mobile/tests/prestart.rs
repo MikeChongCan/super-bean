@@ -1,5 +1,5 @@
 #![cfg(feature = "python")]
-extern crate beancore_mobile;
+extern crate superbean_mobile;
 
 use std::{
     ffi::{CString, c_char},

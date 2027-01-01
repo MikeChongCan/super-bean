@@ -1,7 +1,7 @@
 [workspace]
 
 [package]
-name = "beancore-mobile"
+name = "superbean-mobile"
 version = "0.1.1"
 edition = "2024"
 license = "MIT OR Apache-2.0"
@@ -11,21 +11,21 @@ publish = false
 crate-type = ["staticlib", "rlib"]
 
 [features]
-python = ["dep:beancore-python", "dep:pyo3"]
+python = ["dep:superbean-python", "dep:pyo3"]
 fixtures = ["dep:device-fixtures"]
-apple-core = ["dep:beancore-uniffi"]
+apple-core = ["dep:superbean-uniffi"]
 
 [dependencies]
-beancore-plugin = { path = "../../plugin" }
-beancore-python = { path = "../../python", optional = true }
+superbean-plugin = { path = "../../plugin" }
+superbean-python = { path = "../../python", optional = true }
 pyo3 = { version = "=0.30.1", optional = true }
 
 [target.'cfg(target_vendor = "apple")'.dependencies]
-beancore-uniffi = { path = "..", optional = true }
-device-fixtures = { package = "beancore-uniffi-device-fixtures", path = "../fixtures", optional = true }
+superbean-uniffi = { path = "..", optional = true }
+device-fixtures = { package = "superbean-uniffi-device-fixtures", path = "../fixtures", optional = true }
 
 [dev-dependencies]
-beancore-types = { path = "../../types" }
+superbean-types = { path = "../../types" }
 
 [[example]]
 name = "apple-fixtures"

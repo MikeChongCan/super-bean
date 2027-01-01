@@ -1,6 +1,6 @@
-use beancore_api::{Cell, Error, Load, Request, Step, load_text};
-use beancore_plugin::Body;
-use beancore_types::{MAX_VALUE_DEPTH, MetaSite, Value};
+use superbean_api::{Cell, Error, Load, Request, Step, load_text};
+use superbean_plugin::Body;
+use superbean_types::{MAX_VALUE_DEPTH, MetaSite, Value};
 
 #[test]
 fn safe_3_queries_and_printing_use_a_small_stack() {
@@ -90,7 +90,7 @@ fn safe_3_plugin_metadata_round_trips_and_prints_on_a_small_stack() {
             let Step::Plugin(frame) = load.step().unwrap() else {
                 panic!("expected plugin request");
             };
-            let mut message = beancore_api::decode(&frame).unwrap();
+            let mut message = superbean_api::decode(&frame).unwrap();
             let Body::Run(request) = message.body else {
                 panic!("expected run message");
             };
@@ -105,7 +105,7 @@ fn safe_3_plugin_metadata_round_trips_and_prints_on_a_small_stack() {
                 .insert(MetaSite::Directive, "nested", nested)
                 .unwrap();
             message.body = Body::Success(Box::new(state));
-            load.plugin(&beancore_api::encode(&message).unwrap())
+            load.plugin(&superbean_api::encode(&message).unwrap())
                 .unwrap();
             let Step::Done(ledger) = load.step().unwrap() else {
                 panic!("expected snapshot");

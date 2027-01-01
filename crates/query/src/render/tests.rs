@@ -102,13 +102,13 @@ fn bql_12_positions_render_at_ledger_precision() {
 
 #[test]
 fn bql_12_print_keeps_written_precision_and_aligns_accounts() {
-    let parsed = beancore_syntax::parse(
+    let parsed = superbean_syntax::parse(
         "<string>",
         b"2000-01-01 open Assets:A USD\n2000-01-01 open Equity:B\n2000-01-02 * \"text\"\n  Assets:A 1.00 USD\n  Equity:B -1.00 USD\n",
         Default::default(),
     );
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
-    let booked = beancore_booking::book(&parsed.directives, &parsed.options);
+    let booked = superbean_booking::book(&parsed.directives, &parsed.options);
     assert!(booked.diagnostics.is_empty(), "{:?}", booked.diagnostics);
     let columns = tables::schema("print").unwrap();
     let output = Output {
@@ -135,12 +135,12 @@ fn bql_12_print_keeps_written_precision_and_aligns_accounts() {
 
 #[test]
 fn bql_19_custom_without_values_has_none_in_its_repr() {
-    let parsed = beancore_syntax::parse(
+    let parsed = superbean_syntax::parse(
         "<string>",
         b"2020-01-01 custom \"budget\"\n",
         Default::default(),
     );
-    let booked = beancore_booking::book(&parsed.directives, &parsed.options);
+    let booked = superbean_booking::book(&parsed.directives, &parsed.options);
     let output = execute(
         "print",
         &booked.directives,

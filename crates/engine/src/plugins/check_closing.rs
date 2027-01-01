@@ -2,7 +2,7 @@ use super::{
     Output,
     shared::{truthy, zero_balance},
 };
-use beancore_types::*;
+use superbean_types::*;
 
 pub(super) fn run(mut entries: Vec<Directive>, _: &mut Options, config: Option<&str>) -> Output {
     if config.is_some() {
@@ -47,12 +47,12 @@ mod tests {
     #[test]
     fn plug_4_truthy_closing_adds_a_next_day_zero_balance() {
         let config = None;
-        let parsed = beancore_syntax::parse(
+        let parsed = superbean_syntax::parse(
             "case.bean",
             include_bytes!("../../../../tests/ledgers/plugins/PLUG-4-bad.bean"),
             Default::default(),
         );
-        let booked = beancore_booking::book(&parsed.directives, &parsed.options);
+        let booked = superbean_booking::book(&parsed.directives, &parsed.options);
         let (entries, _errors) = run(booked.directives, &mut Options::default(), config).unwrap();
         assert!(
             matches!(&entries.last().unwrap().entry, Entry::Balance { amount, .. } if amount.number.is_zero())
@@ -62,12 +62,12 @@ mod tests {
             "<check_closing>"
         );
 
-        let parsed = beancore_syntax::parse(
+        let parsed = superbean_syntax::parse(
             "case.bean",
             include_bytes!("../../../../tests/ledgers/plugins/PLUG-4-good.bean"),
             Default::default(),
         );
-        let booked = beancore_booking::book(&parsed.directives, &parsed.options);
+        let booked = superbean_booking::book(&parsed.directives, &parsed.options);
         let (clean, errors) = run(booked.directives, &mut Options::default(), config).unwrap();
         assert!(errors.is_empty());
         assert!(

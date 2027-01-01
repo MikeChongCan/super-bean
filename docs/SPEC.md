@@ -68,7 +68,7 @@ Every rule has paired fixtures under `tests/ledgers/<area>/<ID>-{good,bad}.bean`
 | EXPR-1 | Multiplication/division bind tighter than addition/subtraction; parentheses override precedence. Extra `)` triggers `ParserSyntaxError`. |
 | EXPR-2 | `1/3` keeps 28 significant digits. Unary negation of `-0.00` produces `0.00`. Missing right operand reports a syntax error. |
 
-Note: the baseline crashed with exit status 139 on transaction amount `1 / 0 USD`. Do not reproduce that crash; `beancore` reports a diagnostic. BQL division by zero is covered in BQL-5.
+Note: the baseline crashed with exit status 139 on transaction amount `1 / 0 USD`. Do not reproduce that crash; `superbean` reports a diagnostic. BQL division by zero is covered in BQL-5.
 
 | ID | Directives and Constraints |
 | --- | --- |
@@ -391,7 +391,7 @@ The `bean-format` CLI converts CRLF to LF on read and appends a trailing LF to n
 | ID | Rule |
 | --- | --- |
 | SAFE-6 | Plugins may return nested dicts. BCPL supports 16 levels of metadata containers (including diagnostic-attached postings). Unencodable replies turn into a `Failure` for that call, retaining the prior commit and keeping the worker usable. |
-| SAFE-7 | Two plugin calls in the baseline share module state. In `beancore`, each load receives a unique ID and isolated worker state; 8 loads sharing one `Runner` stay isolated. Worker startup begins after parsing an entry file declaring Python plugins (or earlier if requested), while final search paths apply after all includes are read. |
+| SAFE-7 | Two plugin calls in the baseline share module state. In `superbean`, each load receives a unique ID and isolated worker state; 8 loads sharing one `Runner` stay isolated. Worker startup begins after parsing an entry file declaring Python plugins (or earlier if requested), while final search paths apply after all includes are read. |
 | PY-6 | In `check_average_cost`, the first uncosted negative posting on a `NONE` account does not error. Once a non-zero uncosted holding exists for that currency, a negative posting triggers `AttributeError`, recorded as `LoadError` while retaining all directives. |
 
 ### Recursive Loading and Operations (3.2.3 Measured)
@@ -436,21 +436,21 @@ The `bean-format` CLI converts CRLF to LF on read and appends a trailing LF to n
 
 | ID | Rule |
 | --- | --- |
-| SAFE-3 | Normal accounts and arithmetic match the baseline. The baseline accepts 257-segment, 4,097-byte, and 20,001-segment accounts. To bound tree space, `beancore` allows up to 256 segments and 4,096 UTF-8 bytes (reporting an error on the source line), rejects plugin-returned oversized accounts or metadata nested beyond 16 levels while keeping the prior result, traverses account trees with constant stack, delegates native plugin literals nested beyond 64 levels to Python, runs BQL on a dedicated 16 MiB stack natively, and enforces subquery operator/nesting budgets on all platforms. Fixtures: `safety/SAFE-3-{good,bad}.bean`. |
+| SAFE-3 | Normal accounts and arithmetic match the baseline. The baseline accepts 257-segment, 4,097-byte, and 20,001-segment accounts. To bound tree space, `superbean` allows up to 256 segments and 4,096 UTF-8 bytes (reporting an error on the source line), rejects plugin-returned oversized accounts or metadata nested beyond 16 levels while keeping the prior result, traverses account trees with constant stack, delegates native plugin literals nested beyond 64 levels to Python, runs BQL on a dedicated 16 MiB stack natively, and enforces subquery operator/nesting budgets on all platforms. Fixtures: `safety/SAFE-3-{good,bad}.bean`. |
 
 ### Source Editing
 
 | ID | Rule |
 | --- | --- |
-| EDIT-1 | Baseline `implicit_prices` may reuse a transaction's file/line for implicit prices alongside an explicit price at the same location. `beancore` edits only entries uniquely traceable to a parsed directive; modified or reused source identities are non-editable. |
-| EDIT-2 | Baseline parsing retains missing posting numbers, raw cost specs, and scoped `pushtag`/`pushmeta`. `beancore` drafts carry only written fields; replacements preserve untouched fields, comments, whitespace, and scope directives. |
-| EDIT-3 | Baseline reads CRLF and files lacking a trailing newline; leading BOM reports a lexer error. `beancore` preserves BOM bytes and original line endings and rejects edits whose original file hash changed. |
+| EDIT-1 | Baseline `implicit_prices` may reuse a transaction's file/line for implicit prices alongside an explicit price at the same location. `superbean` edits only entries uniquely traceable to a parsed directive; modified or reused source identities are non-editable. |
+| EDIT-2 | Baseline parsing retains missing posting numbers, raw cost specs, and scoped `pushtag`/`pushmeta`. `superbean` drafts carry only written fields; replacements preserve untouched fields, comments, whitespace, and scope directives. |
+| EDIT-3 | Baseline reads CRLF and files lacking a trailing newline; leading BOM reports a lexer error. `superbean` preserves BOM bytes and original line endings and rejects edits whose original file hash changed. |
 
 ### File Access and Diagnostics
 
 | ID | Rule |
 | --- | --- |
-| SAFE-4 | Broken symlinks matched by globs report `LoadError` while keeping other files. Validly dated broken symlinks under `documents` still emit `Document` followed by `DocumentError`. `beancore` also reports directory-list failures and out-of-root symlinks. |
+| SAFE-4 | Broken symlinks matched by globs report `LoadError` while keeping other files. Validly dated broken symlinks under `documents` still emit `Document` followed by `DocumentError`. `superbean` also reports directory-list failures and out-of-root symlinks. |
 | SAFE-5 | Baseline reads parent directories freely. CLI defaults to current user permissions and accepts repeated `--root` flags to restrict reads; library APIs always require explicit authorized roots. |
 | SAFE-8 | Loading `query` directives never executes queries. CLI atomically replaces `-o` outputs only after all queries succeed and refuses to overwrite entry or included ledger files. |
 | SAFE-9 | Balance errors report in baseline order and remain linked to the original directive even after discrepancy updates. Snapshots build their index once. |
@@ -474,7 +474,7 @@ The `bean-format` CLI converts CRLF to LF on read and appends a trailing LF to n
 | ID | Rule |
 | --- | --- |
 | EDIT-4 | Indented comments inside bodies are valid; at file start they report `ParserSyntaxError`. Deleting a directive preserves inner, inline, and trailing comments in order moved to column 0. |
-| EDIT-5 | Multiline strings are valid, so an unclosed `event` string can swallow a subsequent transaction. `beancore` re-parses the entire file after insert/replace/delete and accepts edits only when the target matches the draft, other directives and order are unchanged, and no new parse errors are introduced. |
+| EDIT-5 | Multiline strings are valid, so an unclosed `event` string can swallow a subsequent transaction. `superbean` re-parses the entire file after insert/replace/delete and accepts edits only when the target matches the draft, other directives and order are unchanged, and no new parse errors are introduced. |
 | EDIT-6 | Baseline keeps links on the last line with or without a trailing newline. Deleting a link preserves an inline comment and its preceding newline. |
 
 ### Save Safety, CI Guards, and Web Updates

@@ -1,6 +1,6 @@
-use beancore_types::{self as bc, *};
 use serde_json::{Value as Json, json};
 use std::collections::BTreeMap;
+use superbean_types::{self as bc, *};
 
 const SPAN: Span = Span { start: 0, end: 0 };
 

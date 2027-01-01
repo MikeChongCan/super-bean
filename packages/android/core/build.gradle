@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace 'com.rockiestar.beancore.android'
+    namespace 'io.github.mikechongcan.superbean.android'
     compileSdk 36
     defaultConfig {
         minSdk 24
@@ -30,8 +30,8 @@ publishing {
     }
     publications {
         release(MavenPublication) {
-            groupId = 'com.rockiestar.beancore'
-            artifactId = 'beancore-core'
+            groupId = 'io.github.mikechongcan.superbean'
+            artifactId = 'superbean-core'
             version = '0.1.1'
             afterEvaluate { from components.release }
         }

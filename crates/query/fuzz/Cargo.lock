@@ -24,64 +24,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 
 [[package]]
-name = "beancore-booking"
-version = "0.1.1"
-dependencies = [
- "beancore-types",
-]
-
-[[package]]
-name = "beancore-query"
-version = "0.1.1"
-dependencies = [
- "beancore-booking",
- "beancore-regex",
- "beancore-syntax",
- "beancore-types",
- "chrono",
- "md5",
- "num-bigint",
- "num-traits",
- "regex",
-]
-
-[[package]]
-name = "beancore-query-fuzz"
-version = "0.0.0"
-dependencies = [
- "beancore-query",
- "beancore-types",
- "libfuzzer-sys",
-]
-
-[[package]]
-name = "beancore-regex"
-version = "0.1.1"
-dependencies = [
- "regex",
- "unicode-ident",
- "unicode_names2",
-]
-
-[[package]]
-name = "beancore-syntax"
-version = "0.1.1"
-dependencies = [
- "beancore-types",
- "regex",
- "sha2",
-]
-
-[[package]]
-name = "beancore-types"
-version = "0.1.1"
-dependencies = [
- "indexmap",
- "num-bigint",
- "serde",
-]
-
-[[package]]
 name = "block-buffer"
 version = "0.12.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -461,6 +403,64 @@ name = "siphasher"
 version = "1.0.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cec46f711611ccc34f2e73b2c8a1ae785dc993c84467a374c7f9f70cc30acfb5"
+
+[[package]]
+name = "superbean-booking"
+version = "0.1.1"
+dependencies = [
+ "superbean-types",
+]
+
+[[package]]
+name = "superbean-query"
+version = "0.1.1"
+dependencies = [
+ "chrono",
+ "md5",
+ "num-bigint",
+ "num-traits",
+ "regex",
+ "superbean-booking",
+ "superbean-regex",
+ "superbean-syntax",
+ "superbean-types",
+]
+
+[[package]]
+name = "superbean-query-fuzz"
+version = "0.0.0"
+dependencies = [
+ "libfuzzer-sys",
+ "superbean-query",
+ "superbean-types",
+]
+
+[[package]]
+name = "superbean-regex"
+version = "0.1.1"
+dependencies = [
+ "regex",
+ "unicode-ident",
+ "unicode_names2",
+]
+
+[[package]]
+name = "superbean-syntax"
+version = "0.1.1"
+dependencies = [
+ "regex",
+ "sha2",
+ "superbean-types",
+]
+
+[[package]]
+name = "superbean-types"
+version = "0.1.1"
+dependencies = [
+ "indexmap",
+ "num-bigint",
+ "serde",
+]
 
 [[package]]
 name = "syn"

@@ -315,7 +315,7 @@ impl Row<'_> {
                 }
                 "price" => return Ok(posting.price.clone().map_or(V::Null, V::Amount)),
                 "weight" => {
-                    return beancore_booking::prices::weight(posting)
+                    return superbean_booking::prices::weight(posting)
                         .map(V::Amount)
                         .map_err(|e| Error::new("EvaluationError", 0, e.to_string()));
                 }

@@ -1,5 +1,5 @@
-use beancore_syntax::{Limits, parse};
-use beancore_types::ErrorCode;
+use superbean_syntax::{Limits, parse};
+use superbean_types::ErrorCode;
 
 #[test]
 fn safe_3_oversized_accounts_report_the_source_and_preserve_later_directives() {

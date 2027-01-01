@@ -1,6 +1,6 @@
 # Python worker bridge
 
-`beancount._bridge` sends JSON requests to `_beancore.dispatch`. The desktop
+`beancount._bridge` sends JSON requests to `_superbean.dispatch`. The desktop
 worker binds it with PyO3 and forwards file requests over BCPL. For the official
 suite, the standalone extension reads local files. The Pyodide adapter
 binds the same operations to the local WASM instance. When the binding is absent,

@@ -1,6 +1,6 @@
 use super::Output;
-use beancore_types::*;
 use std::collections::{BTreeMap, BTreeSet};
+use superbean_types::*;
 
 pub(super) fn run(mut entries: Vec<Directive>, _: &mut Options, config: Option<&str>) -> Output {
     if config.is_some() {
@@ -60,24 +60,24 @@ mod tests {
     #[test]
     fn plug_6_close_adds_a_next_day_zero_balance() {
         let config = None;
-        let parsed = beancore_syntax::parse(
+        let parsed = superbean_syntax::parse(
             "case.bean",
             include_bytes!("../../../../tests/ledgers/plugins/PLUG-6-bad.bean"),
             Default::default(),
         );
-        let booked = beancore_booking::book(&parsed.directives, &parsed.options);
+        let booked = superbean_booking::book(&parsed.directives, &parsed.options);
         let (entries, _errors) = run(booked.directives, &mut Options::default(), config).unwrap();
         assert!(
             matches!(&entries.last().unwrap().entry, Entry::Balance { amount, .. } if amount.number.is_zero())
         );
         assert_eq!(entries.last().unwrap().source.line, 7);
 
-        let parsed = beancore_syntax::parse(
+        let parsed = superbean_syntax::parse(
             "case.bean",
             include_bytes!("../../../../tests/ledgers/plugins/PLUG-6-good.bean"),
             Default::default(),
         );
-        let booked = beancore_booking::book(&parsed.directives, &parsed.options);
+        let booked = superbean_booking::book(&parsed.directives, &parsed.options);
         let (clean, errors) = run(booked.directives, &mut Options::default(), config).unwrap();
         assert!(errors.is_empty());
         assert!(
@@ -91,8 +91,8 @@ mod tests {
         let ledger = b"2000-01-01 open Assets:A\n2000-01-01 open Equity:B\n\
 2000-01-02 * \"purchase\"\n  Assets:A 1 USD\n    closing: TRUE\n  Equity:B\n\
 2000-01-03 close Assets:A\n";
-        let parsed = beancore_syntax::parse("case.bean", ledger, Default::default());
-        let booked = beancore_booking::book(&parsed.directives, &parsed.options);
+        let parsed = superbean_syntax::parse("case.bean", ledger, Default::default());
+        let booked = superbean_booking::book(&parsed.directives, &parsed.options);
         let mut options = Options::default();
         let (mut entries, _) =
             super::super::check_closing::run(booked.directives, &mut options, None).unwrap();

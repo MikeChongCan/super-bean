@@ -3,7 +3,7 @@ set -euo pipefail
 apk="$(realpath "${1:?use: device-test QA.apk [log-file]}")"
 log="${2:-android-qa.log}"
 mkdir -p "$(dirname "$log")"
-app=com.rockiestar.beancore.sample.qa
+app=io.github.mikechongcan.superbean.sample.qa
 if command -v aapt2 >/dev/null; then
     aapt2="$(command -v aapt2)"
 else
@@ -23,7 +23,7 @@ device install "$apk"
 trap 'device uninstall "$app"' EXIT
 token="run-$$-$(date +%s)"
 since="$(device shell date +%s.%3N | tr -d '\r')"
-device shell am start -W -n "$app/com.rockiestar.beancore.sample.DeviceCheckActivity" --es run "$token"
+device shell am start -W -n "$app/io.github.mikechongcan.superbean.sample.DeviceCheckActivity" --es run "$token"
 for ((i=0; i<600; i++)); do
     device logcat -d -T "$since" -s BeanAndroid:I AndroidRuntime:E > "$log"
     if grep -q "$token " "$log"; then

@@ -1,5 +1,5 @@
 use super::*;
-use beancore_types as t;
+use superbean_types as t;
 
 impl From<&t::Amount> for Amount {
     fn from(a: &t::Amount) -> Self {

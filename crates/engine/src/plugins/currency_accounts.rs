@@ -1,5 +1,5 @@
 use super::*;
-use beancore_booking::prices::cost;
+use superbean_booking::prices::cost;
 
 fn valid(name: &str) -> bool {
     name.contains(':')

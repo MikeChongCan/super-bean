@@ -32,7 +32,7 @@ struct Printer {
 
 impl Printer {
     fn number(&self, n: &Decimal, currency: &Currency) -> String {
-        beancore_syntax::display_number(n, currency, &self.context)
+        superbean_syntax::display_number(n, currency, &self.context)
             .unwrap_or_else(|_| n.to_string())
     }
 

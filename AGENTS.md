@@ -4,7 +4,7 @@ Read this file, `CONTEXT.md`, `docs/ARCHITECTURE.md`, and the relevant section o
 
 ## What This Is
 
-`beancore` is a clean-room Rust implementation of the Beancount v3 ledger engine and BQL, dual-licensed under `MIT OR Apache-2.0`.
+`superbean` is a clean-room Rust implementation of the Beancount v3 ledger engine and BQL, dual-licensed under `MIT OR Apache-2.0`.
 "Correct" means matching the directives, lots, balances, and diagnostic files and lines produced by external black-box runs of the baseline.
 
 ## Clean-Room & License Policy
@@ -21,18 +21,18 @@ Read this file, `CONTEXT.md`, `docs/ARCHITECTURE.md`, and the relevant section o
 
 | Crate | Job | Must Not |
 | --- | --- | --- |
-| `beancore-types` | Data types, decimal, diagnostics | Do I/O |
-| `beancore-regex` | Shared Python-compatible regex engine | Exceed step/nesting bounds |
-| `beancore-syntax` | Lossless parser, formatter | Judge whether a root account is valid (options can rename it) |
-| `beancore-booking` | Lot matching, missing amounts, tolerance | Read files |
-| `beancore-plugin` | Plugin trait and message protocol | Depend on `engine` |
-| `beancore-query` | BQL | Depend on `engine` |
-| `beancore-engine` | Includes, options, pipeline, validation | Read globals, environment, clock, or current directory |
-| `beancore-api` | Single public interface | Contain ledger logic |
-| `beancore-python` | Python workers and compat package | Be required by an app without Python |
-| `beancore-uniffi`, `beancore-wasm`, `beancore-cli` | Thin layers on `api` | Contain ledger logic |
+| `superbean-types` | Data types, decimal, diagnostics | Do I/O |
+| `superbean-regex` | Shared Python-compatible regex engine | Exceed step/nesting bounds |
+| `superbean-syntax` | Lossless parser, formatter | Judge whether a root account is valid (options can rename it) |
+| `superbean-booking` | Lot matching, missing amounts, tolerance | Read files |
+| `superbean-plugin` | Plugin trait and message protocol | Depend on `engine` |
+| `superbean-query` | BQL | Depend on `engine` |
+| `superbean-engine` | Includes, options, pipeline, validation | Read globals, environment, clock, or current directory |
+| `superbean-api` | Single public interface | Contain ledger logic |
+| `superbean-python` | Python workers and compat package | Be required by an app without Python |
+| `superbean-uniffi`, `superbean-wasm`, `superbean-cli` | Thin layers on `api` | Contain ledger logic |
 
-Keep changes to `beancore-types` and the root `Cargo.toml` serialized (one agent at a time).
+Keep changes to `superbean-types` and the root `Cargo.toml` serialized (one agent at a time).
 
 ## Rules That Are Easy to Break
 

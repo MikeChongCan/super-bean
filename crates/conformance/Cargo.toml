@@ -1,5 +1,5 @@
 [package]
-name = "beancore-conformance"
+name = "superbean-conformance"
 description = "Canonical JSON comparison tool"
 version.workspace = true
 edition.workspace = true
@@ -12,14 +12,14 @@ publish.workspace = true
 workspace = true
 
 [features]
-python = ["dep:beancore-python"]
+python = ["dep:superbean-python"]
 
 [dependencies]
-beancore-types.workspace = true
-beancore-syntax.workspace = true
+superbean-types.workspace = true
+superbean-syntax.workspace = true
 serde.workspace = true
 serde_json = "1"
-beancore-engine.workspace = true
-beancore-booking.workspace = true
-beancore-python = { path = "../python", optional = true }
-beancore-api.workspace = true
+superbean-engine.workspace = true
+superbean-booking.workspace = true
+superbean-python = { path = "../python", optional = true }
+superbean-api.workspace = true

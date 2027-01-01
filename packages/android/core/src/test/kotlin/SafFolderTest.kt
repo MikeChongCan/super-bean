@@ -1,4 +1,4 @@
-package com.rockiestar.beancore.android
+package io.github.mikechongcan.superbean.android
 
 import java.io.IOException
 import org.junit.Assert.*
@@ -119,7 +119,7 @@ class SafFolderTest {
     }
 
     @Test fun safe15_recoveryCanItselfBeInterrupted() {
-        val token = "beancore-480be278-29ea-4c27-a147-084248ed4cf7"
+        val token = "superbean-480be278-29ea-4c27-a147-084248ed4cf7"
         fun interrupted() = Fake().apply {
             files.remove(ledger)
             files["$token.backup.txt"] = old
@@ -143,8 +143,8 @@ class SafFolderTest {
         val folder = Fake()
         for (token in listOf("480be278-29ea-4c27-a147-084248ed4cf7", "280be278-29ea-4c27-a147-084248ed4cf7")) {
             folder.files.remove(ledger)
-            folder.files["beancore-$token.backup"] = old
-            folder.files["beancore-$token.stage.$ledger.tmp"] = updated
+            folder.files["superbean-$token.backup"] = old
+            folder.files["superbean-$token.stage.$ledger.tmp"] = updated
             folder.open()
             assertEquals(old, folder.files[ledger])
         }
@@ -158,7 +158,7 @@ class SafFolderTest {
     }
 
     @Test fun safe15_recoveryDoesNotOverwriteOrDeleteForeignFiles() {
-        val token = "beancore-480be278-29ea-4c27-a147-084248ed4cf7"
+        val token = "superbean-480be278-29ea-4c27-a147-084248ed4cf7"
         val folder = Fake()
         folder.files["$token.backup"] = "unrelated backup"
         folder.files["$token.tmp"] = "unrelated temporary file"
@@ -235,8 +235,8 @@ class SafFolderTest {
     }
 
     @Test fun mobile16_legacyPairRetiredWithoutRemovingBackupOrOtherStages() {
-        val token = "beancore-480be278-29ea-4c27-a147-084248ed4cf7"
-        val foreign = "beancore-280be278-29ea-4c27-a147-084248ed4cf7.stage.$ledger.tmp"
+        val token = "superbean-480be278-29ea-4c27-a147-084248ed4cf7"
+        val foreign = "superbean-280be278-29ea-4c27-a147-084248ed4cf7.stage.$ledger.tmp"
         val folder = Fake()
         folder.files["$token.backup.txt"] = old
         folder.files["$token.stage.$ledger.tmp.txt"] = updated

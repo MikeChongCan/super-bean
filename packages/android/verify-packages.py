@@ -34,7 +34,7 @@ def scan(file, name):
             if path.endswith(".so"):
                 check_so(f"{name}:{path}", archive.read(path))
                 result.append(path)
-            elif path.endswith(("runtime.zip", "beancore-fixtures.zip")):
+            elif path.endswith(("runtime.zip", "superbean-fixtures.zip")):
                 result += scan(io.BytesIO(archive.read(path)), f"{name}:{path}")
     return result
 
@@ -49,29 +49,29 @@ def main():
     parser.add_argument("artifacts", type=Path)
     args = parser.parse_args()
     artifacts = args.artifacts
-    core, = artifacts.rglob("beancore-core-*.aar")
-    python, = artifacts.rglob("beancore-python-*.aar")
+    core, = artifacts.rglob("superbean-core-*.aar")
+    python, = artifacts.rglob("superbean-python-*.aar")
     names = scan(core, core.name)
     assert set(names) == {
-        "jni/arm64-v8a/libbeancore_uniffi.so",
-        "jni/x86_64/libbeancore_uniffi.so",
+        "jni/arm64-v8a/libsuperbean_uniffi.so",
+        "jni/x86_64/libsuperbean_uniffi.so",
     }, names
     python_names = scan(python, python.name)
-    assert "jni/arm64-v8a/libbeancore_python_android.so" in python_names, python_names
+    assert "jni/arm64-v8a/libsuperbean_python_android.so" in python_names, python_names
     assert "lib/python3.15/lib-dynload/_decimal.so" in python_names, python_names
     if args.release_only:
-        assert not (artifacts / "beancore-qa.apk").exists(), "QA APK must not exist in release-only mode"
+        assert not (artifacts / "superbean-qa.apk").exists(), "QA APK must not exist in release-only mode"
         kinds = ("sample",)
     else:
         kinds = ("sample", "qa")
     for kind in kinds:
-        apk = artifacts / f"beancore-{kind}.apk"
+        apk = artifacts / f"superbean-{kind}.apk"
         names = scan(apk, apk.name)
         assert "lib/arm64-v8a/libjnidispatch.so" in names, names
-        assert "lib/arm64-v8a/libbeancore_uniffi.so" in names, names
-        assert "lib/arm64-v8a/libbeancore_python_android.so" in names, names
+        assert "lib/arm64-v8a/libsuperbean_uniffi.so" in names, names
+        assert "lib/arm64-v8a/libsuperbean_python_android.so" in names, names
         with ZipFile(apk) as archive:
-            fixtures = "assets/beancore-fixtures.zip" in archive.namelist()
+            fixtures = "assets/superbean-fixtures.zip" in archive.namelist()
             assert fixtures == (kind == "qa")
             qa_plugin = "assets/qa_timeout.py" in archive.namelist()
             assert qa_plugin == (kind == "qa")

@@ -48,7 +48,7 @@ unsafe extern "C" fn bc_begin(
 #[unsafe(no_mangle)]
 unsafe extern "C" fn bc_send(bytes: *const u8, len: usize) -> *const c_char {
     status(|| {
-        if bytes.is_null() || len > beancore_plugin::MAX_FRAME {
+        if bytes.is_null() || len > superbean_plugin::MAX_FRAME {
             return Err("invalid frame".into());
         }
         send(unsafe { std::slice::from_raw_parts(bytes, len) })

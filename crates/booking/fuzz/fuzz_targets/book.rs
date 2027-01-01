@@ -1,8 +1,8 @@
 #![no_main]
 
 use arbitrary::{Result, Unstructured};
-use beancore_booking::book;
-use beancore_types::*;
+use superbean_booking::book;
+use superbean_types::*;
 use libfuzzer_sys::fuzz_target;
 
 const SPAN: Span = Span { start: 0, end: 0 };

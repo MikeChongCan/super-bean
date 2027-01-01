@@ -1,5 +1,5 @@
 [package]
-name = "beancore-engine"
+name = "superbean-engine"
 description = "Includes, options, pipeline and validation"
 version.workspace = true
 edition.workspace = true
@@ -12,11 +12,11 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-beancore-regex.workspace = true
-beancore-types.workspace = true
-beancore-syntax.workspace = true
-beancore-booking.workspace = true
-beancore-plugin.workspace = true
+superbean-regex.workspace = true
+superbean-types.workspace = true
+superbean-syntax.workspace = true
+superbean-booking.workspace = true
+superbean-plugin.workspace = true
 unicode-general-category = "1"
 chrono = { version = "0.4", default-features = false, features = ["std"] }
 md5 = "0.8"

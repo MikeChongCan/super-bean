@@ -35,16 +35,16 @@ After loading, `SELECT narration FROM #transactions` returns `"Opening balance �
 
 ## Running on Each Platform
 
-**Desktop CLI** — Use a [Python-enabled desktop archive](../packages/desktop/README.md) with both binaries in the same trusted directory. Add `option "insert_pythonpath" "TRUE"` before the first line of the ledger to import modules from the ledger's directory. Use `.\beancore.exe` on Windows.
+**Desktop CLI** — Use a [Python-enabled desktop archive](../packages/desktop/README.md) with both binaries in the same trusted directory. Add `option "insert_pythonpath" "TRUE"` before the first line of the ledger to import modules from the ledger's directory. Use `.\superbean.exe` on Windows.
 
 ```sh
-./beancore check /path/main.bean
-./beancore query /path/main.bean "SELECT narration FROM #transactions"
+./superbean check /path/main.bean
+./superbean query /path/main.bean "SELECT narration FROM #transactions"
 ```
 
-From source, set up Python per [crates/python/README.md](../crates/python/README.md), then run `cargo build --locked -p beancore-cli -p beancore-python --features beancore-cli/python`, keeping `beancore-worker` alongside `beancore`.
+From source, set up Python per [crates/python/README.md](../crates/python/README.md), then run `cargo build --locked -p superbean-cli -p superbean-python --features superbean-cli/python`, keeping `superbean-worker` alongside `superbean`.
 
-**iOS and macOS Apps** — Use `BeancoreWithPython` and the install script described in [packages/apple/README.md](../packages/apple/README.md). Add `mark.py` to your app bundle resources. Assuming `folder` is an authorized `LedgerFolder` and `entry` is the URL of `main.bean`:
+**iOS and macOS Apps** — Use `SuperbeanWithPython` and the install script described in [packages/apple/README.md](../packages/apple/README.md). Add `mark.py` to your app bundle resources. Assuming `folder` is an authorized `LedgerFolder` and `entry` is the URL of `main.bean`:
 
 ```swift
 let runner = try PythonPlugins(moduleDirectory: Bundle.main.resourceURL!,

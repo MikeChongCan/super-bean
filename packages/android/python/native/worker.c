@@ -20,7 +20,7 @@ static char *copy_path(JNIEnv *env, jbyteArray input) {
     return path;
 }
 
-JNIEXPORT jint JNICALL Java_com_rockiestar_beancore_android_python_PythonService_serve(
+JNIEXPORT jint JNICALL Java_io_github_mikechongcan_superbean_android_python_PythonService_serve(
     JNIEnv *env, jobject service, jint reader, jint writer, jbyteArray home_bytes,
     jbyteArray compat_bytes, jbyteArray plugin_bytes) {
     (void)service;

@@ -497,8 +497,8 @@ ADAPTER_SOURCE = r"""
 mod plugins;
 
 use plugins::lookup;
-use beancore_syntax::{Declaration, Limits, parse};
-use beancore_types::Directive;
+use superbean_syntax::{Declaration, Limits, parse};
+use superbean_types::Directive;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::io::{BufRead, Write};
@@ -562,12 +562,12 @@ def build_adapter(directory):
     source.write_text(ADAPTER_SOURCE.replace("PLUGINS_PATH", json.dumps(str(plugins))))
     manifest = directory / "Cargo.toml"
     dependencies = "\n".join(
-        f"beancore-{crate} = {{ path = {json.dumps(str(ROOT / 'crates' / crate))} }}"
+        f"superbean-{crate} = {{ path = {json.dumps(str(ROOT / 'crates' / crate))} }}"
         for crate in ("booking", "syntax", "types")
     )
     manifest.write_text(
-        '[package]\nname = "beancore-plugin-adapter"\nversion = "0.1.0"\nedition = "2024"\n'
-        f'[[bin]]\nname = "beancore-plugin-adapter"\npath = {json.dumps(str(source))}\n'
+        '[package]\nname = "superbean-plugin-adapter"\nversion = "0.1.0"\nedition = "2024"\n'
+        f'[[bin]]\nname = "superbean-plugin-adapter"\npath = {json.dumps(str(source))}\n'
         f"[dependencies]\n{dependencies}\n"
         'serde = { version = "1", features = ["derive"] }\nserde_json = "1"\n'
         'unicode-general-category = "1"\nchrono = { version = "0.4", default-features = false, features = ["std"] }\nmd5 = "0.8"\n'
@@ -577,7 +577,7 @@ def build_adapter(directory):
     subprocess.run(
         ["cargo", "build", "--manifest-path", str(manifest)], env=env, check=True
     )
-    return shlex.quote(str(target / "debug" / "beancore-plugin-adapter"))
+    return shlex.quote(str(target / "debug" / "superbean-plugin-adapter"))
 
 
 PROBES = r"""
@@ -809,14 +809,14 @@ fn mutant(id: usize) -> bool {
             src[: src.index("fn main()")]
             + """
 fn main() {
-    use beancore_engine::plugins::{ACTIVE, REACHED};
+    use superbean_engine::plugins::{ACTIVE, REACHED};
     use std::sync::atomic::Ordering;
     let mut killed = std::collections::BTreeSet::new();
     let mut covered = killed.clone();
     std::panic::set_hook(Box::new(|_| {}));
     for line in io::stdin().lock().lines() {
         let line = line.unwrap();
-        let run = || if line=="probes" {json!(beancore_engine::plugins::probes())} else {respond(serde_json::from_str(&line).unwrap(), None).unwrap()};
+        let run = || if line=="probes" {json!(superbean_engine::plugins::probes())} else {respond(serde_json::from_str(&line).unwrap(), None).unwrap()};
         ACTIVE.store(0, Ordering::Relaxed);
         let control = run();
         let reached = std::mem::take(&mut *REACHED.lock().unwrap());
@@ -839,7 +839,7 @@ fn main() {
             os.environ, CARGO_TARGET_DIR=str(work / "mutbuild"), CARGO_BUILD_JOBS="4"
         )
         subprocess.run(
-            ["cargo", "build", "--locked", "--bin", "beancore-conformance"],
+            ["cargo", "build", "--locked", "--bin", "superbean-conformance"],
             cwd=tmp,
             env=env,
             check=True,
@@ -853,7 +853,7 @@ fn main() {
             dump({"file": str(p), "mode": "load", "queries": []}) + "\n" for p in files
         )
         result = subprocess.run(
-            [work / "mutbuild/debug/beancore-conformance"],
+            [work / "mutbuild/debug/superbean-conformance"],
             input="probes\n" + requests,
             capture_output=True,
             text=True,
@@ -967,13 +967,13 @@ def main():
     output = (
         nullcontext(args.output)
         if args.output
-        else TemporaryDirectory(prefix="beancore-plugins-")
+        else TemporaryDirectory(prefix="superbean-plugins-")
     )
     with output as directory:
         directory = Path(directory).resolve()
         directory.mkdir(parents=True, exist_ok=True)
         if args.plugin_adapter and not args.candidate:
-            with TemporaryDirectory(prefix="beancore-adapter-") as build_directory:
+            with TemporaryDirectory(prefix="superbean-adapter-") as build_directory:
                 args.candidate = build_adapter(Path(build_directory))
         tasks = list(
             generate(directory, args.seed, args.count, args.combinations, selected)

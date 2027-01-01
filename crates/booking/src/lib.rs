@@ -6,9 +6,9 @@ pub mod realization;
 pub mod summarize;
 mod tolerance;
 use Field::{Known, Missing};
-use beancore_types::*;
 use lots::Ledger;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
+use superbean_types::*;
 pub use tolerance::*;
 
 #[derive(Default, Debug)]

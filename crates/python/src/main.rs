@@ -1,15 +1,15 @@
-use beancore_plugin::{Body, Message};
-use beancore_python::{Transport, initialize, serve};
 use pyo3::prelude::*;
 use std::io::{Read, Write, stdin, stdout};
+use superbean_plugin::{Body, Message};
+use superbean_python::{Transport, initialize, serve};
 
 struct Pipes<R, W>(R, W);
 impl<R: Read, W: Write> Transport for Pipes<R, W> {
     fn receive(&mut self) -> Result<Message, String> {
-        beancore_python::read_packet(&mut self.0)
+        superbean_python::read_packet(&mut self.0)
     }
     fn send(&mut self, m: &Message) -> Result<(), String> {
-        beancore_python::write_packet(&mut self.1, m)
+        superbean_python::write_packet(&mut self.1, m)
     }
 }
 #[cfg(unix)]
@@ -31,7 +31,7 @@ fn pipes() -> std::io::Result<Pipes<std::fs::File, std::fs::File>> {
 fn main() -> Result<(), String> {
     #[cfg(windows)]
     join_job().map_err(|e| e.to_string())?;
-    let seed = std::env::var("BEANCORE_SEED")
+    let seed = std::env::var("SUPERBEAN_SEED")
         .ok()
         .and_then(|s| s.parse().ok());
     let mut channel = pipes().map_err(|e| e.to_string())?;
@@ -48,7 +48,7 @@ fn main() -> Result<(), String> {
     })
     .map_err(|e| e.to_string())?;
     // An include may add a path while Python is starting.
-    if std::env::var("BEANCORE_LEDGER_PATHS").as_deref() == Ok("pipe") {
+    if std::env::var("SUPERBEAN_LEDGER_PATHS").as_deref() == Ok("pipe") {
         let Message {
             call: 0,
             body: Body::Directory(paths),
@@ -57,7 +57,7 @@ fn main() -> Result<(), String> {
         else {
             return Err("missing ledger search paths".into());
         };
-        Python::attach(|py| py.import("_beancore")?.setattr("ledger_paths", paths))
+        Python::attach(|py| py.import("_superbean")?.setattr("ledger_paths", paths))
             .map_err(|e| e.to_string())?;
     }
     serve(channel)

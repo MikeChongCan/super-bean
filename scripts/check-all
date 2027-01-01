@@ -12,7 +12,7 @@ logs=$(mktemp -d "$base/checks.XXXXXXXX")
 echo "Logs: $logs"
 export CARGO_TARGET_DIR="$base/workspace"
 py="$PWD/tools/baseline/.venv/bin/python"
-candidate="$CARGO_TARGET_DIR/release/beancore-conformance"
+candidate="$CARGO_TARGET_DIR/release/superbean-conformance"
 ( cd tools/baseline && uv sync --locked -q )
 
 run_check() {
@@ -40,8 +40,8 @@ pair() {
 
 workspace() {
     scripts/check
-    cargo test --locked --release -p beancore-cli --features python
-    cargo test --locked --release -p beancore-api --test edit
+    cargo test --locked --release -p superbean-cli --features python
+    cargo test --locked --release -p superbean-api --test edit
 }
 web() {
     export CARGO_TARGET_DIR="$base/web"
@@ -61,25 +61,25 @@ bindings() {
     crates/uniffi/test-bindings
 }
 generators() {
-    cargo build --locked --release -p beancore-conformance
+    cargo build --locked --release -p superbean-conformance
     local tools=tools/baseline
     "$py" "$tools/harvest.py" "$candidate" --variants "$count"
     "$py" "$tools/generate.py" 0 --count "$count" --candidate "$candidate"
     "$py" "$tools/generate.py" 0 --count "$count" --pairs "$logs/pairs.jsonl"
-    BEANCORE_BOOKING_PAIRS="$logs/pairs.jsonl" cargo test --locked --release -p beancore-booking --test canonical canonical_generated_pairs -- --ignored
+    SUPERBEAN_BOOKING_PAIRS="$logs/pairs.jsonl" cargo test --locked --release -p superbean-booking --test canonical canonical_generated_pairs -- --ignored
     "$py" "$tools/gen_syntax.py" 42 --count "$count" --output "$logs/syntax"
     find "$logs/syntax" -name '*.bean' -print0 | xargs -0 -n 1000 "$py" "$tools/compare.py" "$candidate" --mode parse
     "$py" "$tools/gen_plugins.py" --jobs 2 --count "$count" --combinations "$count" --candidate "$candidate"
     "$py" "$tools/gen_bql.py" --jobs 2 --count "$count" >"$logs/bql.jsonl"
-    cargo test --locked --release -p beancore-query --test baseline generated -- --ignored <"$logs/bql.jsonl"
+    cargo test --locked --release -p superbean-query --test baseline generated -- --ignored <"$logs/bql.jsonl"
     "$py" "$tools/gen_scalar.py" --seed 42 --count "$count" >"$logs/scalar.jsonl"
-    cargo test --locked --release -p beancore-query --test baseline generated -- --ignored <"$logs/scalar.jsonl"
+    cargo test --locked --release -p superbean-query --test baseline generated -- --ignored <"$logs/scalar.jsonl"
     "$PYO3_PYTHON" "$tools/gen_regex.py" 42 --count "$count" >"$logs/regex.jsonl"
-    cargo test --locked --release -p beancore-regex differential -- --ignored <"$logs/regex.jsonl"
-    cargo build --locked --release -p beancore-conformance -p beancore-python --features beancore-conformance/python
+    cargo test --locked --release -p superbean-regex differential -- --ignored <"$logs/regex.jsonl"
+    cargo build --locked --release -p superbean-conformance -p superbean-python --features superbean-conformance/python
     export DYLD_LIBRARY_PATH="${PYO3_PYTHON%/bin/python3}/lib"
     for mode in tree syntax booking plugin; do
-        BEANCORE_WORKER="$CARGO_TARGET_DIR/release/beancore-worker" BEANCORE_PLUGIN_PATH="$PWD/tools/baseline" \
+        SUPERBEAN_WORKER="$CARGO_TARGET_DIR/release/superbean-worker" SUPERBEAN_PLUGIN_PATH="$PWD/tools/baseline" \
             "$py" crates/conformance/generate_load.py "$candidate" --mode "$mode" --count "$count"
     done
     cp crates/types/tests/generate.py "$logs/"
@@ -101,14 +101,14 @@ mobile() {
         "$hash/src/_xxhash.c" "$hash/deps/xxhash/xxhash.c" -o "$logs/data/plugins/xxhash/_xxhash.so"
     cargo build --locked --release --manifest-path crates/uniffi/mobile/Cargo.toml --features python,fixtures --example apple-fixtures
     python3 crates/uniffi/mobile/tests/stress.py "$CARGO_TARGET_DIR/release/examples/apple-fixtures" "$logs/data" "$logs/stress" --count "$count"
-    cargo build --locked --release -p beancore-python
-    BEANCORE_WORKER="$CARGO_TARGET_DIR/release/beancore-worker" BEANCORE_PLUGIN_PATH="$logs/data/plugins" \
-        cargo test --locked --release -p beancore-conformance --features python
+    cargo build --locked --release -p superbean-python
+    SUPERBEAN_WORKER="$CARGO_TARGET_DIR/release/superbean-worker" SUPERBEAN_PLUGIN_PATH="$logs/data/plugins" \
+        cargo test --locked --release -p superbean-conformance --features python
 }
 desktop() {
-    cargo test --locked --release -p beancore-python --test desktop
-    cargo test --locked --release -p beancore-python --features json-worker --test desktop
-    cargo test --locked --release -p beancore-query --test baseline scan_100k -- --ignored
+    cargo test --locked --release -p superbean-python --test desktop
+    cargo test --locked --release -p superbean-python --features json-worker --test desktop
+    cargo test --locked --release -p superbean-query --test baseline scan_100k -- --ignored
     CARGO_TARGET_DIR="$base/relocated" crates/uniffi/mobile/tests/desktop/desktop
 }
 pair workspace web
@@ -116,5 +116,5 @@ pair official bindings
 pair generators apple
 pair mobile desktop
 if (( failed )); then exit 1; fi
-cargo test --locked --release -p beancore-python --test desktop desktop_release_p95 -- --ignored --nocapture --test-threads=1
+cargo test --locked --release -p superbean-python --test desktop desktop_release_p95 -- --ignored --nocapture --test-threads=1
 echo "All checks passed (count $count)"

@@ -1,12 +1,12 @@
 //! Account trees and balances from booked directives.
 
-use beancore_types::{
-    Account, Amount, Cost, Currency, DecimalError, Directive, Entry, Inventory, Position, Posting,
-    Value,
-};
 use std::{
     collections::{BTreeMap, HashMap},
     fmt,
+};
+use superbean_types::{
+    Account, Amount, Cost, Currency, DecimalError, Directive, Entry, Inventory, Position, Posting,
+    Value,
 };
 
 /// A posting with its transaction, or a directive associated with an account.

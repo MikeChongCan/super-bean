@@ -1,5 +1,5 @@
 [package]
-name = "beancore-regex"
+name = "superbean-regex"
 description = "Python string patterns for BQL and native plugins"
 version.workspace = true
 edition.workspace = true

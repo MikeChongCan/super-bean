@@ -7,19 +7,19 @@ version = "0.1.1"
 edition = "2024"
 rust-version = "1.95"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/MikeChongCan/super-bean"
+repository = "https://github.com/MikeChongCan/superbean"
 publish = false
 
 [workspace.lints.rust]
 unsafe_code = "deny"
 
 [workspace.dependencies]
-beancore-regex = { path = "crates/regex" }
-beancore-types = { path = "crates/types" }
-beancore-syntax = { path = "crates/syntax" }
-beancore-booking = { path = "crates/booking" }
-beancore-plugin = { path = "crates/plugin" }
-beancore-query = { path = "crates/query" }
-beancore-engine = { path = "crates/engine" }
-beancore-api = { path = "crates/api" }
+superbean-regex = { path = "crates/regex" }
+superbean-types = { path = "crates/types" }
+superbean-syntax = { path = "crates/syntax" }
+superbean-booking = { path = "crates/booking" }
+superbean-plugin = { path = "crates/plugin" }
+superbean-query = { path = "crates/query" }
+superbean-engine = { path = "crates/engine" }
+superbean-api = { path = "crates/api" }
 serde = { version = "1", features = ["derive", "rc"] }

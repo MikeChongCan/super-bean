@@ -18,9 +18,9 @@ python official.py
 Generation writes counts of emitted features to stderr. Replace the quoted
 command with a JSON Lines candidate (see ../../docs/CANONICAL_JSON.md).
 Use `--mode parse` or `--mode book` to isolate one file. With a query-capable
-candidate, use repeated `-q` in load mode for BQL. `beancore-conformance`
+candidate, use repeated `-q` in load mode for BQL. `superbean-conformance`
 compares ledgers. To compare the Rust BQL fixtures, run
-`cargo test --locked -p beancore-query --test baseline` from the repository root.
+`cargo test --locked -p superbean-query --test baseline` from the repository root.
 One pool uses up to four workers, each with one persistent candidate process.
 A difference prints a unified diff and returns 1. A candidate rejection prints
 the filename and reason to stderr and returns 2. For snapshots use `--write`

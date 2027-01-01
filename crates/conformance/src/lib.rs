@@ -1,15 +1,15 @@
 //! Canonical comparison records for the baseline JSON protocol.
 
-pub use beancore_engine::validate_accounts;
-use beancore_syntax::ParseResult;
-use beancore_types::{
+use serde_json::{Value as Json, json};
+use std::collections::{BTreeSet, HashMap};
+use std::path::{Component, Path};
+pub use superbean_engine::validate_accounts;
+use superbean_syntax::ParseResult;
+use superbean_types::{
     Amount, Cost, CostSpec, Date, Dated, Diagnostic, Entry, Field, Inventory, Metadata, Options,
     ParsedAmount, ParsedDirective, ParsedPosting, Position, Posting, PriceSpec, Source, Value,
     ValueType,
 };
-use serde_json::{Value as Json, json};
-use std::collections::{BTreeSet, HashMap};
-use std::path::{Component, Path};
 
 pub struct Canonical<'a> {
     root: &'a Path,
@@ -134,7 +134,7 @@ impl<'a> Canonical<'a> {
         self.directive(directive, |p| self.parsed_posting(p))
     }
 
-    pub fn booked_directive(&self, directive: &beancore_types::Directive) -> Json {
+    pub fn booked_directive(&self, directive: &superbean_types::Directive) -> Json {
         self.directive(directive, |p| self.booked_posting(p))
     }
 
@@ -258,7 +258,7 @@ impl<'a> Canonical<'a> {
             self.parse_result(&parsed.directives, &parsed.options, &parsed.diagnostics);
         // The baseline keeps this option as text, even for non-integer values.
         for stmt in parsed.declarations.iter().rev() {
-            if let beancore_syntax::Declaration::Option(key, value) = &stmt.declaration
+            if let superbean_syntax::Declaration::Option(key, value) = &stmt.declaration
                 && key == "long_string_maxlines"
             {
                 result["options"][key] = json!(value);
@@ -393,16 +393,16 @@ impl Canonical<'_> {
     pub fn booked(
         &self,
         mode: &str,
-        entries: &[beancore_types::Directive],
+        entries: &[superbean_types::Directive],
         errors: &[Diagnostic],
         opts: &Options,
         long_string: Option<&str>,
-        partial: &[beancore_booking::Unresolved],
+        partial: &[superbean_booking::Unresolved],
     ) -> Result<Json, String> {
         let mut inventory_map = serde_json::Map::new();
         let mut balances = serde_json::Map::new();
         let tree =
-            beancore_booking::realization::realize(entries, []).map_err(|e| e.to_string())?;
+            superbean_booking::realization::realize(entries, []).map_err(|e| e.to_string())?;
         for node in tree.accounts(false) {
             if !node.postings.iter().any(|a| a.posting.is_some()) {
                 continue;

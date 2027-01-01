@@ -1,6 +1,6 @@
 use super::*;
-use beancore_regex::{Captures, Regex};
 use std::{cell::RefCell, collections::VecDeque};
+use superbean_regex::{Captures, Regex};
 
 thread_local! {
     static REGEXES: RefCell<VecDeque<(String, bool, Regex)>> = const { RefCell::new(VecDeque::new()) };
@@ -96,8 +96,8 @@ fn max_width(s: &str, width: i64, pos: usize) -> Result<V> {
         return Ok(V::Str(s));
     }
     let limit = width.saturating_sub(marker.len() + 1);
-    let word = beancore_regex::is_word;
-    let letter = |c: char| word(c) && !beancore_regex::is_digit(c);
+    let word = superbean_regex::is_word;
+    let letter = |c: char| word(c) && !superbean_regex::is_digit(c);
     let mut boundary = None;
     let mut start = 0;
     // shorten fills one whole line before making room for the placeholder.

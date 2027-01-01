@@ -6,8 +6,8 @@ platform=${1:?ios-simulator or ios-device}
 destination=${2:?device UUID}
 mode=${3:-sample}
 case "$mode" in
-    sample) spec=project.yml; project=BeancoreSample ;;
-    fixtures) spec=fixtures.yml; project=BeancoreSampleQA ;;
+    sample) spec=project.yml; project=SuperbeanSample ;;
+    fixtures) spec=fixtures.yml; project=SuperbeanSampleQA ;;
     *) exit 2 ;;
 esac
 case "$platform" in
@@ -18,9 +18,9 @@ esac
 xcodegen generate --spec "$apple/Sample/$spec"
 result="$apple/Artifacts/$platform-$mode.json"
 if ! time super-build xcode build --project packages/apple/Sample/$project.xcodeproj \
-    --scheme BeancoreSample --platform "$platform" --destination "id=$destination" \
+    --scheme SuperbeanSample --platform "$platform" --destination "id=$destination" \
     --configuration Release --json -- "${settings[@]}" > "$result"; then
     cat "$result" >&2
     exit 1
 fi
-jq -er '.paths.products_dir + "/BeancoreSample.app"' "$result"
+jq -er '.paths.products_dir + "/SuperbeanSample.app"' "$result"

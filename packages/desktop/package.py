@@ -31,9 +31,9 @@ def pep440_version(version: str) -> str:
 target = Path(os.environ["CARGO_TARGET_DIR"]).resolve()
 release = target / "release"
 platform, tag, native = {
-    "darwin": ("macos-arm64", "macosx_11_0_arm64", "libbeancore_uniffi.dylib"),
-    "linux": ("linux-x86_64", "linux_x86_64", "libbeancore_uniffi.so"),
-    "win32": ("windows-x86_64", "win_amd64", "beancore_uniffi.dll"),
+    "darwin": ("macos-arm64", "macosx_11_0_arm64", "libsuperbean_uniffi.dylib"),
+    "linux": ("linux-x86_64", "linux_x86_64", "libsuperbean_uniffi.so"),
+    "win32": ("windows-x86_64", "win_amd64", "superbean_uniffi.dll"),
 }[sys.platform]
 win = sys.platform == "win32"
 suffix = ".exe" if win else ""
@@ -58,7 +58,7 @@ shutil.copytree(
 if win:
     for dll in home.glob("*.dll"):
         shutil.copy2(dll, root)
-for name in ("beancore", "beancore-worker"):
+for name in ("superbean", "superbean-worker"):
     exe = root / (name + suffix)
     shutil.copy2(release / exe.name, exe)
     if sys.platform == "darwin":
@@ -76,8 +76,8 @@ for name in ("beancore", "beancore-worker"):
 packages = json.loads(
     subprocess.check_output(["cargo", "metadata", "--locked", "--format-version", "1"])
 )["packages"]
-version = next(p["version"] for p in packages if p["name"] == "beancore-cli")
-(root / "beancore.version").write_text(
+version = next(p["version"] for p in packages if p["name"] == "superbean-cli")
+(root / "superbean.version").write_text(
     f"{version} {platform} CPython 3.15.3+20261215\n"
 )
 licenses = root / "licenses"
@@ -127,7 +127,7 @@ shutil.copy2(lib, out)
 if sys.platform == "linux":
     shutil.make_archive(str(out / "kotlin"), "zip", bindings, "uniffi")
 wheel_version = pep440_version(version)
-name = "beancore_uniffi-" + wheel_version
+name = "superbean_uniffi-" + wheel_version
 info = name + ".dist-info/"
 wheel_tag = "py3-none-" + tag
 wheel = out / (name + "-" + wheel_tag + ".whl")
@@ -142,10 +142,10 @@ with zipfile.ZipFile(wheel, "w", zipfile.ZIP_DEFLATED) as z:
         records.append(f"{path},sha256={digest},{len(data)}\n")
 
     add(native, lib.read_bytes())
-    add("beancore_uniffi.py", (bindings / "beancore_uniffi.py").read_bytes())
+    add("superbean_uniffi.py", (bindings / "superbean_uniffi.py").read_bytes())
     add(
         info + "METADATA",
-        f"Metadata-Version: 2.1\nName: beancore-uniffi\nVersion: {wheel_version}\nLicense: MIT OR Apache-2.0\n".encode(),
+        f"Metadata-Version: 2.1\nName: superbean-uniffi\nVersion: {wheel_version}\nLicense: MIT OR Apache-2.0\n".encode(),
     )
     add(
         info + "WHEEL",

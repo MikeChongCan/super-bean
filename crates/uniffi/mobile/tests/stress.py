@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 def compare(seed):
-    env = dict(os.environ, PYTHONHASHSEED=str(seed), BEANCORE_FIXTURE_ORDER=str(seed))
+    env = dict(os.environ, PYTHONHASHSEED=str(seed), SUPERBEAN_FIXTURE_ORDER=str(seed))
     result = subprocess.run(
         [args.binary, args.data], env=env, check=True, capture_output=True, timeout=120
     )

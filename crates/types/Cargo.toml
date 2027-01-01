@@ -1,5 +1,5 @@
 [package]
-name = "beancore-types"
+name = "superbean-types"
 description = "Data types, decimal and diagnostics"
 version.workspace = true
 edition.workspace = true

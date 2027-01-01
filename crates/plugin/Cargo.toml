@@ -1,5 +1,5 @@
 [package]
-name = "beancore-plugin"
+name = "superbean-plugin"
 description = "Plugin trait and message protocol"
 version.workspace = true
 edition.workspace = true
@@ -12,7 +12,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-beancore-types.workspace = true
+superbean-types.workspace = true
 serde.workspace = true
 rmp-serde = "1.3"
 serde_bytes = "0.11"

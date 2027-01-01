@@ -8,7 +8,7 @@ fn main() {
         let mut times = vec![];
         for _ in 0..20 {
             let start = Instant::now();
-            let snapshot = beancore_engine::load_string(&ledger).unwrap();
+            let snapshot = superbean_engine::load_string(&ledger).unwrap();
             times.push(start.elapsed());
             assert_eq!(snapshot.entries().len(), n + 2);
             assert!(snapshot.errors().is_empty());

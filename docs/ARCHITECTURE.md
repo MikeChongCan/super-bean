@@ -1,45 +1,45 @@
 # Architecture
 
-`beancore` is a clean-room Rust implementation of the Beancount v3 ledger engine and BQL query engine, designed to be embedded across Rust, CLI, desktop, Apple (iOS/macOS), Android, and Web/Node applications under `MIT OR Apache-2.0`.
+`superbean` is a clean-room Rust implementation of the Beancount v3 ledger engine and BQL query engine, designed to be embedded across Rust, CLI, desktop, Apple (iOS/macOS), Android, and Web/Node applications under `MIT OR Apache-2.0`.
 
 ## Crate Graph
 
 ```text
-  beancore-uniffi     beancore-wasm     beancore-cli
+  superbean-uniffi     superbean-wasm     superbean-cli
           +-----------------+-----------------+
                             |
-                       beancore-api
+                       superbean-api
                        +----+----+
                        |         |
-               beancore-engine  beancore-query
+               superbean-engine  superbean-query
                  +-----+-----+     |
                  |     |     |     |
-    beancore-syntax  booking  plugin
+    superbean-syntax  booking  plugin
                  +-----+-----+
                        |
-                 beancore-types
+                 superbean-types
 ```
 
-`beancore-regex` provides Python-compatible regular expression matching shared by `beancore-query` and `beancore-engine`. `beancore-python` implements the plugin runner interface over native CPython and the `beancount` compatibility package.
+`superbean-regex` provides Python-compatible regular expression matching shared by `superbean-query` and `superbean-engine`. `superbean-python` implements the plugin runner interface over native CPython and the `beancount` compatibility package.
 
 | Crate | Responsibility | Key Constraint |
 | --- | --- | --- |
-| `beancore-types` | Core data types, exact decimal, options, diagnostics | No I/O |
-| `beancore-regex` | Shared Python-compatible regex engine | Bounded steps and nesting |
-| `beancore-syntax` | Lossless parser, formatter, source-range edits | Does not judge account root validity (options can rename roots) |
-| `beancore-booking` | Lot matching, missing amount interpolation, tolerances, price map, realization, summarization | Does not read files |
-| `beancore-plugin` | Plugin runner trait and BCPL message protocol | Does not depend on `beancore-engine` |
-| `beancore-query` | Read-only BQL parser, compiler, evaluator, and renderer | Does not depend on `beancore-engine` |
-| `beancore-engine` | Includes, options, pipeline, validation, native plugins | Does not read globals, environment variables, clock, or current directory |
-| `beancore-api` | Single public facade for hosts and bindings | Contains no ledger logic |
-| `beancore-python` | Desktop CPython worker and `beancount` compat package | Optional; not required by hosts without Python |
-| `beancore-uniffi` | Swift, Kotlin, and Python bindings (optional `MPL-2.0` UniFFI layer) | Thin layer over `beancore-api` |
-| `beancore-wasm` | Browser and Node WASM bindings | Thin layer over `beancore-api` |
-| `beancore-cli` | `check`, `format`, `query`, `doctor`, and `example` commands | Thin layer over `beancore-api` |
+| `superbean-types` | Core data types, exact decimal, options, diagnostics | No I/O |
+| `superbean-regex` | Shared Python-compatible regex engine | Bounded steps and nesting |
+| `superbean-syntax` | Lossless parser, formatter, source-range edits | Does not judge account root validity (options can rename roots) |
+| `superbean-booking` | Lot matching, missing amount interpolation, tolerances, price map, realization, summarization | Does not read files |
+| `superbean-plugin` | Plugin runner trait and BCPL message protocol | Does not depend on `superbean-engine` |
+| `superbean-query` | Read-only BQL parser, compiler, evaluator, and renderer | Does not depend on `superbean-engine` |
+| `superbean-engine` | Includes, options, pipeline, validation, native plugins | Does not read globals, environment variables, clock, or current directory |
+| `superbean-api` | Single public facade for hosts and bindings | Contains no ledger logic |
+| `superbean-python` | Desktop CPython worker and `beancount` compat package | Optional; not required by hosts without Python |
+| `superbean-uniffi` | Swift, Kotlin, and Python bindings (optional `MPL-2.0` UniFFI layer) | Thin layer over `superbean-api` |
+| `superbean-wasm` | Browser and Node WASM bindings | Thin layer over `superbean-api` |
+| `superbean-cli` | `check`, `format`, `query`, `doctor`, and `example` commands | Thin layer over `superbean-api` |
 
 ## Pausable State-Machine Engine
 
-`beancore-engine` never reads files or blocks waiting for a plugin worker. Instead, `Load::step()` yields a request and returns immediately:
+`superbean-engine` never reads files or blocks waiting for a plugin worker. Instead, `Load::step()` yields a request and returns immediately:
 
 ```text
 step() -> ReadFile | ListDir | Exists | RunPlugin | Done(Snapshot) | Failed(Error)
@@ -71,8 +71,8 @@ In `raw` mode, `documents`, `pad`, and `balance` are skipped unless explicitly d
 
 ## Packaging Targets
 
-- **Rust library**: Depend directly on `beancore-api` (100% permissive).
-- **CLI & Desktop**: Standalone `beancore` binary plus optional `beancore-worker`, Python wheel, and Kotlin/JVM JAR (`packages/desktop/README.md`).
-- **Apple (iOS & macOS)**: Local Swift package with `Beancore` (core) and `BeancoreWithPython` products (`packages/apple/README.md`).
-- **Android**: `beancore-core` (`arm64-v8a`, `x86_64`) and optional `beancore-python` (`arm64-v8a`) AARs (`packages/android/README.md`).
+- **Rust library**: Depend directly on `superbean-api` (100% permissive).
+- **CLI & Desktop**: Standalone `superbean` binary plus optional `superbean-worker`, Python wheel, and Kotlin/JVM JAR (`packages/desktop/README.md`).
+- **Apple (iOS & macOS)**: Local Swift package with `Superbean` (core) and `SuperbeanWithPython` products (`packages/apple/README.md`).
+- **Android**: `superbean-core` (`arm64-v8a`, `x86_64`) and optional `superbean-python` (`arm64-v8a`) AARs (`packages/android/README.md`).
 - **Web & Node**: WASM package with optional Pyodide Python plugin worker (`packages/web/README.md`).

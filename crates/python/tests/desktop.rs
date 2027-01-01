@@ -1,10 +1,10 @@
-use beancore_engine::{Memory, Request, load};
-use beancore_python::Runner;
 use std::{path::PathBuf, time::Duration};
+use superbean_engine::{Memory, Request, load};
+use superbean_python::Runner;
 
 fn runner() -> Runner {
     Runner::new(
-        env!("CARGO_BIN_EXE_beancore-worker"),
+        env!("CARGO_BIN_EXE_superbean-worker"),
         vec![],
         Duration::from_secs(3),
     )
@@ -28,18 +28,18 @@ fn py_2_raise_preserves_in_place_mutation() {
         assert_eq!(result.errors().len(), usize::from(case == "bad"));
         for entry in result.entries() {
             assert!(entry.meta.iter().any(|(key, value)| key == "changed"
-                && value == &beancore_types::Value::String("yes".into())));
+                && value == &superbean_types::Value::String("yes".into())));
         }
         if let Some(error) = result.errors().first() {
             assert_eq!(error.class(), "LoadError");
-            assert_eq!(error.source, beancore_types::Source::plugin("<load>", 0));
+            assert_eq!(error.source, superbean_types::Source::plugin("<load>", 0));
         }
     }
 }
 
-fn run(r: &Runner, plugins: &str, source: &str) -> beancore_engine::Snapshot {
+fn run(r: &Runner, plugins: &str, source: &str) -> superbean_engine::Snapshot {
     let mut request = Request::new("/main.bean", ["/"]);
-    request.plugin_files.push(beancore_plugin::File {
+    request.plugin_files.push(superbean_plugin::File {
         path: "custom.py".into(),
         data: source.as_bytes().to_vec(),
     });
@@ -104,7 +104,7 @@ def process(entries, options, *args):
 #[test]
 fn pipe_7_recover_from_timeout_exit_and_invalid_results() {
     let r = Runner::new(
-        env!("CARGO_BIN_EXE_beancore-worker"),
+        env!("CARGO_BIN_EXE_superbean-worker"),
         vec![],
         Duration::from_secs(2),
     );
@@ -181,10 +181,10 @@ def process(entries, options):
 #[test]
 #[ignore = "release performance acceptance, run separately"]
 fn desktop_release_p95_events() {
-    use beancore_plugin::{Body, File, Message, PluginRunner, PluginState};
     use std::time::Instant;
+    use superbean_plugin::{Body, File, Message, PluginRunner, PluginState};
     let mut samples = [Vec::new(), Vec::new()];
-    let base = beancore_engine::load_string("2000-01-01 event \"test\" \"value\"\n").unwrap();
+    let base = superbean_engine::load_string("2000-01-01 event \"test\" \"value\"\n").unwrap();
     let mut entries = vec![base.entries()[0].clone(); 10_000];
     for (i, e) in entries.iter_mut().enumerate() {
         e.source.line = i as i64 + 1;
@@ -198,7 +198,7 @@ fn desktop_release_p95_events() {
                 options: base.options().clone(),
                 diagnostics: vec![],
             };
-            let req = beancore_plugin::Request {
+            let req = superbean_plugin::Request {
                 module: "noop".into(),
                 config: None,
                 files: vec![File {
@@ -233,8 +233,8 @@ fn desktop_release_p95_events() {
 #[test]
 #[ignore = "release performance acceptance, run separately"]
 fn desktop_release_p95() {
-    use beancore_plugin::File;
     use std::time::Instant;
+    use superbean_plugin::File;
 
     let run = |count, with_plugin| {
         let mut text = "2000-01-01 open Assets:A USD\n2000-01-01 open Equity:B USD\n".to_owned();
@@ -259,7 +259,7 @@ fn desktop_release_p95() {
         let snapshot = load(
             req,
             &memory,
-            with_plugin.then_some(&runner as &dyn beancore_plugin::PluginRunner),
+            with_plugin.then_some(&runner as &dyn superbean_plugin::PluginRunner),
         )
         .unwrap();
         let elapsed = start.elapsed().as_micros();
@@ -271,7 +271,7 @@ fn desktop_release_p95() {
             String::from_utf8_lossy(&output)
         );
         let marked = snapshot.entries().iter().filter(|entry| {
-            matches!(&entry.entry, beancore_types::Entry::Transaction(txn) if txn.narration == "Test · Python")
+            matches!(&entry.entry, superbean_types::Entry::Transaction(txn) if txn.narration == "Test · Python")
         }).count();
         assert_eq!(marked, if with_plugin { count } else { 0 });
         elapsed
@@ -333,7 +333,7 @@ plugin \"py2mutation\" \"succeed\"\n2000-01-01 open Assets:A\n",
         .into(),
     );
     let mut request = Request::new("/main.bean", ["/"]);
-    request.plugin_files.push(beancore_plugin::File {
+    request.plugin_files.push(superbean_plugin::File {
         path: "path_check.py".into(),
         data: br#"
 import sys
@@ -373,7 +373,7 @@ def apply(entries, options):
 
 #[test]
 fn pipe_7_cancel_while_waiting_for_a_file_retires_the_call() {
-    use beancore_plugin::{Body, File, Message, PluginRunner, PluginState};
+    use superbean_plugin::{Body, File, Message, PluginRunner, PluginState};
     let runner = runner();
     let msg = |body| Message {
         load: 1,
@@ -381,7 +381,7 @@ fn pipe_7_cancel_while_waiting_for_a_file_retires_the_call() {
         body,
     };
     runner
-        .send(msg(Body::Run(Box::new(beancore_plugin::Request {
+        .send(msg(Body::Run(Box::new(superbean_plugin::Request {
             module: "group.plugin".into(),
             config: None,
             files: vec![
@@ -482,7 +482,7 @@ fn py_6_costless_reduction_requires_an_existing_position_to_fail() {
         assert_eq!(snapshot.errors().len(), usize::from(fails));
         if let Some(error) = snapshot.errors().first() {
             assert_eq!(error.class(), "LoadError");
-            assert_eq!(error.source, beancore_types::Source::plugin("<load>", 0));
+            assert_eq!(error.source, superbean_types::Source::plugin("<load>", 0));
             assert!(
                 error
                     .message
@@ -510,7 +510,7 @@ fn safe_6_worker_encodes_nested_posting_metadata() {
                 ),
             ] {
                 let mut request = Request::new("/main.bean", ["/"]);
-                request.plugin_files.push(beancore_plugin::File {
+                request.plugin_files.push(superbean_plugin::File {
                     path: "safe6nesting.py".into(),
                     data: include_bytes!("../../../tests/ledgers/python/safe6nesting.py").to_vec(),
                 });
@@ -529,7 +529,7 @@ fn safe_6_worker_encodes_nested_posting_metadata() {
                     assert_eq!(diagnostic.class(), "NestedMetadata", "{diagnostic:?}");
                     assert_eq!(diagnostic.source.line, 6);
                 }
-                let beancore_types::Entry::Transaction(transaction) = &snapshot.entries()[2].entry
+                let superbean_types::Entry::Transaction(transaction) = &snapshot.entries()[2].entry
                 else {
                     panic!("expected transaction");
                 };
@@ -541,41 +541,43 @@ fn safe_6_worker_encodes_nested_posting_metadata() {
                     .find_map(|(key, value)| (key == "nested").then_some(value))
                     .unwrap();
                 for _ in 0..depth {
-                    let beancore_types::Value::Dict(children) = value else {
+                    let superbean_types::Value::Dict(children) = value else {
                         panic!("expected dictionary, got {value:?}");
                     };
                     value = children.iter().next().unwrap().1;
                 }
-                let beancore_types::Value::Amount(amount) = value else {
+                let superbean_types::Value::Amount(amount) = value else {
                     panic!("expected amount, got {value:?}");
                 };
                 assert_eq!(amount.number.to_string(), "1.00");
-                let reply = beancore_plugin::Message {
+                let reply = superbean_plugin::Message {
                     load: 1,
                     call: 1,
-                    body: beancore_plugin::Body::Success(Box::new(beancore_plugin::PluginState {
-                        entries: snapshot.entries().to_vec(),
-                        options: snapshot.options().clone(),
-                        diagnostics: snapshot.errors().to_vec(),
-                    })),
+                    body: superbean_plugin::Body::Success(Box::new(
+                        superbean_plugin::PluginState {
+                            entries: snapshot.entries().to_vec(),
+                            options: snapshot.options().clone(),
+                            diagnostics: snapshot.errors().to_vec(),
+                        },
+                    )),
                 };
-                let frame = beancore_plugin::encode(&reply).unwrap();
-                assert_eq!(beancore_plugin::decode(&frame).unwrap(), reply);
-                let beancore_plugin::Body::Success(state) = reply.body else {
+                let frame = superbean_plugin::encode(&reply).unwrap();
+                assert_eq!(superbean_plugin::decode(&frame).unwrap(), reply);
+                let superbean_plugin::Body::Success(state) = reply.body else {
                     unreachable!()
                 };
-                let next = beancore_plugin::Message {
+                let next = superbean_plugin::Message {
                     load: 1,
                     call: 2,
-                    body: beancore_plugin::Body::Run(Box::new(beancore_plugin::Request {
+                    body: superbean_plugin::Body::Run(Box::new(superbean_plugin::Request {
                         module: "next".into(),
                         config: None,
                         files: vec![],
                         state: *state,
                     })),
                 };
-                let frame = beancore_plugin::encode(&next).unwrap();
-                assert_eq!(beancore_plugin::decode(&frame).unwrap(), next);
+                let frame = superbean_plugin::encode(&next).unwrap();
+                assert_eq!(superbean_plugin::decode(&frame).unwrap(), next);
             }
         })
         .unwrap()
@@ -585,11 +587,11 @@ fn safe_6_worker_encodes_nested_posting_metadata() {
 
 #[test]
 fn safe_6_encoding_error_returns_failure_and_allows_next_reply() {
-    use beancore_plugin::{Body, Message, PluginState};
-    use beancore_python::{read_packet, write_packet};
-    use beancore_types::{MetaSite, Metadata, Value};
+    use superbean_plugin::{Body, Message, PluginState};
+    use superbean_python::{read_packet, write_packet};
+    use superbean_types::{MetaSite, Metadata, Value};
 
-    let snapshot = beancore_engine::load_string("2001-01-01 open Assets:A\n").unwrap();
+    let snapshot = superbean_engine::load_string("2001-01-01 open Assets:A\n").unwrap();
     let state = PluginState {
         entries: snapshot.entries().to_vec(),
         options: snapshot.options().clone(),
@@ -654,7 +656,7 @@ fn safe_7_eight_parallel_loads_keep_their_own_worker() {
                     }
                     .replace("Assets:A", &account);
                     let mut request = Request::new("/main.bean", ["/"]);
-                    request.plugin_files.push(beancore_plugin::File {
+                    request.plugin_files.push(superbean_plugin::File {
                         path: "safe7session.py".into(),
                         data: include_bytes!("../../../tests/ledgers/python/safe7session.py")
                             .to_vec(),
@@ -676,7 +678,7 @@ fn safe_7_eight_parallel_loads_keep_their_own_worker() {
                             .meta
                             .iter()
                             .find_map(|(key, value)| (key == "session").then_some(value)),
-                        Some(&beancore_types::Value::String(account))
+                        Some(&superbean_types::Value::String(account))
                     );
                 })
             })
@@ -689,9 +691,9 @@ fn safe_7_eight_parallel_loads_keep_their_own_worker() {
 
 #[test]
 fn safe_6_list_and_dict_have_the_same_logical_limit() {
-    use beancore_plugin::{Body, Message, PluginState, WireError};
-    use beancore_types::{MAX_VALUE_DEPTH, MetaSite, Value};
-    let s = beancore_engine::load_string("2001-01-01 open Assets:A\n").unwrap();
+    use superbean_plugin::{Body, Message, PluginState, WireError};
+    use superbean_types::{MAX_VALUE_DEPTH, MetaSite, Value};
+    let s = superbean_engine::load_string("2001-01-01 open Assets:A\n").unwrap();
     let mut state = PluginState {
         entries: s.entries().to_vec(),
         options: s.options().clone(),
@@ -707,7 +709,7 @@ fn safe_6_list_and_dict_have_the_same_logical_limit() {
         call: 2,
         body: Body::Success(Box::new(state)),
     };
-    assert_eq!(beancore_plugin::encode(&msg), Err(WireError::Limit));
+    assert_eq!(superbean_plugin::encode(&msg), Err(WireError::Limit));
 }
 
 #[test]
@@ -761,7 +763,7 @@ fn py_1_posting_reply_preserves_scale_order_and_in_place_metadata() {
                 include_bytes!("fixtures/check_postings.py").as_slice(),
             ),
         ]
-        .map(|(path, data)| beancore_plugin::File {
+        .map(|(path, data)| superbean_plugin::File {
             path: path.into(),
             data: data.into(),
         }),
@@ -776,16 +778,16 @@ fn py_1_posting_reply_preserves_scale_order_and_in_place_metadata() {
     assert!(result.errors().is_empty(), "{:?}", result.errors());
     assert!(result.entries().iter().any(|entry| matches!(
         &entry.entry,
-        beancore_types::Entry::Event { event_type, .. } if event_type == "checked"
+        superbean_types::Entry::Event { event_type, .. } if event_type == "checked"
     )));
 }
 
 #[test]
 fn py_7_random_mutations_match_baseline() {
-    use beancore_plugin::{Body, File, Message, PluginRunner, PluginState};
+    use superbean_plugin::{Body, File, Message, PluginRunner, PluginState};
     let worker = runner();
     let base =
-        beancore_engine::load_string(include_str!("../../../tests/ledgers/python/PY-7-good.bean"))
+        superbean_engine::load_string(include_str!("../../../tests/ledgers/python/PY-7-good.bean"))
             .unwrap();
     let hashes = include_str!("fixtures/mutations.sha256");
     assert_eq!(hashes.lines().count(), 100);
@@ -796,7 +798,7 @@ fn py_7_random_mutations_match_baseline() {
             diagnostics: vec![],
         };
         for (i, mode) in ["generate", "change", "digest"].iter().enumerate() {
-            let request = beancore_plugin::Request {
+            let request = superbean_plugin::Request {
                 module: "mutations".into(),
                 config: Some(format!("{mode} {seed}")),
                 files: vec![File {
@@ -819,7 +821,7 @@ fn py_7_random_mutations_match_baseline() {
             state = *reply;
             assert!(state.diagnostics.is_empty(), "{:?}", state.diagnostics);
         }
-        let beancore_types::Entry::Event { description, .. } = &state.entries[0].entry else {
+        let superbean_types::Entry::Event { description, .. } = &state.entries[0].entry else {
             panic!()
         };
         assert_eq!(description, expected, "seed {seed}");

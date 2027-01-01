@@ -1,18 +1,18 @@
 //! Load and inspect a ledger.
 //! ```
-//! let ledger = beancore_api::load_text("2025-01-01 open Assets:Bank\n").unwrap();
+//! let ledger = superbean_api::load_text("2025-01-01 open Assets:Bank\n").unwrap();
 //! assert!(ledger.errors(0, 10).is_empty());
 //! assert_eq!(ledger.directives(0, 1).unwrap()[0].date, "2025-01-01");
 //! ```
 #![deny(missing_docs)]
-use beancore_engine as engine;
-use beancore_query::{self as query, QueryValue as V};
-use beancore_syntax as syntax;
-use beancore_types::{Date, Entry};
 pub use engine::{
     Cancel, Child, Failure, FileData, FileSource, Listing, Memory, PluginRunner, Request,
 };
 use sha2::{Digest, Sha256};
+use superbean_engine as engine;
+use superbean_query::{self as query, QueryValue as V};
+use superbean_syntax as syntax;
+use superbean_types::{Date, Entry};
 pub use syntax::FormatOptions;
 mod convert;
 mod disk;
@@ -24,10 +24,10 @@ macro_rules! records { ($($item:item)*) => {$(#[derive(Debug,Clone,PartialEq,Eq)
 macro_rules! enums { ($($item:item)*) => {records!{$($item)*}}; }
 #[allow(missing_docs)]
 mod schema;
-/// Worker message codec for native transports.
-pub use beancore_plugin::{Message, decode, encode};
 pub use disk::Disk;
 pub use schema::*;
+/// Worker message codec for native transports.
+pub use superbean_plugin::{Message, decode, encode};
 /// API package version.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Fatal operation errors. Invalid ledger content is returned in the snapshot.
@@ -86,12 +86,12 @@ struct Pages {
 struct AccountPage {
     end: usize,
     children: bool,
-    rows: Vec<Result<BalanceRow, beancore_types::DecimalError>>,
+    rows: Vec<Result<BalanceRow, superbean_types::DecimalError>>,
 }
 
 fn diagnostic_indices(snapshot: &engine::Snapshot) -> Vec<Option<u64>> {
-    use beancore_types::RelatedEntry;
     use std::{collections::HashMap, mem::discriminant};
+    use superbean_types::RelatedEntry;
     let mut parsed = HashMap::new();
     let mut booked = HashMap::new();
     let mut generated = HashMap::new();
@@ -165,7 +165,7 @@ pub fn validation_key(bytes: &[u8]) -> Option<String> {
         .iter()
         .map(|b| format!("{b:02x}"))
         .collect();
-    Some(format!("beancore-check {VERSION} {hex}"))
+    Some(format!("superbean-check {VERSION} {hex}"))
 }
 /// Load one virtual file.
 pub fn load_text(text: &str) -> Result<Snapshot, Error> {
@@ -224,7 +224,7 @@ impl Load {
             NeedDirectory { id, path } => Step::Directory(id, path),
             NeedExists { id, path } => Step::Exists(id, path),
             NeedPlugin { message } => Step::Plugin(
-                beancore_plugin::encode(&message).map_err(|e| Error::Data(format!("{e:?}")))?,
+                superbean_plugin::encode(&message).map_err(|e| Error::Data(format!("{e:?}")))?,
             ),
             Done(s) => Step::Done(Snapshot(s, self.1.clone(), Arc::default())),
             Failed(e) => return Err(e.into()),
@@ -254,7 +254,7 @@ impl Load {
     /// Supply a worker reply.
     pub fn plugin(&mut self, data: &[u8]) -> Result<(), Error> {
         Ok(self.0.resume_plugin(
-            beancore_plugin::decode(data).map_err(|e| Error::Data(format!("{e:?}")))?,
+            superbean_plugin::decode(data).map_err(|e| Error::Data(format!("{e:?}")))?,
         )?)
     }
 }
@@ -323,8 +323,8 @@ impl Snapshot {
                 filename: disk::native(&e.source.filename),
                 line: e.source.line,
                 severity: match e.severity {
-                    beancore_types::Severity::Warning => Severity::Warning,
-                    beancore_types::Severity::Error => Severity::Error,
+                    superbean_types::Severity::Warning => Severity::Warning,
+                    superbean_types::Severity::Error => Severity::Error,
                 },
                 error_class: e.class().into(),
                 directive_index,
@@ -363,7 +363,7 @@ impl Snapshot {
         {
             #[cfg(test)]
             PAGE_VISITS.set(PAGE_VISITS.get() + 1);
-            let tree = beancore_booking::realization::realize(&self.0.entries()[..end], [])
+            let tree = superbean_booking::realization::realize(&self.0.entries()[..end], [])
                 .map_err(Failure::Decimal)?;
             let rows = tree
                 .accounts(false)
@@ -510,9 +510,9 @@ impl Snapshot {
             })
             .max_by_key(|(_, d)| d.source.line)
             .ok_or(Error::Index)?;
-        let affected = beancore_booking::realization::postings_by_account(std::slice::from_ref(d));
+        let affected = superbean_booking::realization::postings_by_account(std::slice::from_ref(d));
         let balances = |end| -> Result<String, Error> {
-            let tree = beancore_booking::realization::realize(&entries[..end], [])
+            let tree = superbean_booking::realization::realize(&entries[..end], [])
                 .map_err(Failure::Decimal)?;
             let mut result = String::new();
             for a in affected.keys() {
@@ -552,8 +552,8 @@ fn numberify_columns(out: &mut query::Output) -> Result<(), Error> {
             .rows
             .iter()
             .map(|row| {
-                let mut m = std::collections::BTreeMap::<String, beancore_types::Decimal>::new();
-                let mut add = |a: &beancore_types::Amount| -> Result<(), Error> {
+                let mut m = std::collections::BTreeMap::<String, superbean_types::Decimal>::new();
+                let mut add = |a: &superbean_types::Amount| -> Result<(), Error> {
                     let c = a.currency.to_string();
                     currencies.insert(c.clone());
                     let n = match m.get(&c) {

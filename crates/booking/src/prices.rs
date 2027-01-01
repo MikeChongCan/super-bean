@@ -1,7 +1,7 @@
 //! Exchange rate lookup and conversion of booked postings.
 
-use beancore_types::{Amount, Currency, Date, Decimal, DecimalError, Directive, Entry, Posting};
 use std::collections::{BTreeMap, BTreeSet};
+use superbean_types::{Amount, Currency, Date, Decimal, DecimalError, Directive, Entry, Posting};
 
 /// A currency and the currency in which it is quoted.
 pub type Pair = (Currency, Currency);

@@ -16,9 +16,9 @@ export JAVA_OPTS="-XX:ActiveProcessorCount=6 -Xmx2g"
 unzip -qo "$target/dist/kotlin.zip" -d "$target/generated"
 compiler="$tools/kotlinc/bin/kotlinc"
 jna="$tools/jna.jar"
-jarfile="$target/dist/beancore.jar"
-"$compiler" "$target"/generated/uniffi/beancore_uniffi/*.kt -cp "$jna" -d "$jarfile"
-for pair in darwin-aarch64/libbeancore_uniffi.dylib linux-x86-64/libbeancore_uniffi.so win32-x86-64/beancore_uniffi.dll; do
+jarfile="$target/dist/superbean.jar"
+"$compiler" "$target"/generated/uniffi/superbean_uniffi/*.kt -cp "$jna" -d "$jarfile"
+for pair in darwin-aarch64/libsuperbean_uniffi.dylib linux-x86-64/libsuperbean_uniffi.so win32-x86-64/superbean_uniffi.dll; do
   mkdir -p "$target/jna/${pair%/*}"
   cp "$target/dist/${pair#*/}" "$target/jna/$pair"
 done

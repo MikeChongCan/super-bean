@@ -1,7 +1,7 @@
 //! Web and Node bindings.
 mod bridge;
 mod wire;
-use beancore_api as api;
+use superbean_api as api;
 use wasm_bindgen::prelude::*;
 use wire::Convert;
 

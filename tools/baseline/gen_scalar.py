@@ -1,4 +1,4 @@
-"""Pipe seeded scalar comparisons to beancore-query's generated test."""
+"""Pipe seeded scalar comparisons to superbean-query's generated test."""
 import argparse
 import decimal
 import operator

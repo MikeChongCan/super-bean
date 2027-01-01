@@ -71,11 +71,11 @@ def main() -> int:
     readme = ROOT / "packages/android/README.md"
     readme.write_text(
         readme.read_text(encoding="utf-8").replace(
-            f"com.rockiestar.beancore:beancore-core:{old_ver}",
-            f"com.rockiestar.beancore:beancore-core:{new_ver}",
+            f"io.github.mikechongcan.superbean:superbean-core:{old_ver}",
+            f"io.github.mikechongcan.superbean:superbean-core:{new_ver}",
         ).replace(
-            f"com.rockiestar.beancore:beancore-python:{old_ver}",
-            f"com.rockiestar.beancore:beancore-python:{new_ver}",
+            f"io.github.mikechongcan.superbean:superbean-python:{old_ver}",
+            f"io.github.mikechongcan.superbean:superbean-python:{new_ver}",
         ),
         encoding="utf-8",
     )

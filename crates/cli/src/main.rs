@@ -1,5 +1,4 @@
 //! Command line entry points.
-use beancore_api as api;
 use chrono::{Local, NaiveDate};
 use clap::{Parser, Subcommand};
 use std::{
@@ -8,6 +7,7 @@ use std::{
     path::{Path, PathBuf},
     process::ExitCode,
 };
+use superbean_api as api;
 
 #[derive(Parser)]
 #[command(version, propagate_version = true)]
@@ -154,10 +154,10 @@ fn load(file: &Path, auto: bool, roots: &[PathBuf]) -> Result<api::Snapshot> {
         auto,
     };
     #[cfg(feature = "python")]
-    let worker = beancore_python::Runner::new(
+    let worker = superbean_python::Runner::new(
         std::env::current_exe()
             .map_err(fail)?
-            .with_file_name(format!("beancore-worker{}", std::env::consts::EXE_SUFFIX)),
+            .with_file_name(format!("superbean-worker{}", std::env::consts::EXE_SUFFIX)),
         vec![],
         std::time::Duration::from_secs(30),
     );
@@ -311,7 +311,7 @@ fn run(cmd: Cmd, roots: Vec<PathBuf>) -> Result<()> {
                     if !bad
                         && old
                             .as_ref()
-                            .is_none_or(|b| b.starts_with(b"beancore-check "))
+                            .is_none_or(|b| b.starts_with(b"superbean-check "))
                         && fs::read(&file).map_err(fail)? == bytes
                         && let Err((_, message)) = atomic(&path, old.as_deref(), key.as_bytes())
                     {

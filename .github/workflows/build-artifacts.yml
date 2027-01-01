@@ -63,15 +63,15 @@ jobs:
           - os: ubuntu-latest
             platform: linux-x86_64
             ext: tar.gz
-            lib: libbeancore_uniffi.so
+            lib: libsuperbean_uniffi.so
           - os: windows-latest
             platform: windows-x86_64
             ext: zip
-            lib: beancore_uniffi.dll
+            lib: superbean_uniffi.dll
           - os: macos-26
             platform: macos-arm64
             ext: tar.gz
-            lib: libbeancore_uniffi.dylib
+            lib: libsuperbean_uniffi.dylib
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
@@ -94,7 +94,7 @@ jobs:
         if: matrix.platform == 'macos-arm64'
         run: |
           set -euo pipefail
-          root="$RUNNER_TOOL_CACHE/beancore-desktop"
+          root="$RUNNER_TOOL_CACHE/superbean-desktop"
           export RUSTUP_HOME="$root/rustup" CARGO_HOME="$root/cargo"
           export PATH="$CARGO_HOME/bin:$PATH"
           export CARGO_TARGET_DIR="$PWD/target/core-cli"
@@ -106,8 +106,8 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/release-out" "$RUNNER_TEMP/jar-in"
           cp "target/desktop/dist/${{ matrix.platform }}.${{ matrix.ext }}" \
-            "$RUNNER_TEMP/release-out/beancore-desktop-${{ matrix.platform }}.${{ matrix.ext }}"
-          cp target/desktop/dist/beancore_uniffi-*.whl "$RUNNER_TEMP/release-out/"
+            "$RUNNER_TEMP/release-out/superbean-desktop-${{ matrix.platform }}.${{ matrix.ext }}"
+          cp target/desktop/dist/superbean_uniffi-*.whl "$RUNNER_TEMP/release-out/"
           cp "target/desktop/dist/${{ matrix.lib }}" "$RUNNER_TEMP/jar-in/"
           if [[ -f target/desktop/dist/kotlin.zip ]]; then
             cp target/desktop/dist/kotlin.zip "$RUNNER_TEMP/jar-in/"
@@ -149,7 +149,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-kotlin-jvm
-          path: target/desktop/dist/beancore.jar
+          path: target/desktop/dist/superbean.jar
           if-no-files-found: error
           retention-days: 7
 
@@ -172,7 +172,7 @@ jobs:
       - name: Build all XCFrameworks and test Swift package
         run: |
           set -euo pipefail
-          export BEANCORE_PYTHON_CACHE="$RUNNER_TOOL_CACHE/beancore-python-3.15.3"
+          export SUPERBEAN_PYTHON_CACHE="$RUNNER_TOOL_CACHE/superbean-python-3.15.3"
           packages/apple/Scripts/build all
           swift test --package-path packages/apple
       - name: Archive XCFrameworks and compute SwiftPM checksums
@@ -181,7 +181,7 @@ jobs:
           out="$RUNNER_TEMP/apple-out"
           mkdir -p "$out"
           : > "$out/XCFRAMEWORK_CHECKSUMS.txt"
-          for xcf in BeancoreFFI.xcframework BeancorePythonFFI.xcframework Python.xcframework; do
+          for xcf in SuperbeanFFI.xcframework SuperbeanPythonFFI.xcframework Python.xcframework; do
             zip_path="$out/${xcf}.zip"
             ditto -c -k --sequesterRsrc --keepParent "packages/apple/Artifacts/$xcf" "$zip_path"
             checksum="$(swift package compute-checksum "$zip_path")"
@@ -189,7 +189,7 @@ jobs:
           done
           cat "$out/XCFRAMEWORK_CHECKSUMS.txt"
 
-          stage="$RUNNER_TEMP/beancore-apple-swift"
+          stage="$RUNNER_TEMP/superbean-apple-swift"
           rm -rf "$stage"
           mkdir -p "$stage/Scripts" "$stage/Artifacts/ios"
           cp packages/apple/Package.swift "$stage/"
@@ -200,21 +200,21 @@ jobs:
           ditto packages/apple/Artifacts/compat "$stage/Artifacts/compat"
           ditto packages/apple/Artifacts/ios/Python.xcframework "$stage/Artifacts/ios/Python.xcframework"
           cp LICENSE-MIT LICENSE-APACHE THIRD_PARTY_LICENSES.md "$stage/"
-          tar -czf "$out/beancore-apple-swift.tar.gz" -C "$RUNNER_TEMP" beancore-apple-swift
+          tar -czf "$out/superbean-apple-swift.tar.gz" -C "$RUNNER_TEMP" superbean-apple-swift
 
           # Smoke-test the extracted distribution layout assembled strictly from published archives.
           verify="$RUNNER_TEMP/apple-verify"
           rm -rf "$verify"
           mkdir -p "$verify"
-          tar -xzf "$out/beancore-apple-swift.tar.gz" -C "$verify"
-          for xcf in BeancoreFFI.xcframework BeancorePythonFFI.xcframework Python.xcframework; do
-            ditto -x -k "$out/${xcf}.zip" "$verify/beancore-apple-swift/Artifacts"
+          tar -xzf "$out/superbean-apple-swift.tar.gz" -C "$verify"
+          for xcf in SuperbeanFFI.xcframework SuperbeanPythonFFI.xcframework Python.xcframework; do
+            ditto -x -k "$out/${xcf}.zip" "$verify/superbean-apple-swift/Artifacts"
           done
-          test -f "$verify/beancore-apple-swift/Artifacts/ios/Python.xcframework/build/utils.sh"
-          test -d "$verify/beancore-apple-swift/Artifacts/ios/Python.xcframework/lib/python3.15"
-          test -d "$verify/beancore-apple-swift/Artifacts/macos/lib/python3.15"
-          test -d "$verify/beancore-apple-swift/Artifacts/compat/beancount"
-          swift test --package-path "$verify/beancore-apple-swift"
+          test -f "$verify/superbean-apple-swift/Artifacts/ios/Python.xcframework/build/utils.sh"
+          test -d "$verify/superbean-apple-swift/Artifacts/ios/Python.xcframework/lib/python3.15"
+          test -d "$verify/superbean-apple-swift/Artifacts/macos/lib/python3.15"
+          test -d "$verify/superbean-apple-swift/Artifacts/compat/beancount"
+          swift test --package-path "$verify/superbean-apple-swift"
           rm -rf "$verify"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -262,17 +262,17 @@ jobs:
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/android-out"
-          stage="$RUNNER_TEMP/beancore-android-maven"
+          stage="$RUNNER_TEMP/superbean-android-maven"
           rm -rf "$out" "$stage"
           mkdir -p "$out" "$stage"
-          if [[ -e packages/android/build/artifacts/beancore-qa.apk ]]; then
-            echo "::error::beancore-qa.apk must never be produced in release-only mode"
+          if [[ -e packages/android/build/artifacts/superbean-qa.apk ]]; then
+            echo "::error::superbean-qa.apk must never be produced in release-only mode"
             exit 1
           fi
           cp -R packages/android/build/artifacts/maven "$stage/maven"
           cp LICENSE-MIT LICENSE-APACHE THIRD_PARTY_LICENSES.md "$stage/"
-          tar -czf "$out/beancore-android-maven.tar.gz" -C "$RUNNER_TEMP" beancore-android-maven
-          cp packages/android/build/artifacts/beancore-sample.apk "$out/"
+          tar -czf "$out/superbean-android-maven.tar.gz" -C "$RUNNER_TEMP" superbean-android-maven
+          cp packages/android/build/artifacts/superbean-sample.apk "$out/"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-android
@@ -309,12 +309,12 @@ jobs:
             node test/run.mjs --node --smoke
           )
           out="$RUNNER_TEMP/web-out"
-          stage="$RUNNER_TEMP/beancore-web-dist"
+          stage="$RUNNER_TEMP/superbean-web-dist"
           rm -rf "$out" "$stage"
           mkdir -p "$out" "$stage"
           cp -R packages/web/dist "$stage/dist"
           cp LICENSE-MIT LICENSE-APACHE THIRD_PARTY_LICENSES.md "$stage/"
-          tar -czf "$out/beancore-web-dist.tar.gz" -C "$RUNNER_TEMP" beancore-web-dist
+          tar -czf "$out/superbean-web-dist.tar.gz" -C "$RUNNER_TEMP" superbean-web-dist
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-web

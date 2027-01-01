@@ -1,8 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <service
-            android:name="com.rockiestar.beancore.android.python.PythonService"
+            android:name="io.github.mikechongcan.superbean.android.python.PythonService"
             android:exported="false"
-            android:process=":beancore_python" />
+            android:process=":superbean_python" />
     </application>
 </manifest>

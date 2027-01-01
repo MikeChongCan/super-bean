@@ -10,7 +10,7 @@ from pathlib import Path
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
     shutil.unpack_archive(sys.argv[1], root)
-    worker = root / ("beancore-worker.exe" if os.name == "nt" else "beancore-worker")
+    worker = root / ("superbean-worker.exe" if os.name == "nt" else "superbean-worker")
     assert worker.is_file()
     data = root / "fixtures"
     subprocess.run(
@@ -43,7 +43,7 @@ with tempfile.TemporaryDirectory() as tmp:
             "--locked",
             "--release",
             "-p",
-            "beancore-conformance",
+            "superbean-conformance",
             "--features",
             "python",
             "--test",
@@ -51,9 +51,9 @@ with tempfile.TemporaryDirectory() as tmp:
         ],
         env=dict(
             os.environ,
-            BEANCORE_WORKER=str(worker),
-            BEANCORE_PLUGIN_PATH=str(plugins),
-            BEANCORE_FIXTURE_DIFF="1",
+            SUPERBEAN_WORKER=str(worker),
+            SUPERBEAN_PLUGIN_PATH=str(plugins),
+            SUPERBEAN_FIXTURE_DIFF="1",
         ),
         check=True,
     )

@@ -16,12 +16,12 @@ fi
 if [[ "$mode" == fixtures ]]; then
     bindgen=(--manifest-path crates/uniffi/fixtures/Cargo.toml)
 else
-    bindgen=(-p beancore-uniffi)
+    bindgen=(-p superbean-uniffi)
 fi
 time cargo build --locked --release "${bindgen[@]}" --features bindgen
 bindings="$artifacts/bindings"
 mkdir -p "$bindings"
-"$CARGO_TARGET_DIR/release/bindgen" generate "$CARGO_TARGET_DIR/release/libbeancore_uniffi.dylib" -n -o "$bindings" -l swift
+"$CARGO_TARGET_DIR/release/bindgen" generate "$CARGO_TARGET_DIR/release/libsuperbean_uniffi.dylib" -n -o "$bindings" -l swift
 
 package_variant() {
     local name=$1 module=$2 library=$3
@@ -39,7 +39,7 @@ package_variant() {
                 python_framework="$artifacts/macos"
                 platform=MacOSX ;;
         esac
-        if [[ "$name" == BeancoreWithPython ]]; then
+        if [[ "$name" == SuperbeanWithPython ]]; then
             time env "CARGO_ENCODED_RUSTFLAGS=-Lframework=$python_framework"$'\x1f''-lframework=Python' "$@" --target "$arch"
         else
             time "$@" --target "$arch"
@@ -61,12 +61,12 @@ package_variant() {
             plist="$contents/Info.plist"
         fi
         mkdir -p "$contents/Headers" "$contents/Modules"
-        cp "$bindings/beancore_uniffiFFI.h" "$contents/Headers/"
-        sed "s/^module beancore_uniffiFFI/framework module $module/" \
-            "$bindings/beancore_uniffiFFI.modulemap" > "$contents/Modules/module.modulemap"
-        if [[ "$name" == BeancoreWithPython ]]; then
+        cp "$bindings/superbean_uniffiFFI.h" "$contents/Headers/"
+        sed "s/^module superbean_uniffiFFI/framework module $module/" \
+            "$bindings/superbean_uniffiFFI.modulemap" > "$contents/Modules/module.modulemap"
+        if [[ "$name" == SuperbeanWithPython ]]; then
             cp crates/uniffi/mobile/mobile.h "$contents/Headers/"
-            sed -i '' '/header "beancore_uniffiFFI.h"/a\
+            sed -i '' '/header "superbean_uniffiFFI.h"/a\
     header "mobile.h"
 ' "$contents/Modules/module.modulemap"
         fi
@@ -74,7 +74,7 @@ package_variant() {
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>com.rockiestar.beancore.$module</string>
+<key>CFBundleIdentifier</key><string>io.github.mikechongcan.superbean.$module</string>
 <key>CFBundleExecutable</key><string>$module</string>
 <key>CFBundlePackageType</key><string>FMWK</string>
 <key>CFBundleVersion</key><string>1</string>
@@ -87,10 +87,10 @@ PLIST
     rm -rf "$artifacts/$module.xcframework"
     xcrun xcodebuild -create-xcframework "${args[@]}" -output "$artifacts/$module.xcframework"
     mkdir -p "$apple/Sources/$name"
-    sed "s/beancore_uniffiFFI/$module/g" "$bindings/beancore_uniffi.swift" > "$apple/Sources/$name/Generated.swift"
+    sed "s/superbean_uniffiFFI/$module/g" "$bindings/superbean_uniffi.swift" > "$apple/Sources/$name/Generated.swift"
 }
 
-package_variant Beancore BeancoreFFI libbeancore_uniffi.a     cargo build --locked --release "${bindgen[@]}" --lib
+package_variant Superbean SuperbeanFFI libsuperbean_uniffi.a     cargo build --locked --release "${bindgen[@]}" --lib
 if [[ "$mode" == core ]]; then exit 0; fi
 
 "$apple/Scripts/fetch-python"
@@ -99,5 +99,5 @@ case "$mode" in
     fixtures) features=python,fixtures ;;
 esac
 export PYO3_CONFIG_FILE="$repo/crates/uniffi/mobile/mobile-config"
-package_variant BeancoreWithPython BeancorePythonFFI libbeancore_mobile.a     cargo build --locked --release --manifest-path crates/uniffi/mobile/Cargo.toml --features "$features"
-cp "$apple/Sources/Beancore/LedgerFolder.swift" "$apple/Sources/BeancoreWithPython/"
+package_variant SuperbeanWithPython SuperbeanPythonFFI libsuperbean_mobile.a     cargo build --locked --release --manifest-path crates/uniffi/mobile/Cargo.toml --features "$features"
+cp "$apple/Sources/Superbean/LedgerFolder.swift" "$apple/Sources/SuperbeanWithPython/"

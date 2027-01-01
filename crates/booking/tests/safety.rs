@@ -1,5 +1,5 @@
-use beancore_booking::realization::realize;
-use beancore_types::Account;
+use superbean_booking::realization::realize;
+use superbean_types::Account;
 
 #[test]
 fn safe_3_deep_realization_uses_a_small_stack_for_all_tree_operations() {

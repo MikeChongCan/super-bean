@@ -1,6 +1,6 @@
-use beancore_engine::{Load, Request, Step, load_string};
-use beancore_plugin::Body;
-use beancore_types::{Entry, ErrorCode, MetaSite, Source, Value};
+use superbean_engine::{Load, Request, Step, load_string};
+use superbean_plugin::Body;
+use superbean_types::{Entry, ErrorCode, MetaSite, Source, Value};
 
 #[test]
 fn safe_3_plugin_state_with_oversized_accounts_or_metadata_is_rejected() {

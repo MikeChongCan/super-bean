@@ -1,5 +1,5 @@
 [package]
-name = "beancore-syntax-fuzz"
+name = "superbean-syntax-fuzz"
 version = "0.0.0"
 license = "MIT OR Apache-2.0"
 publish = false
@@ -10,7 +10,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-beancore-syntax = { path = ".." }
+superbean-syntax = { path = ".." }
 
 [workspace]
 

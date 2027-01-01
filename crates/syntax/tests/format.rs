@@ -1,9 +1,9 @@
-use beancore_syntax::{
+use sha2::{Digest, Sha256};
+use superbean_syntax::{
     FormatOptions, Limits, delete_directive, display_number, format_ledger, insert_directive,
     parse, print_directive, replace_directive,
 };
-use beancore_types::{Amount, Currency, DisplayContext, Entry, ParsedDirective, Span};
-use sha2::{Digest, Sha256};
+use superbean_types::{Amount, Currency, DisplayContext, Entry, ParsedDirective, Span};
 
 macro_rules! ledger {
     ($name:literal) => {
@@ -338,7 +338,7 @@ fn edit_4_random_deletion_preserves_comments_and_other_directives() {
             .tree
             .tokens
             .iter()
-            .filter(|t| t.kind == beancore_syntax::Kind::Comment)
+            .filter(|t| t.kind == superbean_syntax::Kind::Comment)
             .map(|t| &source[t.span.start as usize..t.span.end as usize])
             .collect();
         assert_eq!(comments, found, "{source}");

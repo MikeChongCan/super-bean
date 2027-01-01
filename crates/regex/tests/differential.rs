@@ -1,6 +1,6 @@
-use beancore_regex::{Regex, Result};
 use serde_json::{Value, json};
 use std::io::BufRead;
+use superbean_regex::{Regex, Result};
 
 fn evaluate(pattern: &str, text: &str, ignore: bool, template: &str) -> Result<Value> {
     let re = Regex::new(pattern, ignore)?;

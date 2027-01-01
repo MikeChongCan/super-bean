@@ -1,8 +1,8 @@
 //! Ledger operations used by the compat package.
-use beancore_booking::{Unresolved, prices::Pair};
-use beancore_types::*;
 use chrono::{Datelike, Days, NaiveDate};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use superbean_booking::{Unresolved, prices::Pair};
+use superbean_types::*;
 pub fn filter_tag<'a>(
     tag: &'a str,
     entries: &'a [Directive],
@@ -319,7 +319,7 @@ fn held(
     date: Option<Date>,
 ) -> Result<(BTreeSet<Pair>, BTreeSet<Currency>), DecimalError> {
     let entries = before(entries, date);
-    let tree = beancore_booking::realization::realize(entries, [])?;
+    let tree = superbean_booking::realization::realize(entries, [])?;
     let mut pairs = BTreeSet::new();
     let mut plain = BTreeSet::new();
     for node in tree.accounts(false) {

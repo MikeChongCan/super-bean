@@ -1,5 +1,5 @@
 use super::*;
-use beancore_plugin::{Body, File, Message, PluginState, Request, decode, encode};
+use superbean_plugin::{Body, File, Message, PluginState, Request, decode, encode};
 use std::time::{Duration, Instant};
 
 fn start(ms: u64) -> Result<(), String> {

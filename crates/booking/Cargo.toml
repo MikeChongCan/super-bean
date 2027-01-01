@@ -1,5 +1,5 @@
 [package]
-name = "beancore-booking"
+name = "superbean-booking"
 description = "Lot matching, missing amounts and tolerance"
 version.workspace = true
 edition.workspace = true
@@ -12,7 +12,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-beancore-types.workspace = true
+superbean-types.workspace = true
 
 [dev-dependencies]
 serde_json = "1"

@@ -1,9 +1,9 @@
-name: BeancoreMacSmoke
+name: SuperbeanMacSmoke
 packages:
-  Beancore:
+  Superbean:
     path: ..
 targets:
-  BeancoreMacSmoke:
+  SuperbeanMacSmoke:
     type: application
     platform: macOS
     deploymentTarget: "13.0"
@@ -14,11 +14,11 @@ targets:
       - path: Resources/Plugins
         type: folder
     dependencies:
-      - package: Beancore
-        product: BeancoreWithPython
+      - package: Superbean
+        product: SuperbeanWithPython
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.rockiestar.beancore.mac-smoke
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.mikechongcan.superbean.mac-smoke
         GENERATE_INFOPLIST_FILE: YES
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         CODE_SIGN_IDENTITY: "-"

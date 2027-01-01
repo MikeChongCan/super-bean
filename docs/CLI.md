@@ -1,20 +1,20 @@
-# beancore CLI
+# superbean CLI
 
-Build with `cargo build -p beancore-cli --locked`. The examples below assume `beancore` is on your `PATH`. Run `beancore <command> --help` for full flags.
+Build with `cargo build -p superbean-cli --locked`. The examples below assume `superbean` is on your `PATH`. Run `superbean <command> --help` for full flags.
 
 ```sh
-beancore example --seed 7 --start 2025-01-01 --end 2025-03-31 > sample.bean
-beancore check sample.bean
-beancore check --json sample.bean
-beancore check --root . --root ../shared sample.bean
-beancore format sample.bean
-beancore format -i sample.bean
-beancore query sample.bean 'select account, position'
-beancore query -f csv -o result.csv sample.bean 'select account, position'
-beancore doctor lex sample.bean
-beancore doctor parse sample.bean
-beancore doctor context sample.bean 9
-beancore doctor missing-open sample.bean
+superbean example --seed 7 --start 2025-01-01 --end 2025-03-31 > sample.bean
+superbean check sample.bean
+superbean check --json sample.bean
+superbean check --root . --root ../shared sample.bean
+superbean format sample.bean
+superbean format -i sample.bean
+superbean query sample.bean 'select account, position'
+superbean query -f csv -o result.csv sample.bean 'select account, position'
+superbean doctor lex sample.bean
+superbean doctor parse sample.bean
+superbean doctor context sample.bean 9
+superbean doctor missing-open sample.bean
 ```
 
 - By default, files are read with the current user's filesystem permissions, including parent-directory includes. Pass one or more `--root DIR` flags to restrict authorized input directories. Real paths of the entry file, included files, documents, existing cache files, and existing format targets are checked against authorized roots. This does not sandbox Python plugins.
@@ -33,7 +33,7 @@ Default builds report a diagnostic when a ledger requests a Python plugin. Enabl
 Build with pinned CPython 3.15.3:
 
 ```sh
-cargo build -p beancore-python -p beancore-cli --features beancore-cli/python
+cargo build -p superbean-python -p superbean-cli --features superbean-cli/python
 ```
 
-Place `beancore-worker` alongside `beancore`. To import plugins from the ledger's own directory, add `option "insert_pythonpath" "TRUE"` to the ledger. Each plugin invocation has a 30-second timeout.
+Place `superbean-worker` alongside `superbean`. To import plugins from the ledger's own directory, add `option "insert_pythonpath" "TRUE"` to the ledger. Each plugin invocation has a 30-second timeout.

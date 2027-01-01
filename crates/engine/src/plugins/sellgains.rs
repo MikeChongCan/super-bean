@@ -1,7 +1,7 @@
 use super::Output;
-use beancore_types::*;
+use superbean_types::*;
 
-use beancore_booking::prices;
+use superbean_booking::prices;
 
 fn format_inventory(inventory: &Inventory) -> String {
     const COMMON: [&str; 8] = ["USD", "EUR", "JPY", "CAD", "GBP", "AUD", "NZD", "CHF"];

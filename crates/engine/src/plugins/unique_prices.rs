@@ -1,5 +1,5 @@
 use super::Output;
-use beancore_types::*;
+use superbean_types::*;
 
 use std::collections::BTreeMap;
 

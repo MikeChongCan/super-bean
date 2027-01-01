@@ -1,5 +1,5 @@
-use beancore_types::{Decimal, DecimalError};
 use std::collections::HashSet;
+use superbean_types::{Decimal, DecimalError};
 fn d(s: &str) -> Decimal {
     s.parse().unwrap()
 }

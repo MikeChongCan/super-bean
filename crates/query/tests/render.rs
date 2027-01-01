@@ -1,17 +1,17 @@
-use beancore_query::{Output, execute};
-use beancore_types::{Date, Directive, Options};
+use superbean_query::{Output, execute};
+use superbean_types::{Date, Directive, Options};
 
 const BQL_1: &str = include_str!("../../../tests/ledgers/bql/BQL-1-good.bean");
 const BQL_12: &str = include_str!("../../../tests/ledgers/bql/BQL-12-good.bean");
 const BQL_13: &str = include_str!("../../../tests/ledgers/bql/BQL-13-good.bean");
 
 fn load(text: &str) -> (Vec<Directive>, Options) {
-    let mut parsed = beancore_syntax::parse("<ledger>", text.as_bytes(), Default::default());
+    let mut parsed = superbean_syntax::parse("<ledger>", text.as_bytes(), Default::default());
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
     parsed
         .directives
         .sort_by_key(|directive| directive.sort_key());
-    let mut booked = beancore_booking::book(&parsed.directives, &parsed.options);
+    let mut booked = superbean_booking::book(&parsed.directives, &parsed.options);
     assert!(booked.diagnostics.is_empty(), "{:?}", booked.diagnostics);
     booked.directives.sort_by_key(Directive::sort_key);
     (booked.directives, parsed.options)

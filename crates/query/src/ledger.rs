@@ -1,6 +1,6 @@
 use super::*;
-use beancore_booking::{prices::PriceMap, summarize};
 use std::borrow::Cow;
+use superbean_booking::{prices::PriceMap, summarize};
 
 #[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Period {

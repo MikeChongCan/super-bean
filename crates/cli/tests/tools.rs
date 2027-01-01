@@ -7,7 +7,7 @@ fn k7_baseline() {
     fs::write(d.join("ok"), GOOD).unwrap();
     fs::write(d.join("bad"), "bad\n").unwrap();
     let run = |args: &str, status: i32| {
-        let o = Command::new(env!("CARGO_BIN_EXE_beancore"))
+        let o = Command::new(env!("CARGO_BIN_EXE_superbean"))
             .current_dir(&d)
             .args(args.split_whitespace())
             .output()
@@ -68,7 +68,7 @@ fn k7_baseline() {
     {
         use std::os::unix::ffi::OsStrExt;
         assert_eq!(
-            Command::new(env!("CARGO_BIN_EXE_beancore"))
+            Command::new(env!("CARGO_BIN_EXE_superbean"))
                 .arg("check")
                 .arg(std::ffi::OsStr::from_bytes(b"x\xff"))
                 .output()
@@ -82,7 +82,7 @@ fn k7_baseline() {
 }
 
 fn invoke(dir: &std::path::Path, args: &str) -> std::process::Output {
-    Command::new(env!("CARGO_BIN_EXE_beancore"))
+    Command::new(env!("CARGO_BIN_EXE_superbean"))
         .current_dir(dir)
         .args(args.split_whitespace())
         .output()
@@ -174,7 +174,7 @@ fn safe_8_atomic_query() {
 #[test]
 fn safe_10_closed_pipe() {
     use std::process::Stdio;
-    let mut child = Command::new(env!("CARGO_BIN_EXE_beancore"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_superbean"))
         .args(["example", "--end", "2200-01-01"])
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -222,7 +222,7 @@ fn safe_8_only_publish_a_successful_query_batch() {
     for input in ["PRINT\nbad\n", "quit\n"] {
         let path = dir.path().join("out");
         fs::write(&path, "original").unwrap();
-        let mut child = Command::new(env!("CARGO_BIN_EXE_beancore"))
+        let mut child = Command::new(env!("CARGO_BIN_EXE_superbean"))
             .current_dir(dir.path())
             .args(["query", "-o", "out", "main"])
             .stdin(Stdio::piped())

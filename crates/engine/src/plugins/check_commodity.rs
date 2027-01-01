@@ -1,8 +1,8 @@
 use super::Output;
 use super::shared::AccountRegex;
 use super::shared::{Literal, config_error, parse_config};
-use beancore_types::*;
 use std::collections::{BTreeMap, BTreeSet};
+use superbean_types::*;
 
 pub(super) fn run(entries: Vec<Directive>, _: &mut Options, config: Option<&str>) -> Output {
     let mut errors = Vec::new();
@@ -113,22 +113,22 @@ mod tests {
     #[test]
     fn plug_5_missing_declaration_reports_a_plugin_error() {
         let config = None;
-        let parsed = beancore_syntax::parse(
+        let parsed = superbean_syntax::parse(
             "case.bean",
             include_bytes!("../../../../tests/ledgers/plugins/PLUG-5-bad.bean"),
             Default::default(),
         );
-        let booked = beancore_booking::book(&parsed.directives, &parsed.options);
+        let booked = superbean_booking::book(&parsed.directives, &parsed.options);
         let (_entries, errors) = run(booked.directives, &mut Options::default(), config).unwrap();
         assert_eq!(errors[0].class(), "CheckCommodityError");
         assert_eq!(errors[0].source.line, 0);
 
-        let parsed = beancore_syntax::parse(
+        let parsed = superbean_syntax::parse(
             "case.bean",
             include_bytes!("../../../../tests/ledgers/plugins/PLUG-5-good.bean"),
             Default::default(),
         );
-        let booked = beancore_booking::book(&parsed.directives, &parsed.options);
+        let booked = superbean_booking::book(&parsed.directives, &parsed.options);
         let (_clean, errors) = run(booked.directives, &mut Options::default(), config).unwrap();
         assert!(errors.is_empty());
     }

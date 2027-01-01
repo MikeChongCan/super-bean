@@ -1,14 +1,14 @@
 # Python Runtime Architecture
 
-This document summarizes how `beancore` embeds optional Python plugin execution across desktop, Apple (iOS/macOS), Android, and Web/Node targets. Core ledger loading, booking, validation, formatting, editing, and BQL querying do not require Python.
+This document summarizes how `superbean` embeds optional Python plugin execution across desktop, Apple (iOS/macOS), Android, and Web/Node targets. Core ledger loading, booking, validation, formatting, editing, and BQL querying do not require Python.
 
 ## Runtime Matrix
 
 | Platform | Python Runtime | Isolation Model | Default Deadline | Timeout Recovery |
 | --- | --- | --- | --- | --- |
-| Desktop CLI & Rust | CPython 3.15.3 (`python-build-standalone`) via PyO3 0.30.1 | Dedicated child process (`beancore-worker`) communicating over pipes using BCPL | 30 s per plugin | Kill worker process; preserve last committed plugin result; spawn fresh worker on next run |
-| iOS & macOS (`BeancoreWithPython`) | CPython 3.15.3 (python.org iOS XCFramework / standalone macOS framework) | Dedicated interpreter thread in-process | 1.5 s per plugin | Cooperative `sys.settrace` stop (100 ms stop grace); if thread stays blocked in C, discard late result and disable Python until app restart; 10 s reset budget after clean stop |
-| Android (`beancore-python`) | CPython 3.15.3 (`arm64-v8a`) with compiled `_decimal` and precompiled stdlib ZIP | Separate `:beancore_python` Android `Service` process over two pipes | 5 s per plugin | Kill service process and restart on next load; last committed plugin result is preserved |
+| Desktop CLI & Rust | CPython 3.15.3 (`python-build-standalone`) via PyO3 0.30.1 | Dedicated child process (`superbean-worker`) communicating over pipes using BCPL | 30 s per plugin | Kill worker process; preserve last committed plugin result; spawn fresh worker on next run |
+| iOS & macOS (`SuperbeanWithPython`) | CPython 3.15.3 (python.org iOS XCFramework / standalone macOS framework) | Dedicated interpreter thread in-process | 1.5 s per plugin | Cooperative `sys.settrace` stop (100 ms stop grace); if thread stays blocked in C, discard late result and disable Python until app restart; 10 s reset budget after clean stop |
+| Android (`superbean-python`) | CPython 3.15.3 (`arm64-v8a`) with compiled `_decimal` and precompiled stdlib ZIP | Separate `:superbean_python` Android `Service` process over two pipes | 5 s per plugin | Kill service process and restart on next load; last committed plugin result is preserved |
 | Web & Node (`packages/web`) | Pyodide 314.0.8 (Python 3.14) in Web Worker / Worker thread | Dedicated worker exchanging BCPL messages (optional `xxhash` wheel) | 30 s startup, 10 s per plugin | Terminate worker; preserve last committed plugin result; next plugin starts a fresh worker |
 
 ## Key Design Decisions

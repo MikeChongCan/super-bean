@@ -45,8 +45,8 @@ function lookup(kind, path) {
 async function start(message) {
   memory = message.memory;
   files = JSON.stringify(message.files);
-  globalThis.__beancoreDispatch = (_kind, payload) => invoke(payload);
-  globalThis.__beancoreFile = hostFile;
+  globalThis.__superbeanDispatch = (_kind, payload) => invoke(payload);
+  globalThis.__superbeanFile = hostFile;
   const root = new URL('./', import.meta.url);
   const indexURL = node ? (await import('node:url')).fileURLToPath(root) : root.href;
   const [py, source] = await Promise.all([
@@ -62,7 +62,7 @@ async function start(message) {
     py.FS.mkdirTree(path.slice(0, path.lastIndexOf('/')));
     py.FS.writeFile(path, source);
   }
-  py.registerJsModule('_beancore', { standalone: () => false, dispatch: wasm.dispatch });
+  py.registerJsModule('_superbean', { standalone: () => false, dispatch: wasm.dispatch });
   py.runPython("import sys,os\nsys.path.insert(0,'/compat')\nos.chdir('/')");
   if (message.packages?.length) {
     if (message.packages.some((p) => p !== 'xxhash')) throw Error('Package not bundled');

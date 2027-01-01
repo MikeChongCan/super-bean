@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build, smoke-test, and package the standalone core-only beancore CLI (zero Python)."""
+"""Build, smoke-test, and package the standalone core-only superbean CLI (zero Python)."""
 
 from __future__ import annotations
 
@@ -32,13 +32,13 @@ def main() -> int:
     target_dir = pathlib.Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
 
     subprocess.run(
-        ["cargo", "build", "--locked", "--release", "-p", "beancore-cli"],
+        ["cargo", "build", "--locked", "--release", "-p", "superbean-cli"],
         cwd=ROOT,
         check=True,
     )
 
     is_windows = args.platform.startswith("windows") or os.name == "nt"
-    exe_name = "beancore.exe" if is_windows else "beancore"
+    exe_name = "superbean.exe" if is_windows else "superbean"
     bin_path = target_dir / "release" / exe_name
     if not bin_path.is_file():
         raise FileNotFoundError(f"Expected built CLI binary at {bin_path}")
@@ -63,7 +63,7 @@ def main() -> int:
         if not query.stdout.strip():
             raise RuntimeError("Smoke query returned empty output")
 
-        stem = f"beancore-cli-{args.platform}"
+        stem = f"superbean-cli-{args.platform}"
         stage = tmp_path / stem
         stage.mkdir()
         shutil.copy2(bin_path, stage / exe_name)

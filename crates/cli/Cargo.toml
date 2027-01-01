@@ -1,5 +1,5 @@
 [package]
-name = "beancore-cli"
+name = "superbean-cli"
 description = "Command line tool"
 version.workspace = true
 edition.workspace = true
@@ -12,10 +12,10 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-beancore-api.workspace = true
+superbean-api.workspace = true
 
 [[bin]]
-name = "beancore"
+name = "superbean"
 path = "src/main.rs"
 
 [dependencies.clap]
@@ -35,8 +35,8 @@ version = "1"
 version = "1"
 
 [features]
-python = ["dep:beancore-python"]
+python = ["dep:superbean-python"]
 
-[dependencies.beancore-python]
+[dependencies.superbean-python]
 path = "../python"
 optional = true

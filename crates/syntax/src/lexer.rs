@@ -1,5 +1,5 @@
-use beancore_types::Span;
 use std::ops::Range;
+use superbean_types::Span;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Space,
@@ -8,7 +8,7 @@ pub enum Kind {
     Heading,
     String,
     Number,
-    Date(beancore_types::Date),
+    Date(superbean_types::Date),
     Account,
     Currency,
     Key,
@@ -79,7 +79,7 @@ fn number(s: &[u8]) -> (Kind, usize) {
     }
     (kind, n)
 }
-fn date(raw: &[u8]) -> Result<beancore_types::Date, &'static str> {
+fn date(raw: &[u8]) -> Result<superbean_types::Date, &'static str> {
     let text = std::str::from_utf8(raw).map_err(|_| "")?;
     let (year, rest) = text.split_once(['-', '/']).ok_or("")?;
     let (month, day) = rest.split_once(['-', '/']).ok_or("")?;
@@ -99,7 +99,7 @@ fn date(raw: &[u8]) -> Result<beancore_types::Date, &'static str> {
         return Err("month must be in 1..12");
     }
     let day: u8 = day.parse().map_err(|_| "day is out of range for month")?;
-    beancore_types::Date::new(year, month, day).map_err(|_| "day is out of range for month")
+    superbean_types::Date::new(year, month, day).map_err(|_| "day is out of range for month")
 }
 
 /// Explain an invalid token using the original bytes.

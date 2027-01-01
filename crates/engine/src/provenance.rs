@@ -1,5 +1,5 @@
-use beancore_types::{Date, Directive, Entry, ParsedDirective, ParsedPosting, Span};
 use std::{collections::HashMap, sync::Arc};
+use superbean_types::{Date, Directive, Entry, ParsedDirective, ParsedPosting, Span};
 
 /// The position and identity of the directive in the parser's source order.
 #[derive(Clone, Debug)]

@@ -1,4 +1,4 @@
-"""Generate a seeded JSON Lines corpus for beancore-query's baseline test.
+"""Generate a seeded JSON Lines corpus for superbean-query's baseline test.
 
 The checked-in sample uses --seed 42 --count 8. Omit --count for 20,000
 comparisons. Redirect stdout to the Rust generated test and stderr to a
@@ -433,7 +433,7 @@ def batches(seed, count):
 
 def evaluate(batch):
     text, queries, synthetic = batch
-    with TemporaryDirectory(prefix="beancore-bql-") as root:
+    with TemporaryDirectory(prefix="superbean-bql-") as root:
         path = Path(root) / "sample.bean"
         path.write_text(text, encoding="utf-8")
         result = export(path, queries=[sql for _, sql in queries], source=text if synthetic else None)

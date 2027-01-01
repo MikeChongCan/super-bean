@@ -2,11 +2,11 @@
 //! Supply directives in date and ledger order.
 
 use crate::{prices, realization::InventoryBuilder};
-use beancore_types::{
+use std::{cmp::Ordering, collections::BTreeMap};
+use superbean_types::{
     Account, Amount, Cost, Currency, Date, DecimalError, Directive, Entry, Inventory, Options,
     Position, Posting, Source, Transaction,
 };
-use std::{cmp::Ordering, collections::BTreeMap};
 
 /// Per-account balance in deterministic account order, and the end of the period.
 pub type Balances = (BTreeMap<Account, Inventory>, usize);

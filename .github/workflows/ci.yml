@@ -60,15 +60,15 @@ jobs:
         shell: bash
         run: |
           cargo test --locked \
-            -p beancore-types \
-            -p beancore-regex \
-            -p beancore-syntax \
-            -p beancore-booking \
-            -p beancore-plugin \
-            -p beancore-query \
-            -p beancore-engine \
-            -p beancore-api \
-            -p beancore-cli
+            -p superbean-types \
+            -p superbean-regex \
+            -p superbean-syntax \
+            -p superbean-booking \
+            -p superbean-plugin \
+            -p superbean-query \
+            -p superbean-engine \
+            -p superbean-api \
+            -p superbean-cli
 
   rust-workspace:
     runs-on: ubuntu-latest
@@ -78,7 +78,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Install pinned CPython 3.15.3
-        run: BEANCORE_PYTHON_CACHE="$RUNNER_TOOL_CACHE/beancore-python-3.15.3" scripts/python-env --github
+        run: SUPERBEAN_PYTHON_CACHE="$RUNNER_TOOL_CACHE/superbean-python-3.15.3" scripts/python-env --github
       - name: Install Rust 1.95.0
         run: |
           set -euo pipefail
@@ -150,16 +150,16 @@ jobs:
       - name: Test core crates without Python
         run: |
           cargo test --locked \
-            -p beancore-types \
-            -p beancore-regex \
-            -p beancore-syntax \
-            -p beancore-booking \
-            -p beancore-plugin \
-            -p beancore-query \
-            -p beancore-engine \
-            -p beancore-api \
-            -p beancore-cli
-      - name: Build BeancoreFFI.xcframework and run Swift tests
+            -p superbean-types \
+            -p superbean-regex \
+            -p superbean-syntax \
+            -p superbean-booking \
+            -p superbean-plugin \
+            -p superbean-query \
+            -p superbean-engine \
+            -p superbean-api \
+            -p superbean-cli
+      - name: Build SuperbeanFFI.xcframework and run Swift tests
         run: |
           packages/apple/Scripts/build core
           swift test --package-path packages/apple

@@ -72,11 +72,11 @@ if sys.argv[1] == "--interrupt":
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp) / "移动 ledger"
     shutil.unpack_archive(sys.argv[1], root)
-    cli = root / ("beancore.exe" if windows else "beancore")
+    cli = root / ("superbean.exe" if windows else "superbean")
     env = {
         k: v
         for k, v in os.environ.items()
-        if not k.startswith(("PYTHON", "BEANCORE", "LD_", "DYLD_"))
+        if not k.startswith(("PYTHON", "SUPERBEAN", "LD_", "DYLD_"))
     }
     if windows:
         env["PATH"] = str(Path(os.environ["SystemRoot"]) / "System32")
@@ -102,7 +102,7 @@ with tempfile.TemporaryDirectory() as tmp:
         # Use a private console so the runner keeps its code page.
         cmd = root / "console.cmd"
         cmd.write_bytes(
-            b'@chcp 437 >nul\r\n@"%~dp0beancore.exe" format "%~dp0input.bean" >"%~dp0out.txt"\r\n'
+            b'@chcp 437 >nul\r\n@"%~dp0superbean.exe" format "%~dp0input.bean" >"%~dp0out.txt"\r\n'
         )
         (root / "input.bean").write_bytes(book.read_bytes())
         subprocess.run(

@@ -1,14 +1,14 @@
-use beancore_booking::Unresolved;
-use beancore_engine::{Cancel, Child, Failure, Load, Request, Step, pipeline, plugins};
-use beancore_plugin::{Body, File, PluginState};
-use beancore_syntax::Kind;
-use beancore_types::{
-    Account, Booking, Diagnostic, Directive, Entry, ErrorCode, Inventory, Options, ParsedDirective,
-    PriceSpec, ProcessingMode, RelatedEntry, Severity, Source, Value as LedgerValue,
-};
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
+use superbean_booking::Unresolved;
+use superbean_engine::{Cancel, Child, Failure, Load, Request, Step, pipeline, plugins};
+use superbean_plugin::{Body, File, PluginState};
+use superbean_syntax::Kind;
+use superbean_types::{
+    Account, Booking, Diagnostic, Directive, Entry, ErrorCode, Inventory, Options, ParsedDirective,
+    PriceSpec, ProcessingMode, RelatedEntry, Severity, Source, Value as LedgerValue,
+};
 
 type Io<'a> = dyn FnMut(Body) -> Result<Body> + 'a;
 type Result<T> = std::result::Result<T, String>;
@@ -139,8 +139,8 @@ fn parse(input: &Value, io: &mut Io<'_>) -> Result<Value> {
         }
     });
     let mut parsed =
-        beancore_syntax::parse(report_name.unwrap_or("<string>"), &data, Default::default());
-    beancore_engine::validate_accounts(&mut parsed);
+        superbean_syntax::parse(report_name.unwrap_or("<string>"), &data, Default::default());
+    superbean_engine::validate_accounts(&mut parsed);
     let offset = opts["report_firstline"]
         .as_i64()
         .unwrap_or(1)
@@ -311,7 +311,7 @@ fn book(input: &Value) -> Result<Value> {
     let options = options_map(&input["options"])?;
     let balances: BTreeMap<Account, Inventory> = optional(&input["initial_balances"])?;
     let methods: BTreeMap<Account, Booking> = optional(&input["methods"])?;
-    let result = beancore_booking::book_seeded(&entries, &options, &balances, &methods)
+    let result = superbean_booking::book_seeded(&entries, &options, &balances, &methods)
         .map_err(|e| format!("Cannot seed booking inventories: {e:?}"))?;
     Ok(json!([
         merge_unresolved(&result.directives, &result.unresolved)?,
@@ -558,7 +558,7 @@ fn transform_plugin(
                     )),
                 }
             } else {
-                match io(Body::Run(Box::new(beancore_plugin::Request {
+                match io(Body::Run(Box::new(superbean_plugin::Request {
                     module,
                     config,
                     files: Vec::<File>::new(),
@@ -751,7 +751,7 @@ fn verify_documents(state: &mut PluginState, cwd: &str, io: &mut Io<'_>) -> Resu
 }
 
 fn lex(filename: &str, bytes: &[u8]) -> Result<Value> {
-    let tree = beancore_syntax::lex(bytes);
+    let tree = superbean_syntax::lex(bytes);
     let mut output = Vec::new();
     let mut diagnostics = Vec::new();
     let mut bol = true;
@@ -806,7 +806,7 @@ fn lex(filename: &str, bytes: &[u8]) -> Result<Value> {
                 bol = false;
                 continue;
             }
-            Kind::Symbol => (beancore_syntax::symbol_name(&text), None, raw),
+            Kind::Symbol => (superbean_syntax::symbol_name(&text), None, raw),
             Kind::Invalid => ("error", None, raw),
         };
         bol = token.kind == Kind::Newline;
@@ -816,7 +816,7 @@ fn lex(filename: &str, bytes: &[u8]) -> Result<Value> {
             diagnostics.push(diagnostic(
                 ErrorCode::Lexer,
                 Source::file(filename, line),
-                beancore_syntax::invalid_token(raw),
+                superbean_syntax::invalid_token(raw),
             ));
         }
     }

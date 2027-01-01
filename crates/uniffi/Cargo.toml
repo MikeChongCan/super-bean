@@ -1,5 +1,5 @@
 [package]
-name = "beancore-uniffi"
+name = "superbean-uniffi"
 description = "Swift, Kotlin and Python bindings"
 version.workspace = true
 edition.workspace = true
@@ -12,7 +12,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-beancore-api.workspace = true
+superbean-api.workspace = true
 uniffi = "=0.33.0"
 thiserror = "2"
 

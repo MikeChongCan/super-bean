@@ -1,9 +1,9 @@
-use beancore_booking::{
+use serde_json::Value;
+use superbean_booking::{
     prices::{self, PriceMap},
     realization, summarize,
 };
-use beancore_types::*;
-use serde_json::Value;
+use superbean_types::*;
 
 fn day(d: u8) -> Date {
     Date::new(2000, 1, d).unwrap()
@@ -69,9 +69,9 @@ fn entries(json: &str) -> Vec<Directive> {
                             ValueType {
                                 dtype: dtype.into(),
                                 value: if dtype == "<AccountDummy>" {
-                                    beancore_types::Value::Account(value.into())
+                                    superbean_types::Value::Account(value.into())
                                 } else {
-                                    beancore_types::Value::String(value.into())
+                                    superbean_types::Value::String(value.into())
                                 },
                             }
                         })

@@ -1,5 +1,5 @@
 const scope = new URL(self.registration.scope);
-const prefix = 'beancore-example-' + scope.href + ':';
+const prefix = 'superbean-example-' + scope.href + ':';
 const CACHE = prefix + version;
 self.addEventListener('install', (event) => {
   event.waitUntil(

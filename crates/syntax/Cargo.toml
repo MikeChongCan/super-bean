@@ -1,5 +1,5 @@
 [package]
-name = "beancore-syntax"
+name = "superbean-syntax"
 description = "Lossless parser and formatter"
 version.workspace = true
 edition.workspace = true
@@ -12,6 +12,6 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-beancore-types.workspace = true
+superbean-types.workspace = true
 regex = "1"
 sha2 = "0.11"

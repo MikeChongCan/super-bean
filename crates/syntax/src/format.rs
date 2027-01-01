@@ -1,8 +1,4 @@
 use crate::ParseResult;
-use beancore_types::{
-    Amount, Booking, CostSpec, Currency, Decimal, DecimalError, DisplayContext, Entry, Field,
-    Metadata, ParsedAmount, ParsedDirective, ParsedPosting, PriceSpec, Value,
-};
 use regex::Regex;
 use sha2::{Digest, Sha256};
 use std::{
@@ -10,6 +6,10 @@ use std::{
     fmt::{self, Write},
     ops::Range,
     sync::LazyLock,
+};
+use superbean_types::{
+    Amount, Booking, CostSpec, Currency, Decimal, DecimalError, DisplayContext, Entry, Field,
+    Metadata, ParsedAmount, ParsedDirective, ParsedPosting, PriceSpec, Value,
 };
 
 /// Column controls for the text formatter.

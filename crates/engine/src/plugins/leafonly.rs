@@ -1,8 +1,8 @@
 use super::Output;
-use beancore_types::*;
+use superbean_types::*;
 
-use beancore_booking::realization::postings_by_account;
 use std::collections::{BTreeMap, BTreeSet};
+use superbean_booking::realization::postings_by_account;
 
 pub(super) fn run(entries: Vec<Directive>, _: &mut Options, config: Option<&str>) -> Output {
     if config.is_some() {

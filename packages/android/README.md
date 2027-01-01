@@ -1,17 +1,17 @@
 # Android
 
-The core AAR supports `arm64-v8a` and `x86_64` on Android 7.0 (API 24) and newer. The optional Python AAR supports `arm64-v8a` only and runs CPython 3.15.3 inside a separate `:beancore_python` service process. The host app and worker exchange BCPL frames over two pipes. During foreground plugin calls the service binds with `BIND_IMPORTANT` and unbinds as soon as the reply arrives. On timeout, the host kills the worker process while preserving the last committed result and spawns a fresh worker on the next load.
+The core AAR supports `arm64-v8a` and `x86_64` on Android 7.0 (API 24) and newer. The optional Python AAR supports `arm64-v8a` only and runs CPython 3.15.3 inside a separate `:superbean_python` service process. The host app and worker exchange BCPL frames over two pipes. During foreground plugin calls the service binds with `BIND_IMPORTANT` and unbinds as soon as the reply arrives. On timeout, the host kills the worker process while preserving the last committed result and spawns a fresh worker on the next load.
 
 ## Build and Integration
 
-Download `beancore-android-maven.tar.gz` from the [GitHub Releases](https://github.com/MikeChongCan/super-bean/releases) page (published by the **Canary** and **Release** workflows), or run `packages/android/build-ci --release-only` on Linux with Android SDK 36 and NDK. Release artifacts strictly exclude `beancore-qa.apk` and third-party GPL test fixtures, and verify 16 KB ELF load-segment and APK alignment for every shared library.
+Download `superbean-android-maven.tar.gz` from the [GitHub Releases](https://github.com/MikeChongCan/superbean/releases) page (published by the **Canary** and **Release** workflows), or run `packages/android/build-ci --release-only` on Linux with Android SDK 36 and NDK. Release artifacts strictly exclude `superbean-qa.apk` and third-party GPL test fixtures, and verify 16 KB ELF load-segment and APK alignment for every shared library.
 
 Extract the archive and add the `maven` directory to your Gradle repositories and declare:
 
 ```groovy
-implementation 'com.rockiestar.beancore:beancore-core:0.1.1'
+implementation 'io.github.mikechongcan.superbean:superbean-core:0.1.1'
 // Optional: add when Python plugins are required.
-implementation 'com.rockiestar.beancore:beancore-python:0.1.1'
+implementation 'io.github.mikechongcan.superbean:superbean-python:0.1.1'
 ```
 
 Acquire a tree URI via the system folder picker and construct `SafFileSource(contentResolver, treeUri)`. Call `AndroidLedger.load("/ledger/main.bean", source)` from a coroutine, then call suspending helpers `errors()`, `accounts()`, `directives()`, and `query()`. Pass `children = true` to `accounts()` for rolled-up parent balances. Call `close()` when finished with a snapshot.
@@ -24,12 +24,12 @@ SAF pairs staging, backup, and journal files with a single random identifier usi
 
 ## Sample App and Device Checks
 
-`beancore-sample.apk` opens system folders or a bundled editable sample ledger with a Python plugin. It displays diagnostics, balances, transactions, BQL query results, and allows appending a SHA-256-checked transaction.
+`superbean-sample.apk` opens system folders or a bundled editable sample ledger with a Python plugin. It displays diagnostics, balances, transactions, BQL query results, and allows appending a SHA-256-checked transaction.
 
-`beancore-qa.apk` contains conformance fixtures and third-party test plugins for device QA only (never for release distribution). With an ARM64 device attached:
+`superbean-qa.apk` contains conformance fixtures and third-party test plugins for device QA only (never for release distribution). With an ARM64 device attached:
 
 ```sh
-packages/android/device-test beancore-qa.apk android-qa.log
+packages/android/device-test superbean-qa.apk android-qa.log
 ```
 
 The script verifies the app is not already installed, runs checks covering core and Python loading, edits, cancellation, timeout kill/restart, 20-run P95 timings, 10,000-transaction loads, and baseline JSON comparisons, and uninstalls the QA app afterward.

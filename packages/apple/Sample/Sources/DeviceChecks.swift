@@ -1,5 +1,5 @@
-#if BEANCORE_FIXTURES
-import BeancoreWithPython
+#if SUPERBEAN_FIXTURES
+import SuperbeanWithPython
 import Darwin
 import Foundation
 
@@ -57,10 +57,10 @@ func runStartupCheck() async {
         // simctl needs the process handle before the short-lived probe exits.
         try await Task.sleep(for: .seconds(1))
         #endif
-        print("BEANCORE cold_interpreter_startup_ms=\(elapsed)")
+        print("SUPERBEAN cold_interpreter_startup_ms=\(elapsed)")
         exit(0)
     } catch {
-        print("BEANCORE FAIL \(error)")
+        print("SUPERBEAN FAIL \(error)")
         exit(1)
     }
 }
@@ -97,14 +97,14 @@ func runDeviceChecks() async {
         contents["native_10000_p95_ms"] = pluginBenchmark.native.sorted()[18]
         let json = try JSONSerialization.data(withJSONObject: contents, options: [.sortedKeys])
         try json.write(to: documents.appendingPathComponent("fixtures.json"), options: .atomic)
-        print("BEANCORE fixtures: \(contents["ledgers"] ?? "?") ledgers, \(contents["comparisons"] ?? "?") comparisons, \(failures.count) differences, 10,000 transactions \(contents["load_10000_ms"] ?? "?") ms")
-        print("BEANCORE cold sample \(coldSample) ms. 10,000 with plugin \(pluginBenchmark.load) ms, round trip \(pluginBenchmark.roundtrip) ms")
+        print("SUPERBEAN fixtures: \(contents["ledgers"] ?? "?") ledgers, \(contents["comparisons"] ?? "?") comparisons, \(failures.count) differences, 10,000 transactions \(contents["load_10000_ms"] ?? "?") ms")
+        print("SUPERBEAN cold sample \(coldSample) ms. 10,000 with plugin \(pluginBenchmark.load) ms, round trip \(pluginBenchmark.roundtrip) ms")
         try await checkDeadlines()
         try check(failures.isEmpty, "Fixture comparison failed")
-        print("BEANCORE PASS")
+        print("SUPERBEAN PASS")
         exit(0)
     } catch {
-        print("BEANCORE FAIL \(error)")
+        print("SUPERBEAN FAIL \(error)")
         exit(1)
     }
 }
@@ -138,7 +138,7 @@ private func checkSample(resources: URL) async throws -> Double {
     let updated = try await folder.load(entry: entry, runner: runner)
     let changed = try await updated.query("SELECT narration FROM #transactions", today: "2026-01-03")
     try check(changed.rows.count == 3 && changed.text.contains("Tea · Python"), "Saved transaction is missing")
-    print("BEANCORE sample load, plugin, BQL and edit passed")
+    print("SUPERBEAN sample load, plugin, BQL and edit passed")
     return coldLoad
 }
 
@@ -241,7 +241,7 @@ private func checkDeadlines() async throws {
             let previous = try await result.query("SELECT narration FROM #transactions", today: "2026-01-01")
             try check(previous.rows == [[.text(value: "1")]], "Last plugin result was lost")
         }
-        print("BEANCORE \(worker ? "C deadline" : "trace deadline") \(elapsed) ms")
+        print("SUPERBEAN \(worker ? "C deadline" : "trace deadline") \(elapsed) ms")
     }
 
     _ = try await load("plugin \"counting\"\n")
@@ -257,7 +257,7 @@ private func checkDeadlines() async throws {
     let restartOutput = try await restarted.query("SELECT narration FROM #transactions", today: "2026-01-01")
     let restartErrors = try await restarted.diagnostics(start: 0, count: .max)
     try check(restartOutput.rows == [[.text(value: "1")]], "Plugin did not restart after cancellation: \(restartOutput.rows), \(restartErrors)")
-    print("BEANCORE cancellation and restart passed")
+    print("SUPERBEAN cancellation and restart passed")
     try await checkTimedOut("plugin \"spin\"\n", losing: false)
     for _ in 0..<2 {
         let loaded = try await load("plugin \"counting\"\n")
@@ -269,6 +269,6 @@ private func checkDeadlines() async throws {
     let disabled = try await load("plugin \"counting\"\n")
     let errors = try await disabled.diagnostics(start: 0, count: .max)
     try check(errors.contains { $0.message.lowercased().contains("disable") }, "Python was enabled after the C deadline: \(errors)")
-    print("BEANCORE Python stays disabled after a blocked plugin")
+    print("SUPERBEAN Python stays disabled after a blocked plugin")
 }
 #endif

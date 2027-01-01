@@ -8,8 +8,8 @@ Each dictionary adds three MessagePack levels. The deepest metadata path adds
 Reject other versions, extra bytes, unknown fields, duplicate keys and
 noncanonical encodings.
 
-The schema is the public Rust declarations in beancore-plugin and
-beancore-types, in field declaration order. The reference encoder is
+The schema is the public Rust declarations in superbean-plugin and
+superbean-types, in field declaration order. The reference encoder is
 rmp-serde 1.3.1 compact mode. Changing field order or tags requires a new
 version. Specifically,
 
@@ -42,7 +42,7 @@ timeout or transport loss leaves the previous commit intact. Retire the
 call id before accepting another result. Handles expire with the load.
 
 The desktop pipes use a four-byte big-endian packet size followed by that
-many BCPL bytes. If the desktop host sets BEANCORE_LEDGER_PATHS to `pipe`,
+many BCPL bytes. If the desktop host sets SUPERBEAN_LEDGER_PATHS to `pipe`,
 it sends one Directory packet with call id zero before the first Run. This
 packet lists the final Python search paths collected from the ledger,
 including files read while the worker starts. In regular file replies,

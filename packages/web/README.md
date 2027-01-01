@@ -1,6 +1,6 @@
-# @rockiestar/beancore
+# superbean
 
-Browser and Node.js bindings for `beancore` (dual-licensed `MIT OR Apache-2.0`). Core WASM and the runtime dependency `ws` (`MIT`) are 100% permissive; optional Python plugin support bundles Pyodide (`MPL-2.0`).
+Browser and Node.js bindings for `superbean` (dual-licensed `MIT OR Apache-2.0`). Core WASM and the runtime dependency `ws` (`MIT`) are 100% permissive; optional Python plugin support bundles Pyodide (`MPL-2.0`).
 
 Ledger amounts, prices, and BQL integers are returned as strings; line numbers, indices, page sizes, and byte offsets are JavaScript numbers.
 
@@ -26,7 +26,7 @@ Tests run against isolated headless Chromium (`node test/run.mjs --node`, `node 
 ## Loading and Querying
 
 ```ts
-import { loadLedger, memorySource, applyEdit } from '@rockiestar/beancore'
+import { loadLedger, memorySource, applyEdit } from 'superbean'
 
 const text = '2026-01-01 open Assets:Bank\n'
 const files = memorySource({ 'main.bean': text })
@@ -84,6 +84,6 @@ Deploy `dist/` with its directory structure intact over HTTPS or `localhost` ser
 
 ## Verification Scope
 
-Tests load every `.bean` file under `tests/ledgers` and compare against `tests/expected` (`load` mode), checking public fields, diagnostics, lots, balances, prices, and BQL results. Syntax recovery compares only the first syntax error location; unresolved fields are checked via `unresolved`. Opaque BQL directive objects compare by type, date, and identity fields. Parse and booking layers are checked separately by `beancore-conformance`.
+Tests load every `.bean` file under `tests/ledgers` and compare against `tests/expected` (`load` mode), checking public fields, diagnostics, lots, balances, prices, and BQL results. Syntax recovery compares only the first syntax error location; unresolved fields are checked via `unresolved`. Opaque BQL directive objects compare by type, date, and identity fields. Parse and booking layers are checked separately by `superbean-conformance`.
 
 Benchmarks create fresh engines for 10,000-transaction ledgers and report P95 across 20 runs. Python startup measures worker creation until compat package readiness (excluding plugin execution).

@@ -119,11 +119,11 @@ Run from the repository root. Generated pairs stay under the ignored target dire
 
 ```sh
 export CARGO_BUILD_JOBS=6 CARGO_TARGET_DIR=target/booking
-cargo test --locked -p beancore-booking
-BEANCORE_BOOKING_PAIRS="$PWD/target/booking/pairs.jsonl" \
-  cargo test --release --locked -p beancore-booking --test canonical \
+cargo test --locked -p superbean-booking
+SUPERBEAN_BOOKING_PAIRS="$PWD/target/booking/pairs.jsonl" \
+  cargo test --release --locked -p superbean-booking --test canonical \
   canonical_generated_pairs -- --ignored --nocapture
-cargo run --release --locked -p beancore-booking --example booking_scale
+cargo run --release --locked -p superbean-booking --example booking_scale
 cargo +nightly-2026-08-21 fuzz run --fuzz-dir crates/booking/fuzz \
   --target-dir target/booking/fuzz book -- -max_total_time=60 -max_len=1536
 ```

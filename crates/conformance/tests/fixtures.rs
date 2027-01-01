@@ -1,7 +1,7 @@
-use beancore_conformance::{Canonical, validate_accounts};
-use beancore_syntax::{Limits, parse};
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
+use superbean_conformance::{Canonical, validate_accounts};
+use superbean_syntax::{Limits, parse};
 
 fn files(root: &Path, extension: &str) -> Vec<PathBuf> {
     let mut result = Vec::new();
@@ -73,7 +73,7 @@ fn parse_matches_every_baseline_fixture() {
         let expected = compared(snapshot["parse"].clone());
         if actual != expected {
             let path = ledger.strip_prefix(&ledger_root).unwrap().display();
-            let details = if std::env::var_os("BEANCORE_FIXTURE_DIFF").is_some() {
+            let details = if std::env::var_os("SUPERBEAN_FIXTURE_DIFF").is_some() {
                 format!("\nexpected: {expected}\nactual:   {actual}")
             } else {
                 String::new()
@@ -156,7 +156,7 @@ fn pipe_1_to_12_book_and_load_ledgers() {
         .join("../../tests")
         .canonicalize()
         .unwrap();
-    let mut child = Command::new(env!("CARGO_BIN_EXE_beancore-conformance"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_superbean-conformance"))
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()
@@ -164,7 +164,7 @@ fn pipe_1_to_12_book_and_load_ledgers() {
     let mut input = child.stdin.take().unwrap();
     let mut output = BufReader::new(child.stdout.take().unwrap());
     let mut failures = vec![];
-    let has_worker = cfg!(feature = "python") && std::env::var_os("BEANCORE_WORKER").is_some();
+    let has_worker = cfg!(feature = "python") && std::env::var_os("SUPERBEAN_WORKER").is_some();
     for ledger in files(&root.join("ledgers"), "bean") {
         let relative = ledger.strip_prefix(root.join("ledgers")).unwrap();
         let expected: Value = serde_json::from_slice(
@@ -224,7 +224,7 @@ fn pipe_1_to_12_book_and_load_ledgers() {
             let actual = compared(actual);
             let reference = compared(reference);
             if actual != reference {
-                let details = if std::env::var_os("BEANCORE_FIXTURE_DIFF").is_some() {
+                let details = if std::env::var_os("SUPERBEAN_FIXTURE_DIFF").is_some() {
                     format!("\nexpected: {reference}\nactual:   {actual}")
                 } else {
                     String::new()
@@ -248,12 +248,12 @@ fn tol_7_exact_cap_preserves_scale() {
             &std::fs::read(&file).unwrap(),
             Limits::default(),
         );
-        let beancore_types::Entry::Transaction(tx) = &parsed.directives[2].entry else {
+        let superbean_types::Entry::Transaction(tx) = &parsed.directives[2].entry else {
             panic!()
         };
-        let inferred = beancore_booking::infer_tolerances(&tx.postings, &parsed.options).unwrap();
+        let inferred = superbean_booking::infer_tolerances(&tx.postings, &parsed.options).unwrap();
         assert_eq!(
-            inferred[&beancore_types::Currency::from("CAD")].to_string(),
+            inferred[&superbean_types::Currency::from("CAD")].to_string(),
             tolerance
         );
     }

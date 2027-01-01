@@ -7,11 +7,11 @@ use api::{
     ParsedCost, ParsedPosting, ParsedPrice, ParsedTransaction, PartialAmount, Plugin, Posting,
     Precision, Price, ProcessingMode, Severity, Table, TotalCost, Transaction, UnresolvedPosting,
 };
-use beancore_api as api;
 use std::{
     panic::{AssertUnwindSafe, catch_unwind},
     sync::{Arc, OnceLock},
 };
+use superbean_api as api;
 uniffi::setup_scaffolding!();
 
 macro_rules! records { ($($item:item)*) => {$(#[uniffi::remote(Record)] $item)*}; }

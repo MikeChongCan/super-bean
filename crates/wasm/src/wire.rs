@@ -1,6 +1,6 @@
 //! Mirror the API schema so the native API has no Web serialization dependency.
-use beancore_api as api;
 use serde::{Deserialize, Serialize};
+use superbean_api as api;
 
 pub trait Convert: Sized {
     fn converted<T>(self) -> T

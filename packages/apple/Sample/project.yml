@@ -1,9 +1,9 @@
-name: BeancoreSample
+name: SuperbeanSample
 packages:
-  Beancore:
+  Superbean:
     path: ..
 targets:
-  BeancoreSample:
+  SuperbeanSample:
     type: application
     platform: iOS
     deploymentTarget: "16.0"
@@ -14,14 +14,14 @@ targets:
       - path: Resources/Plugins
         type: folder
     dependencies:
-      - package: Beancore
-        product: BeancoreWithPython
+      - package: Superbean
+        product: SuperbeanWithPython
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.rockiestar.beancore.sample
-        PRODUCT_NAME: BeancoreSample
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.mikechongcan.superbean.sample
+        PRODUCT_NAME: SuperbeanSample
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: "Beancore Sample"
+        INFOPLIST_KEY_CFBundleDisplayName: "Superbean Sample"
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         CODE_SIGN_STYLE: Automatic

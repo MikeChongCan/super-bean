@@ -1,4 +1,4 @@
-use beancore_types::*;
+use superbean_types::*;
 fn amount(n: &str) -> Amount {
     Amount {
         number: n.parse().unwrap(),
