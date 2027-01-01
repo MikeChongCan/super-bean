@@ -38,7 +38,7 @@ jobs:
           scripts/release-notes.sh "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: release-notes
+          name: changelog-notes
           path: ${{ runner.temp }}/notes.md
           if-no-files-found: error
           retention-days: 1
@@ -65,7 +65,7 @@ jobs:
           merge-multiple: true
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: release-notes
+          name: changelog-notes
           path: ${{ runner.temp }}/meta
       - name: Verify release hygiene and generate SHA256SUMS.txt
         working-directory: ${{ runner.temp }}/dist
@@ -85,6 +85,7 @@ jobs:
       - name: Publish immutable release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           notes="$RUNNER_TEMP/final-notes.md"

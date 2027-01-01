@@ -11,12 +11,18 @@ permissions:
   contents: read
 
 concurrency:
-  group: canary
-  cancel-in-progress: true
+  group: canary-${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+  cancel-in-progress: false
 
 jobs:
   check:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -33,13 +39,30 @@ jobs:
           set -euo pipefail
           target_sha="$(git rev-parse HEAD)"
           echo "sha=$target_sha" >> "$GITHUB_OUTPUT"
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          if ! git merge-base --is-ancestor "$target_sha" origin/main; then
+            echo "::error::Canary candidate $target_sha is not an ancestor of origin/main"
+            exit 1
+          fi
           if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            echo "Manual dispatch: publishing Canary for $target_sha"
+            echo "Manual dispatch on main: publishing Canary for $target_sha"
             echo "should_publish=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if git fetch --no-tags origin refs/tags/canary:refs/tags/canary 2>/dev/null; then
-            changed="$(git diff --name-only canary "$target_sha")"
+          canary_sha="$(git ls-remote origin refs/tags/canary | awk 'NR==1{print $1}')"
+          if [[ -n "$canary_sha" ]]; then
+            git fetch --no-tags --force origin "refs/tags/canary:refs/remotes/origin/canary-tag"
+            if [[ "$target_sha" == "$canary_sha" ]]; then
+              echo "Canary already points to $target_sha; skipping."
+              echo "should_publish=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            if git merge-base --is-ancestor "$target_sha" refs/remotes/origin/canary-tag; then
+              echo "Stale CI rerun ($target_sha is behind current canary $canary_sha); skipping."
+              echo "should_publish=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            changed="$(git diff --name-only refs/remotes/origin/canary-tag "$target_sha")"
           else
             changed="$(git diff-tree --no-commit-id --name-only -r "$target_sha")"
           fi
@@ -69,6 +92,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
+      actions: read
       contents: write
       id-token: write
       attestations: write
@@ -76,7 +100,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ needs.check.outputs.sha }}
-          fetch-depth: 20
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
@@ -98,12 +122,77 @@ jobs:
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
           subject-path: ${{ runner.temp }}/dist/*
-      - name: Update canary tag and pre-release
+      - name: Atomically advance canary tag and update pre-release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TARGET_SHA: ${{ needs.check.outputs.sha }}
         run: |
           set -euo pipefail
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          git merge-base --is-ancestor "$TARGET_SHA" origin/main
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          push_url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          lock_ref="refs/locks/canary"
+          lock_sha="$(git commit-tree "$(git mktree </dev/null)" -m "${GITHUB_RUN_ID}")"
+          release_lock() {
+            git push --force-with-lease="${lock_ref}:${lock_sha}" "$push_url" ":${lock_ref}" >/dev/null 2>&1 || true
+          }
+
+          locked=0
+          for attempt in $(seq 1 60); do
+            held_sha="$(git ls-remote origin "$lock_ref" | awk 'NR==1{print $1}')"
+            if [[ -z "$held_sha" ]]; then
+              if git push --force-with-lease="${lock_ref}:" "$push_url" "${lock_sha}:${lock_ref}"; then
+                locked=1
+                trap release_lock EXIT
+                break
+              fi
+            else
+              if ! git fetch --no-tags --force origin "${lock_ref}:refs/remotes/origin/canary-lock"; then
+                if [[ -z "$(git ls-remote origin "$lock_ref" | awk 'NR==1{print $1}')" ]]; then
+                  echo "Attempt $attempt: lock disappeared during fetch; retrying..."
+                  continue
+                fi
+                echo "::error::Failed to fetch held canary lock ($lock_ref)"
+                exit 1
+              fi
+              owner_run="$(git log -1 --format=%s refs/remotes/origin/canary-lock)"
+              if [[ "$owner_run" =~ ^[0-9]+$ ]]; then
+                owner_status="$(gh run view "$owner_run" --json status --jq .status 2>/dev/null || echo unknown)"
+                if [[ "$owner_status" == "completed" ]]; then
+                  echo "Reclaiming stale canary lock from completed run $owner_run ($held_sha)"
+                  if git push --force-with-lease="${lock_ref}:${held_sha}" "$push_url" "${lock_sha}:${lock_ref}"; then
+                    locked=1
+                    trap release_lock EXIT
+                    break
+                  fi
+                fi
+              fi
+            fi
+            echo "Attempt $attempt waiting for canary publish lock..."
+            sleep 5
+          done
+          if (( ! locked )); then
+            echo "::error::Timed out waiting for canary publish lock ($lock_ref)"
+            exit 1
+          fi
+
+          # Freshness check, tag CAS, and release replacement all execute under refs/locks/canary.
+          canary_sha="$(git ls-remote origin refs/tags/canary | awk 'NR==1{print $1}')"
+          if [[ -n "$canary_sha" ]]; then
+            git fetch --no-tags --force origin "refs/tags/canary:refs/remotes/origin/canary-tag"
+            if [[ "${{ github.event_name }}" == "workflow_run" ]] && [[ "$TARGET_SHA" != "$canary_sha" ]] && git merge-base --is-ancestor "$TARGET_SHA" refs/remotes/origin/canary-tag; then
+              echo "Canary already at newer commit $canary_sha; skipping release update for $TARGET_SHA."
+              exit 0
+            fi
+          fi
+
+          git push --force-with-lease="refs/tags/canary:${canary_sha}" "$push_url" "${TARGET_SHA}:refs/tags/canary"
+
           short_sha="${TARGET_SHA:0:7}"
           built_at="$(date -u '+%Y-%m-%d %H:%M UTC')"
           notes="$RUNNER_TEMP/notes.md"
@@ -120,11 +209,6 @@ jobs:
             echo "### Recent Commits"
             git log -n 10 --format='- %h %s'
           } > "$notes"
-
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -f canary "$TARGET_SHA"
-          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" refs/tags/canary
 
           gh release delete canary --yes >/dev/null 2>&1 || true
           gh release create canary "$RUNNER_TEMP"/dist/* \

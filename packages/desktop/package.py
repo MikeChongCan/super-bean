@@ -2,6 +2,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -11,6 +12,20 @@ from pathlib import Path
 
 def run(*args):
     subprocess.run(args, check=True)
+
+
+def pep440_version(version: str) -> str:
+    """Convert Cargo SemVer (e.g. 0.2.0-rc.1) to a canonical PEP 440 wheel version."""
+    match = re.fullmatch(r"(\d+\.\d+\.\d+)(?:-(alpha|beta|rc|dev)\.(\d+))?", version)
+    if not match:
+        raise ValueError(
+            f"Unsupported Python wheel version {version!r}; expected X.Y.Z or X.Y.Z-(alpha|beta|rc|dev).N"
+        )
+    base, pre, num = match.groups()
+    if pre is None:
+        return base
+    tag = {"alpha": "a", "beta": "b", "rc": "rc", "dev": ".dev"}[pre]
+    return f"{base}{tag}{num}"
 
 
 target = Path(os.environ["CARGO_TARGET_DIR"]).resolve()
@@ -111,7 +126,8 @@ run(
 shutil.copy2(lib, out)
 if sys.platform == "linux":
     shutil.make_archive(str(out / "kotlin"), "zip", bindings, "uniffi")
-name = "beancore_uniffi-" + version
+wheel_version = pep440_version(version)
+name = "beancore_uniffi-" + wheel_version
 info = name + ".dist-info/"
 wheel_tag = "py3-none-" + tag
 wheel = out / (name + "-" + wheel_tag + ".whl")
@@ -129,7 +145,7 @@ with zipfile.ZipFile(wheel, "w", zipfile.ZIP_DEFLATED) as z:
     add("beancore_uniffi.py", (bindings / "beancore_uniffi.py").read_bytes())
     add(
         info + "METADATA",
-        f"Metadata-Version: 2.1\nName: beancore-uniffi\nVersion: {version}\nLicense: MIT OR Apache-2.0\n".encode(),
+        f"Metadata-Version: 2.1\nName: beancore-uniffi\nVersion: {wheel_version}\nLicense: MIT OR Apache-2.0\n".encode(),
     )
     add(
         info + "WHEEL",

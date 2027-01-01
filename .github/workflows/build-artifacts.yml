@@ -191,16 +191,31 @@ jobs:
 
           stage="$RUNNER_TEMP/beancore-apple-swift"
           rm -rf "$stage"
-          mkdir -p "$stage/Scripts" "$stage/Artifacts/ios/Python.xcframework/build"
+          mkdir -p "$stage/Scripts" "$stage/Artifacts/ios"
           cp packages/apple/Package.swift "$stage/"
-          cp -R packages/apple/Sources "$stage/"
+          ditto packages/apple/Sources "$stage/Sources"
+          ditto packages/apple/Tests "$stage/Tests"
           cp packages/apple/Scripts/install-python "$stage/Scripts/"
-          cp -R packages/apple/Artifacts/macos "$stage/Artifacts/"
-          cp -R packages/apple/Artifacts/compat "$stage/Artifacts/"
-          cp packages/apple/Artifacts/ios/Python.xcframework/build/utils.sh \
-            "$stage/Artifacts/ios/Python.xcframework/build/"
+          ditto packages/apple/Artifacts/macos "$stage/Artifacts/macos"
+          ditto packages/apple/Artifacts/compat "$stage/Artifacts/compat"
+          ditto packages/apple/Artifacts/ios/Python.xcframework "$stage/Artifacts/ios/Python.xcframework"
           cp LICENSE-MIT LICENSE-APACHE THIRD_PARTY_LICENSES.md "$stage/"
           tar -czf "$out/beancore-apple-swift.tar.gz" -C "$RUNNER_TEMP" beancore-apple-swift
+
+          # Smoke-test the extracted distribution layout assembled strictly from published archives.
+          verify="$RUNNER_TEMP/apple-verify"
+          rm -rf "$verify"
+          mkdir -p "$verify"
+          tar -xzf "$out/beancore-apple-swift.tar.gz" -C "$verify"
+          for xcf in BeancoreFFI.xcframework BeancorePythonFFI.xcframework Python.xcframework; do
+            ditto -x -k "$out/${xcf}.zip" "$verify/beancore-apple-swift/Artifacts"
+          done
+          test -f "$verify/beancore-apple-swift/Artifacts/ios/Python.xcframework/build/utils.sh"
+          test -d "$verify/beancore-apple-swift/Artifacts/ios/Python.xcframework/lib/python3.15"
+          test -d "$verify/beancore-apple-swift/Artifacts/macos/lib/python3.15"
+          test -d "$verify/beancore-apple-swift/Artifacts/compat/beancount"
+          swift test --package-path "$verify/beancore-apple-swift"
+          rm -rf "$verify"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: release-apple-xcframework

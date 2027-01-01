@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
-"""Bump release version atomically across Cargo, npm, Gradle, and Android README."""
+"""Bump release version atomically across Cargo, lockfiles, npm, Gradle, and Android README."""
 
 from __future__ import annotations
 
 import json
 import pathlib
 import re
+import subprocess
 import sys
 import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$")
+SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+(-(?:alpha|beta|rc|dev)\.\d+)?$")
+LOCKFILE_MANIFESTS = (
+    "Cargo.toml",
+    "crates/uniffi/mobile/Cargo.toml",
+    "crates/uniffi/fixtures/Cargo.toml",
+)
 
 
 def replace_once(rel: str, pattern: str, replacement: str) -> None:
@@ -24,7 +30,10 @@ def replace_once(rel: str, pattern: str, replacement: str) -> None:
 
 def main() -> int:
     if len(sys.argv) != 2 or not SEMVER_RE.fullmatch(sys.argv[1]):
-        print(f"Usage: {sys.argv[0]} <X.Y.Z[-prerelease]>", file=sys.stderr)
+        print(
+            f"Usage: {sys.argv[0]} <X.Y.Z[-(alpha|beta|rc|dev).N]>",
+            file=sys.stderr,
+        )
         return 2
 
     new_ver = sys.argv[1]
@@ -71,7 +80,17 @@ def main() -> int:
         encoding="utf-8",
     )
 
-    print(f"Bumped version {old_ver} -> {new_ver}")
+    for manifest in LOCKFILE_MANIFESTS:
+        subprocess.run(
+            ["cargo", "update", "--workspace", "--offline", "--manifest-path", manifest],
+            cwd=ROOT,
+            check=True,
+        )
+
+    subprocess.run([sys.executable, "scripts/check-version.py"], cwd=ROOT, check=True)
+    subprocess.run([sys.executable, "scripts/audit-licenses.py"], cwd=ROOT, check=True)
+
+    print(f"Bumped version {old_ver} -> {new_ver} (Cargo.lock files refreshed and verified)")
     print(f"Next: update CHANGELOG.md with '## [{new_ver}]', commit on main, then tag v{new_ver}.")
     return 0
 

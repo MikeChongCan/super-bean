@@ -64,8 +64,10 @@ def main() -> int:
             errors.append(f"{rel}: version {match.group(1)!r} != Cargo.toml {version!r}")
 
     if args.tag is not None:
-        if not re.fullmatch(r"v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?", args.tag):
-            errors.append(f"Tag {args.tag!r} must match vX.Y.Z or vX.Y.Z-prerelease")
+        if not re.fullmatch(r"v\d+\.\d+\.\d+(-(alpha|beta|rc|dev)\.\d+)?", args.tag):
+            errors.append(
+                f"Tag {args.tag!r} must match vX.Y.Z or vX.Y.Z-(alpha|beta|rc|dev).N"
+            )
         elif args.tag[1:] != version:
             errors.append(f"Tag {args.tag!r} does not match Cargo.toml version {version!r}")
 
