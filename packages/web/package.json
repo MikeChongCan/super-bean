@@ -22,7 +22,7 @@
     "@types/node": "26.6.12",
     "binaryen": "134.0.0",
     "playwright": "1.66.1",
-    "prettier": "3.7.4",
+    "prettier": "3.10.3",
     "pyodide": "314.0.8",
     "typescript": "5.9.3"
   },
