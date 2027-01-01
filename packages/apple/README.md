@@ -1,6 +1,8 @@
 # Apple Package
 
-Build on an Apple Silicon Mac supporting arm64 iOS devices, iOS Simulator, and macOS. Install Xcode, XcodeGen, `super-build`, `simslim`, `jq`, and Rust, then run from the repository root:
+Prebuilt XCFrameworks (`BeancoreFFI.xcframework.zip`, `BeancorePythonFFI.xcframework.zip`, `Python.xcframework.zip`), `beancore-apple-swift.tar.gz`, and SwiftPM checksums (`XCFRAMEWORK_CHECKSUMS.txt`) are published on every **Canary** and **Release** build at [GitHub Releases](https://github.com/MikeChongCan/super-bean/releases).
+
+To build from source on an Apple Silicon Mac supporting arm64 iOS devices, iOS Simulator, and macOS, install Xcode, XcodeGen, `super-build`, `simslim`, `jq`, and Rust, then run from the repository root:
 
 ```sh
 rustup target add aarch64-apple-ios aarch64-apple-ios-sim aarch64-apple-darwin

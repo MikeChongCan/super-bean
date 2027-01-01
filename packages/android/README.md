@@ -4,9 +4,9 @@ The core AAR supports `arm64-v8a` and `x86_64` on Android 7.0 (API 24) and newer
 
 ## Build and Integration
 
-Run the **Android Packages** workflow (or `packages/android/build-ci` on Linux with Android SDK 36 and NDK). It outputs `build/artifacts` and verifies 16 KB ELF load-segment and APK alignment for every shared library.
+Download `beancore-android-maven.tar.gz` from the [GitHub Releases](https://github.com/MikeChongCan/super-bean/releases) page (published by the **Canary** and **Release** workflows), or run `packages/android/build-ci --release-only` on Linux with Android SDK 36 and NDK. Release artifacts strictly exclude `beancore-qa.apk` and third-party GPL test fixtures, and verify 16 KB ELF load-segment and APK alignment for every shared library.
 
-Add the generated `maven` directory to your Gradle repositories and declare:
+Extract the archive and add the `maven` directory to your Gradle repositories and declare:
 
 ```groovy
 implementation 'com.rockiestar.beancore:beancore-core:0.1.1'

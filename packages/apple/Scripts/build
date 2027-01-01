@@ -4,13 +4,15 @@ apple=$(cd "$(dirname "$0")/.." && pwd)
 cd "$apple/../.."
 repo=$PWD
 export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-6}" CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$repo/target/mobile}"
-eval "$(scripts/python-env)"
 artifacts="$apple/Artifacts"
 mkdir -p "$artifacts"
 case "${1:-all}" in
   all|core|fixtures) mode=${1:-all} ;;
   *) echo 'Usage: Scripts/build [all|core|fixtures]' >&2; exit 2 ;;
 esac
+if [[ "$mode" != core ]]; then
+    eval "$(scripts/python-env)"
+fi
 if [[ "$mode" == fixtures ]]; then
     bindgen=(--manifest-path crates/uniffi/fixtures/Cargo.toml)
 else

@@ -1,43 +1,153 @@
 name: CI
+
 on:
   push:
     branches: [main, 'wip/**']
   pull_request:
+  workflow_call:
+
 permissions:
   contents: read
+
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  RUSTUP_TOOLCHAIN: '1.95.0'
+
 jobs:
-  rust:
+  license-and-lint:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
-      - name: Install the pinned CPython
-        run: BEANCORE_PYTHON_CACHE="$RUNNER_TOOL_CACHE/beancore-python-3.15.3" scripts/python-env --github
-      # own toolchain folder: do not change the Rust setup of a shared machine
-      - name: Install Rust
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Install Rust 1.95.0
         run: |
           set -euo pipefail
-          root="$RUNNER_TOOL_CACHE/beancore-rust"
-          export RUSTUP_HOME="$root/rustup" CARGO_HOME="$root/cargo"
-          if [ ! -x "$CARGO_HOME/bin/rustup" ]; then
-            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
-              sh -s -- -y --no-modify-path --profile minimal --default-toolchain none
-          fi
-          "$CARGO_HOME/bin/rustup" toolchain install 1.95.0 --profile minimal -c rustfmt -c clippy
-          "$CARGO_HOME/bin/rustup" default 1.95.0
-          echo "RUSTUP_HOME=$RUSTUP_HOME" >> "$GITHUB_ENV"
-          echo "CARGO_HOME=$CARGO_HOME" >> "$GITHUB_ENV"
-          echo "$CARGO_HOME/bin" >> "$GITHUB_PATH"
-          # keep compiled dependencies between runs; start again when the folder is too large
-          target="$root/target"
-          mkdir -p "$target"
-          if [ "$(du -sm "$target" | cut -f1)" -gt 8000 ]; then rm -rf "$target"; fi
-          echo "CARGO_TARGET_DIR=$target" >> "$GITHUB_ENV"
-      - run: cargo --version && cargo fmt --version && cargo clippy --version
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
+            sh -s -- -y --no-modify-path --profile minimal --default-toolchain 1.95.0 -c rustfmt
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
       - run: cargo fmt --all --check
       - run: python3 scripts/audit-licenses.py
+      - run: python3 scripts/check-version.py
+      - run: scripts/test-ci-check
+
+  rust-core:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-26, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        env:
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: core.autocrlf
+          GIT_CONFIG_VALUE_0: 'false'
+        with:
+          persist-credentials: false
+      - name: Install Rust 1.95.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.95.0 --profile minimal
+          rustup default 1.95.0
+      - name: Test core crates without Python
+        shell: bash
+        run: |
+          cargo test --locked \
+            -p beancore-types \
+            -p beancore-regex \
+            -p beancore-syntax \
+            -p beancore-booking \
+            -p beancore-plugin \
+            -p beancore-query \
+            -p beancore-engine \
+            -p beancore-api \
+            -p beancore-cli
+
+  rust-workspace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Install pinned CPython 3.15.3
+        run: BEANCORE_PYTHON_CACHE="$RUNNER_TOOL_CACHE/beancore-python-3.15.3" scripts/python-env --github
+      - name: Install Rust 1.95.0
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.95.0 --profile minimal -c clippy
+          rustup default 1.95.0
+      - run: cargo --version && cargo clippy --version
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
+
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Install uv
+        run: |
+          set -euo pipefail
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Run baseline tool tests and snapshot checks
+        working-directory: tools/baseline
+        run: |
+          uv sync --locked
+          .venv/bin/python -m pytest -q -p no:cacheprovider test_tools.py
+          .venv/bin/python snapshots.py
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: packages/web/package-lock.json
+      - name: Install Rust 1.95.0 with wasm32-unknown-unknown
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.95.0 --profile minimal --target wasm32-unknown-unknown
+          rustup default 1.95.0
+      - name: Build and test Web package (Node smoke)
+        working-directory: packages/web
+        run: |
+          npm ci
+          npm run build
+          npm run typecheck
+          node test/run.mjs --node --smoke
+
+  apple-core:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Install Rust 1.95.0 with Apple targets
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.95.0 --profile minimal \
+            --target aarch64-apple-ios \
+            --target aarch64-apple-ios-sim \
+            --target aarch64-apple-darwin
+          rustup default 1.95.0
+      - name: Build BeancoreFFI.xcframework and run Swift tests
+        run: |
+          packages/apple/Scripts/build core
+          swift test --package-path packages/apple

@@ -1,5 +1,6 @@
 """Check each Android .so, including extensions stored in asset ZIPs."""
 
+import argparse
 import io
 import struct
 import sys
@@ -39,7 +40,15 @@ def scan(file, name):
 
 
 def main():
-    artifacts = Path(sys.argv[1])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--release-only",
+        action="store_true",
+        help="verify release artifacts only and assert QA APK/fixtures are absent",
+    )
+    parser.add_argument("artifacts", type=Path)
+    args = parser.parse_args()
+    artifacts = args.artifacts
     core, = artifacts.rglob("beancore-core-*.aar")
     python, = artifacts.rglob("beancore-python-*.aar")
     names = scan(core, core.name)
@@ -50,7 +59,12 @@ def main():
     python_names = scan(python, python.name)
     assert "jni/arm64-v8a/libbeancore_python_android.so" in python_names, python_names
     assert "lib/python3.15/lib-dynload/_decimal.so" in python_names, python_names
-    for kind in ("sample", "qa"):
+    if args.release_only:
+        assert not (artifacts / "beancore-qa.apk").exists(), "QA APK must not exist in release-only mode"
+        kinds = ("sample",)
+    else:
+        kinds = ("sample", "qa")
+    for kind in kinds:
         apk = artifacts / f"beancore-{kind}.apk"
         names = scan(apk, apk.name)
         assert "lib/arm64-v8a/libjnidispatch.so" in names, names

@@ -1,0 +1,105 @@
+name: Release
+
+# Push a tag vX.Y.Z on a commit of main (or vX.Y.Z-rc.1 for a prerelease).
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  check-tag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify tag is on main, matches versions, and has changelog notes
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::$GITHUB_REF_NAME is not on main"
+            exit 1
+          fi
+          python3 scripts/check-version.py --tag "$GITHUB_REF_NAME"
+          scripts/release-notes.sh "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-notes
+          path: ${{ runner.temp }}/notes.md
+          if-no-files-found: error
+          retention-days: 1
+
+  build:
+    needs: [verify, check-tag]
+    uses: ./.github/workflows/build-artifacts.yml
+    permissions:
+      contents: read
+
+  publish:
+    needs: [check-tag, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: release-*
+          path: ${{ runner.temp }}/dist
+          merge-multiple: true
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-notes
+          path: ${{ runner.temp }}/meta
+      - name: Verify release hygiene and generate SHA256SUMS.txt
+        working-directory: ${{ runner.temp }}/dist
+        run: |
+          set -euo pipefail
+          ls -lh
+          if find . -iname '*qa*' -o -iname '*fixture*' | grep -q .; then
+            echo "::error::QA or fixture file detected in public release artifacts"
+            exit 1
+          fi
+          sha256sum -- * > SHA256SUMS.txt
+      - name: Build provenance
+        if: github.event.repository.visibility == 'public'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        with:
+          subject-path: ${{ runner.temp }}/dist/*
+      - name: Publish immutable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          notes="$RUNNER_TEMP/final-notes.md"
+          {
+            cat "$RUNNER_TEMP/meta/notes.md"
+            echo
+            echo "### Apple XCFramework Checksums (SwiftPM)"
+            echo '```text'
+            cat "$RUNNER_TEMP/dist/XCFRAMEWORK_CHECKSUMS.txt"
+            echo '```'
+          } > "$notes"
+          options=(--verify-tag --title "$GITHUB_REF_NAME" --notes-file "$notes")
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            options+=(--prerelease)
+          else
+            options+=(--latest)
+          fi
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/dist/* "${options[@]}"

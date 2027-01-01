@@ -1,0 +1,99 @@
+name: Canary
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE-*'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/PULL_REQUEST_TEMPLATE.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: canary
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  build:
+    needs: verify
+    uses: ./.github/workflows/build-artifacts.yml
+    permissions:
+      contents: read
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 20
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: release-*
+          path: ${{ runner.temp }}/dist
+          merge-multiple: true
+      - name: Verify release hygiene and generate SHA256SUMS.txt
+        working-directory: ${{ runner.temp }}/dist
+        run: |
+          set -euo pipefail
+          ls -lh
+          if find . -iname '*qa*' -o -iname '*fixture*' | grep -q .; then
+            echo "::error::QA or fixture file detected in public release artifacts"
+            exit 1
+          fi
+          sha256sum -- * > SHA256SUMS.txt
+      - name: Build provenance
+        if: github.event.repository.visibility == 'public'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        with:
+          subject-path: ${{ runner.temp }}/dist/*
+      - name: Update canary tag and pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          short_sha="${GITHUB_SHA:0:7}"
+          built_at="$(date -u '+%Y-%m-%d %H:%M UTC')"
+          notes="$RUNNER_TEMP/notes.md"
+          {
+            echo "Rolling Canary pre-release built from \`main\` commit \`${GITHUB_SHA}\` (${built_at})."
+            echo
+            echo "Docs-only commits on \`main\` do not trigger Canary builds. Use tagged \`vX.Y.Z\` releases for stable deployments."
+            echo
+            echo "### Apple XCFramework Checksums (SwiftPM)"
+            echo '```text'
+            cat "$RUNNER_TEMP/dist/XCFRAMEWORK_CHECKSUMS.txt"
+            echo '```'
+            echo
+            echo "### Recent Commits"
+            git log -n 10 --format='- %h %s'
+          } > "$notes"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -f canary "$GITHUB_SHA"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" refs/tags/canary
+
+          gh release delete canary --yes >/dev/null 2>&1 || true
+          gh release create canary "$RUNNER_TEMP"/dist/* \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --latest=false \
+            --title "Canary (${short_sha})" \
+            --notes-file "$notes"

@@ -4,7 +4,6 @@ if [[ -n "${CARGO_TARGET_DIR:-}" && "$CARGO_TARGET_DIR" != /* ]]; then
   CARGO_TARGET_DIR="$PWD/$CARGO_TARGET_DIR"
 fi
 cd "$(dirname "$0")/../.."
-eval "$(scripts/python-env)"
 : "${CARGO_TARGET_DIR:=$PWD/target/web}"
 mkdir -p "$CARGO_TARGET_DIR"
 CARGO_TARGET_DIR="$(cd "$CARGO_TARGET_DIR" && pwd)"
@@ -13,11 +12,23 @@ export CARGO_PROFILE_RELEASE_LTO=fat CARGO_PROFILE_RELEASE_OPT_LEVEL=s CARGO_PRO
 cargo build --locked --release --target wasm32-unknown-unknown -p beancore-wasm
 cd packages/web
 version=0.2.131
-if [[ "$(uname -sm)" == "Darwin arm64" ]]; then
-  name=wasm-bindgen-$version-aarch64-apple-darwin
+case "$(uname -sm)" in
+  "Darwin arm64")
+    name=wasm-bindgen-$version-aarch64-apple-darwin
+    sha256=b3aa94863df5fda275ba85dd57b3efbe594adf3112d2c21b869d6621da964c0a
+    ;;
+  "Linux x86_64")
+    name=wasm-bindgen-$version-x86_64-unknown-linux-musl
+    sha256=98086fb6ceb07d67906c476c7d1ea86fa1a0c6b8ccf5d1023acdaf7088fec862
+    ;;
+  *)
+    name=""
+    ;;
+esac
+if [[ -n "$name" ]]; then
   archive="$CARGO_TARGET_DIR/bindgen.tar.gz"
   [[ -f "$archive" ]] || curl -fsSL "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/$version/$name.tar.gz" -o "$archive"
-  echo "b3aa94863df5fda275ba85dd57b3efbe594adf3112d2c21b869d6621da964c0a  $archive" | shasum -a 256 -c -
+  echo "$sha256  $archive" | shasum -a 256 -c -
   tar -C "$CARGO_TARGET_DIR" -xzf "$archive"
   bindgen="$CARGO_TARGET_DIR/$name/wasm-bindgen"
 else

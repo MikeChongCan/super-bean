@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 [[ $(uname) == Linux ]]
+release_only=0
+case "${1:-}" in
+    "") ;;
+    --release-only) release_only=1 ;;
+    *) echo "Usage: $0 [--release-only]" >&2; exit 2 ;;
+esac
 : "${ANDROID_HOME:?need Android SDK 36}" "${ANDROID_NDK_HOME:?need the NDK}"
 cd "$(dirname "$0")/../.."
 root="$PWD"
@@ -111,25 +117,29 @@ build_core "$release" -p beancore-uniffi
 cp "$android/sample/build/outputs/apk/release/sample-release.apk" "$artifacts/beancore-sample.apk"
 cp -R "$android/build/maven" "$artifacts/maven"
 
-mkdir -p "$qa/qa/assets"
-cp -R "$release/python" "$qa/python"
-build_worker "$qa/python/libs/arm64-v8a" python,fixtures
-fixture_stage="$qa/qa/assets/staged"
-python_source="$work/xxhash"
-rm -rf "$python_source"
-"$root/crates/uniffi/fixtures/stage.sh" "$fixture_stage" --xxhash-source "$python_source"
-xxhash="$python_source/xxhash-4.1.0"
-"$cc" -shared -O3 -fPIC -Wl,-z,max-page-size=16384 -Wl,--no-undefined \
-    -I"$src/Include" -I"$python_work/cross" -I"$xxhash/deps/xxhash" \
-    "$xxhash/src/_xxhash.c" "$xxhash/deps/xxhash/xxhash.c" -L"$lib" -lpython3.15 \
-    -o "$fixture_stage/plugins/xxhash/_xxhash.so"
-python3 -m zipfile -c "$qa/qa/assets/beancore-fixtures.zip" "$fixture_stage"
-rm -rf "$fixture_stage"
+if (( release_only )); then
+    python3 "$android/verify-packages.py" --release-only "$artifacts"
+else
+    mkdir -p "$qa/qa/assets"
+    cp -R "$release/python" "$qa/python"
+    build_worker "$qa/python/libs/arm64-v8a" python,fixtures
+    fixture_stage="$qa/qa/assets/staged"
+    python_source="$work/xxhash"
+    rm -rf "$python_source"
+    "$root/crates/uniffi/fixtures/stage.sh" "$fixture_stage" --xxhash-source "$python_source"
+    xxhash="$python_source/xxhash-4.1.0"
+    "$cc" -shared -O3 -fPIC -Wl,-z,max-page-size=16384 -Wl,--no-undefined \
+        -I"$src/Include" -I"$python_work/cross" -I"$xxhash/deps/xxhash" \
+        "$xxhash/src/_xxhash.c" "$xxhash/deps/xxhash/xxhash.c" -L"$lib" -lpython3.15 \
+        -o "$fixture_stage/plugins/xxhash/_xxhash.so"
+    python3 -m zipfile -c "$qa/qa/assets/beancore-fixtures.zip" "$fixture_stage"
+    rm -rf "$fixture_stage"
 
-build_core "$qa" --manifest-path "$root/crates/uniffi/fixtures/Cargo.toml"
-"$gradle" -p "$android" --no-daemon --max-workers=6 -PbeancoreQa=true :sample:assembleDebug
-cp "$android/sample/build/outputs/apk/debug/sample-debug.apk" "$artifacts/beancore-qa.apk"
-python3 "$android/verify-packages.py" "$artifacts"
+    build_core "$qa" --manifest-path "$root/crates/uniffi/fixtures/Cargo.toml"
+    "$gradle" -p "$android" --no-daemon --max-workers=6 -PbeancoreQa=true :sample:assembleDebug
+    cp "$android/sample/build/outputs/apk/debug/sample-debug.apk" "$artifacts/beancore-qa.apk"
+    python3 "$android/verify-packages.py" "$artifacts"
+fi
 zipalign="$(find "$ANDROID_HOME/build-tools" -name zipalign | sort -V | tail -1)"
 for apk in "$artifacts"/*.apk; do
     "$zipalign" -c -P 16 4 "$apk"

@@ -1,8 +1,8 @@
 # Desktop Packages
 
-Build platform bundles with `packages/desktop/unix.sh` (macOS/Linux), `packages/desktop/windows.ps1` (Windows), and `packages/desktop/jar.sh` (Kotlin/JVM), or download workflow artifacts from the **Desktop** GitHub Actions workflow.
+Download prebuilt archives from [GitHub Releases](https://github.com/MikeChongCan/super-bean/releases) (**Canary** rolling pre-release for non-doc commits on `main`, or tagged **`vX.Y.Z`** releases), or build locally with `scripts/package-core-cli.py` (standalone zero-Python CLI), `packages/desktop/unix.sh`, `packages/desktop/windows.ps1`, and `packages/desktop/jar.sh`.
 
-Extract the archive into a new directory and keep the entire directory intact—no system Python installation or environment variables are required.
+Extract the Python-enabled desktop bundle (`beancore-desktop-*`) into a new directory and keep the entire directory intact—no system Python installation or environment variables are required. Standalone core CLI archives (`beancore-cli-*`) contain only the single `beancore` binary (100% MIT/Apache-2.0, zero Python).
 
 | Platform | Archive | Check Command (from extracted directory) |
 | --- | --- | --- |

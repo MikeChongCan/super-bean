@@ -9,8 +9,9 @@ if [[ ! -x "$CARGO_HOME/bin/rustup" ]]; then
 fi
 rustup toolchain install 1.95.0 --profile minimal
 export RUSTUP_TOOLCHAIN=1.95.0 CARGO_TARGET_DIR="$PWD/target/desktop"
+export BEANCORE_PYTHON_CACHE="${BEANCORE_PYTHON_CACHE:-$RUNNER_TOOL_CACHE/beancore-python-3.15.3}"
 eval "$(scripts/python-env)"
-if [[ $(uname) == Linux ]]; then
+if [[ $(uname) == Linux ]] && ! command -v patchelf >/dev/null 2>&1; then
   "$PYO3_PYTHON" -m pip install --target "$PWD/tools-local" patchelf==0.17.2.4
   export PATH="$PWD/tools-local/bin:$PATH"
 fi

@@ -1,5 +1,9 @@
 # beancore
 
+[![CI](https://github.com/MikeChongCan/super-bean/actions/workflows/ci.yml/badge.svg)](https://github.com/MikeChongCan/super-bean/actions/workflows/ci.yml)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](LICENSE-MIT)
+[![Releases](https://img.shields.io/github/v/release/MikeChongCan/super-bean)](https://github.com/MikeChongCan/super-bean/releases)
+
 A clean-room Rust implementation of the Beancount v3 ledger engine and BQL query language, dual-licensed under **MIT OR Apache-2.0**.
 
 `beancore` reads Beancount v3 ledgers, matches lots, executes built-in and optional Python plugins, validates balances, produces immutable snapshots, answers BQL queries, and generates SHA-256-guarded source edits. It is designed to embed cleanly in open-source or commercial Rust, CLI, desktop, Apple, Android, and Web/Node software without GPL dependencies.
@@ -37,6 +41,17 @@ scripts/check
 
 `scripts/check` runs formatting, the automated license firewall, `scripts/test-ci-check`, Clippy (`-D warnings`), workspace tests, baseline tool tests, and saved snapshot verification. `scripts/check-all 100` runs the full cross-platform suite and randomized differential generators on Apple Silicon macOS (requires Xcode, Rust targets, `super-build`, XcodeGen, JDK, Node, Chromium, `uv`, GnuPG, `jq`, and network access).
 
+## Downloads and Releases
+
+- **Stable / RC Releases (`vX.Y.Z`)**: Immutable versioned builds tagged from `main` with `SHA256SUMS.txt` and SLSA build provenance attestations. See [GitHub Releases](https://github.com/MikeChongCan/super-bean/releases) and [CHANGELOG.md](CHANGELOG.md).
+- **Canary Pre-release (`canary`)**: Rolling pre-release rebuilt automatically after CI passes on every non-documentation commit to `main` (docs-only commits are skipped).
+- **Published Assets**:
+  - Standalone core CLI (zero Python, 100% MIT/Apache-2.0): `beancore-cli-{macos-arm64,linux-x86_64,linux-aarch64}.tar.gz`, `beancore-cli-windows-x86_64.zip`
+  - Desktop bundles with CPython 3.15.3: `beancore-desktop-{macos-arm64,linux-x86_64}.tar.gz`, `beancore-desktop-windows-x86_64.zip`
+  - Apple XCFrameworks (`ditto`-archived with SwiftPM checksums in `XCFRAMEWORK_CHECKSUMS.txt`): `BeancoreFFI.xcframework.zip`, `BeancorePythonFFI.xcframework.zip`, `Python.xcframework.zip`, `beancore-apple-swift.tar.gz`
+  - Android Maven AARs (release-only, excluding QA fixtures): `beancore-android-maven.tar.gz`, `beancore-sample.apk`
+  - Language bindings & Web: `beancore_uniffi-*.whl`, `beancore.jar`, `beancore-web-dist.tar.gz`
+
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
@@ -49,6 +64,9 @@ scripts/check
 - [Desktop Python Worker](crates/python/README.md)
 - [Baseline Conformance Tools](tools/baseline/README.md)
 - [Glossary](CONTEXT.md)
+- [Changelog](CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security Policy](SECURITY.md)
 
 ## Privacy and Security
 
