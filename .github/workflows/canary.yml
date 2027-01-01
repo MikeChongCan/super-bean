@@ -1,14 +1,10 @@
 name: Canary
 
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
-    paths-ignore:
-      - '**.md'
-      - 'docs/**'
-      - 'LICENSE-*'
-      - '.github/ISSUE_TEMPLATE/**'
-      - '.github/PULL_REQUEST_TEMPLATE.md'
   workflow_dispatch:
 
 permissions:
@@ -19,19 +15,57 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify:
-    uses: ./.github/workflows/ci.yml
-    permissions:
-      contents: read
+  check:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      sha: ${{ steps.plan.outputs.sha }}
+      should_publish: ${{ steps.plan.outputs.should_publish }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: plan
+        run: |
+          set -euo pipefail
+          target_sha="$(git rev-parse HEAD)"
+          echo "sha=$target_sha" >> "$GITHUB_OUTPUT"
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            echo "Manual dispatch: publishing Canary for $target_sha"
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if git fetch --no-tags origin refs/tags/canary:refs/tags/canary 2>/dev/null; then
+            changed="$(git diff --name-only canary "$target_sha")"
+          else
+            changed="$(git diff-tree --no-commit-id --name-only -r "$target_sha")"
+          fi
+          echo "Changed files:"
+          printf '%s\n' "$changed"
+          non_docs="$(printf '%s\n' "$changed" | grep -vE '^$|\.md$|^docs/|^LICENSE-|^\.github/ISSUE_TEMPLATE/|^\.github/PULL_REQUEST_TEMPLATE\.md$' || true)"
+          if [[ -z "$non_docs" ]]; then
+            echo "Docs-only changes since last Canary; skipping Canary build."
+            echo "should_publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Non-doc changes detected:"
+            printf '%s\n' "$non_docs"
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
+          fi
 
   build:
-    needs: verify
+    needs: check
+    if: needs.check.outputs.should_publish == 'true'
     uses: ./.github/workflows/build-artifacts.yml
+    with:
+      ref: ${{ needs.check.outputs.sha }}
     permissions:
       contents: read
 
   publish:
-    needs: build
+    needs: [check, build]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -41,6 +75,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
+          ref: ${{ needs.check.outputs.sha }}
           fetch-depth: 20
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
@@ -66,13 +101,14 @@ jobs:
       - name: Update canary tag and pre-release
         env:
           GH_TOKEN: ${{ github.token }}
+          TARGET_SHA: ${{ needs.check.outputs.sha }}
         run: |
           set -euo pipefail
-          short_sha="${GITHUB_SHA:0:7}"
+          short_sha="${TARGET_SHA:0:7}"
           built_at="$(date -u '+%Y-%m-%d %H:%M UTC')"
           notes="$RUNNER_TEMP/notes.md"
           {
-            echo "Rolling Canary pre-release built from \`main\` commit \`${GITHUB_SHA}\` (${built_at})."
+            echo "Rolling Canary pre-release built from \`main\` commit \`${TARGET_SHA}\` (${built_at})."
             echo
             echo "Docs-only commits on \`main\` do not trigger Canary builds. Use tagged \`vX.Y.Z\` releases for stable deployments."
             echo
@@ -87,12 +123,12 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -f canary "$GITHUB_SHA"
+          git tag -f canary "$TARGET_SHA"
           git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" refs/tags/canary
 
           gh release delete canary --yes >/dev/null 2>&1 || true
           gh release create canary "$RUNNER_TEMP"/dist/* \
-            --target "$GITHUB_SHA" \
+            --target "$TARGET_SHA" \
             --prerelease \
             --latest=false \
             --title "Canary (${short_sha})" \

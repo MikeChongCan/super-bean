@@ -182,25 +182,15 @@ fn file_1_shared_source_contract() {
         .canonicalize()
         .unwrap();
     let disk = Disk::new(vec![root.clone()]).unwrap();
-    let files = Memory(
-        [(
-            root.join("FILE-1-good.bean").to_string_lossy().into_owned(),
-            vec![],
-        )]
-        .into(),
-    );
+    let req = disk.request(&root.join("FILE-1-good.bean")).unwrap();
+    let vroot = &req.roots[0];
+    let vfile = &req.file;
+    let vprefix = format!("{vroot}/FILE-1");
+    let files = Memory([(vfile.clone(), vec![])].into());
     for source in [&files as &dyn FileSource, &disk] {
-        assert!(source.exists(root.to_str().unwrap()).unwrap());
-        assert!(
-            source
-                .exists(root.join("FILE-1-good.bean").to_str().unwrap())
-                .unwrap()
-        );
-        assert!(
-            !source
-                .exists(root.join("FILE-1").to_str().unwrap())
-                .unwrap()
-        );
+        assert!(source.exists(vroot).unwrap());
+        assert!(source.exists(vfile).unwrap());
+        assert!(!source.exists(&vprefix).unwrap());
     }
 }
 #[test]

@@ -39,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-26, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
@@ -132,9 +132,9 @@ jobs:
           npm run typecheck
           node test/run.mjs --node --smoke
 
-  apple-core:
+  macos-and-apple:
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -147,6 +147,18 @@ jobs:
             --target aarch64-apple-ios-sim \
             --target aarch64-apple-darwin
           rustup default 1.95.0
+      - name: Test core crates without Python
+        run: |
+          cargo test --locked \
+            -p beancore-types \
+            -p beancore-regex \
+            -p beancore-syntax \
+            -p beancore-booking \
+            -p beancore-plugin \
+            -p beancore-query \
+            -p beancore-engine \
+            -p beancore-api \
+            -p beancore-cli
       - name: Build BeancoreFFI.xcframework and run Swift tests
         run: |
           packages/apple/Scripts/build core
