@@ -19,7 +19,7 @@
     "typecheck": "tsc --strict --noEmit --target es2022 --module nodenext test/types.ts && node test/types.ts"
   },
   "devDependencies": {
-    "@types/node": "24.10.1",
+    "@types/node": "26.6.12",
     "binaryen": "134.0.0",
     "playwright": "1.66.1",
     "prettier": "3.7.4",
