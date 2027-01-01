@@ -161,10 +161,11 @@ pub fn validation_key(bytes: &[u8]) -> Option<String> {
     {
         return None;
     }
-    Some(format!(
-        "beancore-check {VERSION} {:x}",
-        Sha256::digest(bytes)
-    ))
+    let hex: String = Sha256::digest(bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    Some(format!("beancore-check {VERSION} {hex}"))
 }
 /// Load one virtual file.
 pub fn load_text(text: &str) -> Result<Snapshot, Error> {
