@@ -31,6 +31,9 @@ version = "3"
 [dependencies.serde_json]
 version = "1"
 
+[dependencies.same-file]
+version = "1"
+
 [features]
 python = ["dep:beancore-python"]
 

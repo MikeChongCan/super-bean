@@ -210,16 +210,7 @@ fn same_file(a: &Path, b: &Path) -> io::Result<bool> {
     if !b.try_exists()? {
         return Ok(false);
     }
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::MetadataExt;
-        let (a, b) = (fs::metadata(a)?, fs::metadata(b)?);
-        Ok((a.dev(), a.ino()) == (b.dev(), b.ino()))
-    }
-    #[cfg(not(unix))]
-    {
-        Ok(a.canonicalize()? == b.canonicalize()?)
-    }
+    same_file::is_same_file(a, b)
 }
 fn check_query_output(
     snapshot: &api::Snapshot,
