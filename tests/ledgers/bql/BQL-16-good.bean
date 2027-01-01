@@ -1,0 +1,3 @@
+2000-01-01 query "repeat" "select grep('a{,2}', 'aaaa'), grep('a{1,2}+', 'aaa'),grep('a{', 'a{'),grep('a{ 2 }','aa'),grep('a{2, 3}', 'aaa') from #"
+2000-01-01 query "flags" "select grep('(?a)abc', 'abc'),grep('(?i)abc','Abc'),grep('(?P<n>abc)','abc'),grep('(?:ab)+','abab') from #"
+2000-01-01 query "escaped" "select grep('[*+?]', 'a+'),grepn('([a-z]+)([0-9]+)','a123',2),subst('x+','y','xax') from #"

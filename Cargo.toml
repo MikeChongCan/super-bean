@@ -1,0 +1,25 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.1"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/MikeChongCan/super-bean"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.dependencies]
+beancore-regex = { path = "crates/regex" }
+beancore-types = { path = "crates/types" }
+beancore-syntax = { path = "crates/syntax" }
+beancore-booking = { path = "crates/booking" }
+beancore-plugin = { path = "crates/plugin" }
+beancore-query = { path = "crates/query" }
+beancore-engine = { path = "crates/engine" }
+beancore-api = { path = "crates/api" }
+serde = { version = "1", features = ["derive", "rc"] }

@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -euo pipefail
+apple=$(cd "$(dirname "$0")/.." && pwd)
+cd "$apple/../.."
+eval "$(scripts/python-env)"
+artifacts="$apple/Artifacts"
+mkdir -p "$artifacts"
+archive="$artifacts/ios.tar.gz"
+if [[ ! -f "$archive" ]]; then
+    curl --retry 3 -fsSL https://www.python.org/ftp/python/3.15.3/python-3.15.3-iOS-XCframework.tar.gz -o "$archive.part"
+    mv "$archive.part" "$archive"
+fi
+echo "0b397be1701f9a82169a0105fb726ec094b42cf0c8e8e53a0a23eb459481278e  $archive" | shasum -a 256 -c -
+mkdir -p "$artifacts/ios"
+tar -xzf "$archive" -C "$artifacts/ios"
+ios="$artifacts/ios/Python.xcframework"
+rm -rf "$ios/lib/python3.15/test"
+
+mac="${PYO3_PYTHON%/bin/python3}"
+mac_framework="$artifacts/macos/Python.framework"
+version="$mac_framework/Versions/3.15"
+mkdir -p "$version/Resources"
+cp "$mac/lib/libpython3.15.dylib" "$version/Python"
+chmod u+w "$version/Python"
+install_name_tool -id @rpath/Python.framework/Versions/3.15/Python "$version/Python"
+cat > "$version/Resources/Info.plist" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>org.python.Python</string>
+<key>CFBundleExecutable</key><string>Python</string>
+<key>CFBundlePackageType</key><string>FMWK</string>
+<key>CFBundleShortVersionString</key><string>3.15.3</string>
+<key>CFBundleVersion</key><string>3.15.3</string>
+</dict></plist>
+PLIST
+ln -sfn 3.15 "$mac_framework/Versions/Current"
+ln -sfn Versions/Current/Python "$mac_framework/Python"
+ln -sfn Versions/Current/Resources "$mac_framework/Resources"
+rm -rf "$artifacts/Python.xcframework"
+xcrun xcodebuild -create-xcframework \
+    -framework "$ios/ios-arm64/Python.framework" \
+    -framework "$ios/ios-arm64_x86_64-simulator/Python.framework" \
+    -framework "$mac_framework" \
+    -output "$artifacts/Python.xcframework"
+mkdir -p "$artifacts/macos/lib" "$artifacts/compat"
+rsync -a --delete --exclude test --exclude __pycache__ "$mac/lib/python3.15/" "$artifacts/macos/lib/python3.15/"
+rsync -a --delete --exclude __pycache__ --exclude .ruff_cache \
+    crates/python/compat/beancount/ "$artifacts/compat/beancount/"
+
+mkdir -p "$artifacts/macos/tcl"
+cp "$mac/lib/"libtcl*.dylib "$artifacts/macos/tcl/"
+for directory in tcl9 tcl9.0 tk9.0; do
+    if [[ -d "$mac/lib/$directory" ]]; then
+        rsync -a --delete "$mac/lib/$directory/" "$artifacts/macos/lib/$directory/"
+    fi
+done

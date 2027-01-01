@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -eo pipefail
+apple=$(cd "$(dirname "$0")/.." && pwd)
+PROJECT_DIR="$apple/Artifacts/ios"
+case "$PLATFORM_NAME" in
+    iphonesimulator) slice=ios-arm64_x86_64-simulator; triple=arm64-apple-ios${IPHONEOS_DEPLOYMENT_TARGET}-simulator ;;
+    iphoneos) slice=ios-arm64; triple=arm64-apple-ios${IPHONEOS_DEPLOYMENT_TARGET} ;;
+    *) exit 2 ;;
+esac
+framework="$PROJECT_DIR/Python.xcframework/$slice"
+xx="$apple/Sample/TestResources/xxhash-4.1.0"
+modules=Fixtures/plugins
+destination="$CODESIGNING_FOLDER_PATH/$modules/xxhash"
+xcrun --sdk "$PLATFORM_NAME" clang -target "$triple" -isysroot "$SDKROOT" -O3 -bundle \
+    -I"$framework/Python.framework/Headers" -I"$xx/deps/xxhash" \
+    "$xx/src/_xxhash.c" "$xx/deps/xxhash/xxhash.c" \
+    -F"$framework" -framework Python -o "$destination/_xxhash.so"
+source "$PROJECT_DIR/Python.xcframework/build/utils.sh"
+process_dylibs Python.xcframework "$modules"

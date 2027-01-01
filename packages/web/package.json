@@ -1,0 +1,32 @@
+{
+  "name": "@rockiestar/beancore",
+  "private": true,
+  "version": "0.1.1",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "bash build.sh",
+    "test": "npm run typecheck && node test/run.mjs",
+    "typecheck": "tsc --strict --noEmit --target es2022 --module nodenext test/types.ts && node test/types.ts"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "binaryen": "134.0.0",
+    "playwright": "1.66.1",
+    "prettier": "3.7.4",
+    "pyodide": "314.0.8",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "ws": "8.23.4"
+  }
+}

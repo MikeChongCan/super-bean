@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f5f0" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151f1b" />
+    <title>Beancore Ledger</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header class="header">
+      <div class="wrap header-inner">
+        <h1>Beancore Ledger</h1>
+        <p class="intro">Open a ledger in your browser to inspect balances, transactions, and diagnostics.</p>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="card start" aria-labelledby="start-title">
+        <div>
+          <h2 id="start-title">Open a ledger</h2>
+          <p>Open a folder containing <code>main.bean</code>, or try the sample ledger first.</p>
+        </div>
+        <div class="actions">
+          <button id="sample" class="primary">Open sample ledger</button>
+          <button id="folder">Choose folder</button>
+        </div>
+        <p id="status" class="status" role="status" aria-live="polite">Please choose a ledger.</p>
+      </section>
+      <div id="results" hidden>
+        <div class="grid">
+          <section class="card" aria-labelledby="diagnostics-title">
+            <h2 id="diagnostics-title">Diagnostics</h2>
+            <div id="diagnostics"></div>
+          </section>
+          <section class="card" aria-labelledby="balances-title">
+            <h2 id="balances-title">Balances (including subaccounts)</h2>
+            <div id="balances"></div>
+          </section>
+        </div>
+        <section class="card" aria-labelledby="transactions-title">
+          <h2 id="transactions-title">Transactions</h2>
+          <div id="transactions"></div>
+        </section>
+        <section class="card" aria-labelledby="query-title">
+          <h2 id="query-title">BQL Query</h2>
+          <form id="query-form">
+            <label for="query">Query</label>
+            <textarea id="query" rows="3" spellcheck="false">
+SELECT account, sum(position) AS total GROUP BY account</textarea>
+            <button type="submit">Run query</button>
+          </form>
+          <p id="query-status" class="status" role="status" aria-live="polite"></p>
+          <div id="query-result" class="query-result"></div>
+        </section>
+      </div>
+    </main>
+    <footer class="wrap">Ledgers are processed locally</footer>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+pushtag #a
+2000-01-01 open Assets:A
+2000-01-01 open Equity:B
+2000-01-02 ! "p" "n" #b ^c
+  Assets:A  1 USD
+  Equity:B
+poptag #a

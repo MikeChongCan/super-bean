@@ -1,0 +1,2 @@
+option "title" "main"
+include "child.inc"

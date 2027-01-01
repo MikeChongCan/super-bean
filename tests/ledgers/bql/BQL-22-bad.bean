@@ -1,0 +1,12 @@
+2020-01-01 open Assets:Cash
+2020-01-01 open Equity:Open
+2020-01-02 * "first"
+  Assets:Cash 1 USD
+  Equity:Open -1 USD
+2020-01-03 * "last"
+  Assets:Cash 2 USD
+  Equity:Open -2 USD
+2020-01-04 query "same" "select min(entry.meta) where narration='first'"
+2020-01-04 query "min" "select min(meta) from #transactions"
+2020-01-04 query "max" "select max(meta) from #transactions"
+2020-01-04 query "projection" "select coalesce(meta,first(meta)) from #transactions"

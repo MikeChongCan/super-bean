@@ -1,0 +1,6 @@
+2000-01-01 open Assets:Coin
+2000-01-01 open Assets:Cash
+2000-01-02  *  "Change me" ; header comment
+  Assets:Coin   (1 + 1.0) COIN {2.00 USD, "label"}
+  Assets:Cash
+  Assets:Cash

@@ -1,0 +1,20 @@
+2020-01-01 open Assets:A
+  bank: "A"
+2020-01-01 open Income:B
+2020-01-01 commodity EUR
+  kind: "cash"
+2020-01-01 price EUR 1.20 USD
+2020-02-01 * "a" #tax
+  Assets:A  4.00 EUR
+  Income:B -4.00 EUR
+2020-02-02 * "Shop" "b"
+  Assets:A  3.0 USD
+  Income:B -3.0 USD
+2020-03-01 query "groups" "select account as a, sum(number), count(*), count(payee), first(payee), last(payee) group by a having sum(number)>0 order by 2 desc"
+2020-03-01 query "implicit" "select currency, sum(number) order by 1"
+2020-03-01 query "pivot" "select account,currency,sum(number),count(*) group by 1,2 pivot by 1,2"
+2020-03-01 query "empty" "select count(*) where false"
+2020-03-01 query "short" "select false and bool(balance), true or bool(balance) limit 1"
+2020-03-01 query "prices" "select convert(position,'USD'),getprice(currency,'USD',date),currency_meta(currency,'kind'),open_meta(account,'bank'),possign(number,account),account_sortkey(account) order by lineno"
+2020-03-01 query "period" "select date,account from close on 2020-02-02"
+2020-03-01 query "inventory" "select account,units(sum(position)),cost(sum(position)),only('EUR',sum(position)),filter_currency(sum(position),'EUR'),abs(sum(position)) group by 1"

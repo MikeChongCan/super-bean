@@ -1,0 +1,5 @@
+plugin "beancount.plugins.currency_accounts" "Equity:Trading"
+plugin "beancount.plugins.auto_accounts" "bad"
+2000-01-02 * "fx"
+  Assets:A 2 EUR @ 3 USD
+  Equity:B -6 USD

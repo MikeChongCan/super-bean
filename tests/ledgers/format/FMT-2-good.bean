@@ -1,0 +1,31 @@
+option "render_commas" "TRUE"
+2025-01-01 open Assets:Cash USD,CAD "FIFO"
+  text: "A\"B\\C"
+  qty: 12.345 USD
+  date: 2025-01-02
+  blank:
+  flag: TRUE
+  tag: #abc
+  root: Assets:Cash
+  commodity: USD
+2025-01-01 open Equity:B USD
+2025-01-01 open Assets:Shares STOCK
+2025-01-01 commodity USD
+2025-01-01 commodity STOCK
+2025-01-01 event "one" "two"
+2025-01-01 query "one" "select 1"
+2025-01-01 custom "check" TRUE 12.25 10.00 USD "two" Assets:Cash 2025-01-01
+2025-01-01 pad Assets:Cash Equity:B
+2025-01-02 ! "payee" "narration" #abc ^link
+  priority: 3
+  Assets:Cash 1000.1234 USD
+    stamp: "m"
+  Equity:B -1000.1234 USD
+2025-01-03 * ""
+  Assets:Shares 1 STOCK {12.30 USD, 2025-01-03, "A"} @ 12.30 USD
+  Equity:B
+2025-01-04 balance Assets:Cash 1000.1234 ~ 0.012 USD
+2025-01-04 price STOCK 12.3000 USD
+2025-01-05 note Assets:Cash "One\nTwo" #abc ^ref
+2025-01-05 document Assets:Cash "docs/example.pdf" #doc ^ref
+2025-01-06 close Assets:Cash

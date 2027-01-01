@@ -1,0 +1,21 @@
+plugin "beancount.plugins.commodity_attr" "dict()"
+plugin "beancount.plugins.commodity_attr" "dict(kind=['cash'])"
+plugin "beancount.plugins.check_average_cost" "1 / 2"
+plugin "beancount.plugins.check_commodity" "dict.fromkeys(['Assets', 'Equity'], 'ABC')"
+plugin "beancount.plugins.onecommodity" "(?<=^)Income:"
+2000-01-01 commodity USD
+  kind: "cash"
+2000-01-01 open Assets:A "NONE"
+2000-01-01 open Equity:B
+2000-01-02 * "buy"
+  Assets:A 2 ABC {1 USD}
+  Equity:B
+2000-01-03 * "buy"
+  Assets:A 3 ABC {2 USD}
+  Equity:B
+2000-01-04 * "sell"
+  Assets:A -1 ABC {1 USD}
+  Equity:B
+2000-01-05 * "move"
+  Assets:A 1 USD
+  Equity:B

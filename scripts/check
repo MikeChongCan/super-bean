@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# All checks before a push to main. Stops with an error at the first failure.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-6}" CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target/main}"
+eval "$(scripts/python-env)"
+cargo fmt --all --check
+python3 scripts/audit-licenses.py
+scripts/test-ci-check
+(cd tools/baseline && uv sync -q --locked)
+rust() {
+  cargo clippy -q --workspace --all-targets --locked -- -D warnings
+  cargo test -q --workspace --locked >"$CARGO_TARGET_DIR/check-tests.log" 2>&1 ||
+    { grep -vE '^running|^$|^\.+$' "$CARGO_TARGET_DIR/check-tests.log" | tail -80; return 1; }
+}
+baseline() {
+  cd tools/baseline
+  .venv/bin/python -m pytest -q -p no:cacheprovider test_tools.py
+  .venv/bin/python snapshots.py
+}
+mkdir -p "$CARGO_TARGET_DIR"
+(set -e; rust) & rust_pid=$!
+(set -e; baseline) & baseline_pid=$!
+failed=0
+wait "$rust_pid" || { echo "FAILED: Rust checks" >&2; failed=1; }
+wait "$baseline_pid" || { echo "FAILED: baseline checks" >&2; failed=1; }
+[ "$failed" = 0 ] && echo "all checks passed"
+exit "$failed"

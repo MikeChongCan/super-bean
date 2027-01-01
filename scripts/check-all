@@ -1,0 +1,120 @@
+#!/usr/bin/env bash
+# Mac with Apple silicon. Keep separate Cargo outputs for incompatible link modes.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+count=${1:-100}
+[[ $# -le 1 && $count =~ ^[1-9][0-9]*$ ]] || { echo 'usage: scripts/check-all [positive-count]' >&2; exit 2; }
+eval "$(scripts/python-env)"
+export CARGO_BUILD_JOBS=2 PYTHONHASHSEED=1
+mkdir -p "${CARGO_TARGET_DIR:-target/check-all}"
+base=$(cd "${CARGO_TARGET_DIR:-target/check-all}" && pwd)
+logs=$(mktemp -d "$base/checks.XXXXXXXX")
+echo "Logs: $logs"
+export CARGO_TARGET_DIR="$base/workspace"
+py="$PWD/tools/baseline/.venv/bin/python"
+candidate="$CARGO_TARGET_DIR/release/beancore-conformance"
+( cd tools/baseline && uv sync --locked -q )
+
+run_check() {
+    local name=$1
+    shift
+    echo "Running $name"
+    "$@" >"$logs/$name.log" 2>&1
+}
+failed=0
+pair() {
+    local first=$1 second=$2 a b name pid
+    run_check "$first" "$first" & a=$!
+    run_check "$second" "$second" & b=$!
+    for name in "$first" "$second"; do
+        if [[ $name == "$first" ]]; then pid=$a; else pid=$b; fi
+        if wait "$pid"; then
+            echo "PASS $name"
+        else
+            echo "FAIL $name" >&2
+            tail -20 "$logs/$name.log" >&2
+            failed=1
+        fi
+    done
+}
+
+workspace() {
+    scripts/check
+    cargo test --locked --release -p beancore-cli --features python
+    cargo test --locked --release -p beancore-api --test edit
+}
+web() {
+    export CARGO_TARGET_DIR="$base/web"
+    cd packages/web
+    npm ci
+    npm run build
+    npm test
+}
+official() {
+    export CARGO_TARGET_DIR="$base/official"
+    crates/python/official
+    (cd crates/python/compat && "$PYO3_PYTHON" -S -m unittest discover tests)
+    "$PYO3_PYTHON" crates/python/compat/tests/differential.py
+}
+bindings() {
+    export CARGO_TARGET_DIR="$base/bindings"
+    crates/uniffi/test-bindings
+}
+generators() {
+    cargo build --locked --release -p beancore-conformance
+    local tools=tools/baseline
+    "$py" "$tools/harvest.py" "$candidate" --variants "$count"
+    "$py" "$tools/generate.py" 0 --count "$count" --candidate "$candidate"
+    "$py" "$tools/generate.py" 0 --count "$count" --pairs "$logs/pairs.jsonl"
+    BEANCORE_BOOKING_PAIRS="$logs/pairs.jsonl" cargo test --locked --release -p beancore-booking --test canonical canonical_generated_pairs -- --ignored
+    "$py" "$tools/gen_syntax.py" 42 --count "$count" --output "$logs/syntax"
+    find "$logs/syntax" -name '*.bean' -print0 | xargs -0 -n 1000 "$py" "$tools/compare.py" "$candidate" --mode parse
+    "$py" "$tools/gen_plugins.py" --jobs 2 --count "$count" --combinations "$count" --candidate "$candidate"
+    "$py" "$tools/gen_bql.py" --jobs 2 --count "$count" >"$logs/bql.jsonl"
+    cargo test --locked --release -p beancore-query --test baseline generated -- --ignored <"$logs/bql.jsonl"
+    "$py" "$tools/gen_scalar.py" --seed 42 --count "$count" >"$logs/scalar.jsonl"
+    cargo test --locked --release -p beancore-query --test baseline generated -- --ignored <"$logs/scalar.jsonl"
+    "$PYO3_PYTHON" "$tools/gen_regex.py" 42 --count "$count" >"$logs/regex.jsonl"
+    cargo test --locked --release -p beancore-regex differential -- --ignored <"$logs/regex.jsonl"
+    cargo build --locked --release -p beancore-conformance -p beancore-python --features beancore-conformance/python
+    export DYLD_LIBRARY_PATH="${PYO3_PYTHON%/bin/python3}/lib"
+    for mode in tree syntax booking plugin; do
+        BEANCORE_WORKER="$CARGO_TARGET_DIR/release/beancore-worker" BEANCORE_PLUGIN_PATH="$PWD/tools/baseline" \
+            "$py" crates/conformance/generate_load.py "$candidate" --mode "$mode" --count "$count"
+    done
+    cp crates/types/tests/generate.py "$logs/"
+    "$py" "$logs/generate.py"
+    cmp "$logs/decimal.tsv" crates/types/tests/decimal.tsv
+}
+apple() {
+    export CARGO_TARGET_DIR="$base/apple"
+    packages/apple/Scripts/build
+    packages/apple/Scripts/test-mac
+}
+mobile() {
+    export CARGO_TARGET_DIR="$base/mobile" DYLD_LIBRARY_PATH="${PYO3_PYTHON%/bin/python3}/lib"
+    cargo test --locked --manifest-path crates/uniffi/fixtures/Cargo.toml --lib
+    cargo test --locked --manifest-path crates/uniffi/mobile/Cargo.toml --features python,fixtures --tests
+    "$PYO3_PYTHON" crates/uniffi/fixtures/stage.py "$logs/data" --xxhash-source "$logs/native"
+    local hash="$logs/native/xxhash-4.1.0"
+    cc -shared -fPIC -undefined dynamic_lookup -I"${PYO3_PYTHON%/bin/python3}/include/python3.15" -I"$hash/deps/xxhash" \
+        "$hash/src/_xxhash.c" "$hash/deps/xxhash/xxhash.c" -o "$logs/data/plugins/xxhash/_xxhash.so"
+    cargo build --locked --release --manifest-path crates/uniffi/mobile/Cargo.toml --features python,fixtures --example apple-fixtures
+    python3 crates/uniffi/mobile/tests/stress.py "$CARGO_TARGET_DIR/release/examples/apple-fixtures" "$logs/data" "$logs/stress" --count "$count"
+    cargo build --locked --release -p beancore-python
+    BEANCORE_WORKER="$CARGO_TARGET_DIR/release/beancore-worker" BEANCORE_PLUGIN_PATH="$logs/data/plugins" \
+        cargo test --locked --release -p beancore-conformance --features python
+}
+desktop() {
+    cargo test --locked --release -p beancore-python --test desktop
+    cargo test --locked --release -p beancore-python --features json-worker --test desktop
+    cargo test --locked --release -p beancore-query --test baseline scan_100k -- --ignored
+    CARGO_TARGET_DIR="$base/relocated" crates/uniffi/mobile/tests/desktop/desktop
+}
+pair workspace web
+pair official bindings
+pair generators apple
+pair mobile desktop
+if (( failed )); then exit 1; fi
+cargo test --locked --release -p beancore-python --test desktop desktop_release_p95 -- --ignored --nocapture --test-threads=1
+echo "All checks passed (count $count)"

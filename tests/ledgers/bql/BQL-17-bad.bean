@@ -1,0 +1,19 @@
+2020-01-01 open Assets:A
+2020-01-01 open Equity:B
+2020-01-02 * "x" #x
+  Assets:A  1 USD
+  Equity:B -1 USD
+2020-01-02 * "y" #y
+  key: "3"
+  Assets:A  1 USD
+  Equity:B -1 USD
+2020-01-02 * "z" #y #x
+  Assets:A  1 USD
+  Equity:B -1 USD
+2020-03-01 query "mixed-order" "select getitem(entry.meta,'key',2) as k order by k"
+2020-03-01 query "mixed-min" "select min(getitem(entry.meta,'key',2))"
+2020-03-01 query "mixed-max" "select max(getitem(entry.meta,'key',2))"
+2020-03-01 query "mixed-pivot-column" "select account,getitem(entry.meta,'key',2) as k,count(*) group by 1,2 pivot by account,k"
+2020-03-01 query "mixed-pivot-row" "select account,getitem(entry.meta,'key',2) as k,count(*) group by 1,2 pivot by k,account"
+2020-03-01 query "distinct" "select distinct tags"
+2020-03-01 query "group" "select tags,count(*) group by 1"

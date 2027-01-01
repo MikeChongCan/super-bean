@@ -1,0 +1,8 @@
+plugins {
+    id 'com.android.application' version '9.3.1' apply false
+    id 'com.android.library' version '9.3.1' apply false
+}
+
+ext.qaBuild = providers.gradleProperty('beancoreQa').orNull == 'true'
+ext.generated = file(qaBuild ? 'build/generated/qa' : 'build/generated/release')
+ext.coroutinesVersion = '1.10.2'

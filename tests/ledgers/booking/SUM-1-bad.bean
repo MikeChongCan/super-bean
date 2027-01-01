@@ -1,0 +1,7 @@
+2000-01-01 price CAD 0 USD
+2000-01-01 price CAD 7 CAD
+2000-01-02 open Assets:Cash
+2000-01-03 open Equity:Capital
+2000-01-04 * "Unbalanced"
+  Assets:Cash 1 USD
+  Equity:Capital -1 CAD

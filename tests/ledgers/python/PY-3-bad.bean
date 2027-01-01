@@ -1,0 +1,23 @@
+option "name_assets" "Financial"
+option "name_liabilities" "Debt"
+option "name_equity" "Capital"
+option "name_income" "Revenue"
+option "name_expenses" "Spending"
+plugin "beancount.plugins.check_drained"
+
+2021-01-01 open Financial:Wallet
+2021-01-01 open Debt:Card
+2021-01-01 open Capital:Fund
+2021-01-01 open Revenue:Sales
+2021-01-01 open Spending:Supplies
+2021-02-19 * "Record nonzero balances"
+  Financial:Wallet 2 EUR
+  Debt:Card -3 EUR
+  Capital:Fund -5 EUR
+  Revenue:Sales -7 EUR
+  Spending:Supplies 13 EUR
+2021-03-12 close Financial:Wallet
+2021-03-12 close Debt:Card
+2021-03-12 close Capital:Fund
+2021-03-12 close Revenue:Sales
+2021-03-12 close Spending:Supplies

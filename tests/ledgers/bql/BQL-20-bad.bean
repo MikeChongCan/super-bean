@@ -1,0 +1,3 @@
+2020-01-01 open Assets:Cash
+2020-01-02 query "dates" "select close_date(lineno) from #entries"
+2020-01-02 query "file" "select filename from #accounts"

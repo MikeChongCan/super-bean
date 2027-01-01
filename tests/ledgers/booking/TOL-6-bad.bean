@@ -1,0 +1,11 @@
+option "inferred_tolerance_default" "USD:0.012344"
+option "use_precise_interpolation" "TRUE"
+2000-01-01 open Assets:A
+2000-01-01 open Equity:B
+2000-01-02 * "quantum"
+  Assets:A 1 ABC @ 1.234567890123 USD
+  Equity:B
+2000-01-03 * "narrowest precision"
+  Assets:A 1.00 USD
+  Assets:A -1.004 USD
+  Equity:B

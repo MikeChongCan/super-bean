@@ -1,0 +1,17 @@
+plugin "beancount.plugins.coherent_cost"
+
+2021-01-01 open Assets:Stocks
+2021-01-01 open Assets:Cash
+2021-01-01 open Equity:Opening
+2021-02-19 * "First acquisition"
+  Assets:Stocks 2 SHARES {4 USD}
+  Assets:Cash -8 USD
+2021-03-19 * "Second acquisition"
+  Assets:Stocks 2 SHARES {7 USD}
+  Assets:Cash -14 USD
+2021-07-23 * "Costless grant"
+  Assets:Stocks 1 SHARES
+  Equity:Opening -1 SHARES
+2021-07-26 * "Second costless grant"
+  Assets:Stocks 2 SHARES
+  Equity:Opening -2 SHARES

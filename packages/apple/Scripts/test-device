@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+set -euo pipefail
+apple=$(cd "$(dirname "$0")/.." && pwd)
+artifacts="$apple/Artifacts"
+bundle=com.rockiestar.beancore.sample
+
+case "${1:?sim or phone}" in
+    sim)
+        rm -f "$artifacts/sim-fixtures.json"
+        runtime=${SIM_RUNTIME:-com.apple.CoreSimulator.SimRuntime.iOS-27-3}
+        type=${SIM_TYPE:-com.apple.CoreSimulator.SimDeviceType.iPhone-17}
+        id=$(xcrun simctl create "Beancore QA $$" "$type" "$runtime")
+        trap 'simslim shutdown "$id" --json >&2 || true; xcrun simctl delete "$id"' EXIT
+        simslim boot "$id" --json
+        app=$("$apple/Scripts/build-sample" ios-simulator "$id" fixtures | tail -n 1)
+        [[ $(plutil -extract CFBundleIdentifier raw "$app/Info.plist") == "$bundle" ]]
+        xcrun simctl install "$id" "$app"
+        : > "$artifacts/sim-startup.log"
+        for _ in {1..20}; do
+            timeout 30 xcrun simctl launch --console "$id" "$bundle" --startup 2>&1 | tee -a "$artifacts/sim-startup.log"
+        done
+        [[ $(grep -c 'BEANCORE cold_interpreter_startup_ms=' "$artifacts/sim-startup.log") == 20 ]]
+        set +e
+        timeout 600 xcrun simctl launch --console "$id" "$bundle" --fixtures 2>&1 | tee "$artifacts/sim.log"
+        launch_status=${PIPESTATUS[0]}
+        set -e
+        container=$(xcrun simctl get_app_container "$id" "$bundle" data)
+        cp "$container/Documents/fixtures.json" "$artifacts/sim-fixtures.json"
+        [[ $launch_status -eq 0 ]] && grep -q 'BEANCORE PASS' "$artifacts/sim.log"
+        ;;
+    phone)
+        device=${IOS_DEVICE:?set IOS_DEVICE to the target device name or UDID}
+        absent() {
+            xcrun devicectl device info apps --device "$device" --bundle-id "$bundle" --json-output "$artifacts/phone-apps.json"
+            jq -e '.result.apps == []' "$artifacts/phone-apps.json" >/dev/null
+        }
+        unlocked() {
+            xcrun devicectl device info lockState --device "$device" --json-output "$artifacts/phone-lock.json"
+            case "$(jq -er '.result.passcodeRequired | tostring' "$artifacts/phone-lock.json")" in
+                false) ;;
+                true) echo "$device is locked (passcodeRequired=true). Skipped install and run." >&2; exit 1 ;;
+                *) echo "Cannot determine $device lock state." >&2; exit 1 ;;
+            esac
+        }
+        absent
+        unlocked
+        id=$(xcrun devicectl device info details --device "$device" --json-output "$artifacts/phone-details.json" >&2
+            jq -er '.result.hardwareProperties.udid' "$artifacts/phone-details.json")
+        app=$("$apple/Scripts/build-sample" ios-device "$id" fixtures | tail -n 1)
+        [[ $(plutil -extract CFBundleIdentifier raw "$app/Info.plist") == "$bundle" ]]
+        unlocked
+        rm -f "$artifacts/phone-fixtures.json"
+        xcrun devicectl device install app --device "$device" "$app"
+        trap 'xcrun devicectl device uninstall app --device "$device" "$bundle" && absent || exit 1' EXIT
+        : > "$artifacts/phone-startup.log"
+        for _ in {1..20}; do
+            xcrun devicectl device process launch --device "$device" --console --timeout 30 "$bundle" --startup 2>&1 | tee -a "$artifacts/phone-startup.log"
+        done
+        [[ $(grep -c 'BEANCORE cold_interpreter_startup_ms=' "$artifacts/phone-startup.log") == 20 ]]
+        set +e
+        xcrun devicectl device process launch --device "$device" --console --timeout 600 "$bundle" --fixtures 2>&1 | tee "$artifacts/phone.log"
+        launch_status=${PIPESTATUS[0]}
+        set -e
+        xcrun devicectl device copy from --device "$device" --domain-type appDataContainer --domain-identifier "$bundle" \
+            --source Documents/fixtures.json --destination "$artifacts/phone-fixtures.json"
+        [[ $launch_status -eq 0 ]] && grep -q 'BEANCORE PASS' "$artifacts/phone.log"
+        ;;
+    *) exit 2 ;;
+esac

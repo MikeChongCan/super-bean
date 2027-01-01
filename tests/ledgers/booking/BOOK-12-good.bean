@@ -1,0 +1,8 @@
+2024-04-01 open Assets:Shares
+2024-04-01 open Assets:Bank
+2024-04-02 * "purchase"
+  Assets:Shares 4 RST {8 AUD}
+  Assets:Bank -32 AUD
+2024-04-03 * "sell"
+  Assets:Shares -4 RST {} @ 8 AUD
+  Assets:Bank 32 AUD

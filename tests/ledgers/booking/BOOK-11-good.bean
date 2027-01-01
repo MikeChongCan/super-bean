@@ -1,0 +1,7 @@
+2020-01-01 open Assets:Shares
+2020-01-01 open Assets:Cash
+2020-01-02 * "Hold one lot"
+  Assets:Shares 7 XYZ {9 USD}
+  Assets:Cash -63 USD
+2020-01-03 * "Drop the zero posting with missing cost"
+  Assets:Shares 0 XYZ {}

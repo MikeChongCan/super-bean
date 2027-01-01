@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+apple=$(cd "$(dirname "$0")/.." && pwd)
+cd "$apple/../.."
+eval "$(scripts/python-env)"
+stage="$apple/Sample/TestResources"
+rm -rf "$stage"
+mkdir -p "$stage"
+"$PYO3_PYTHON" crates/uniffi/fixtures/stage.py "$stage/Fixtures" --xxhash-source "$stage"

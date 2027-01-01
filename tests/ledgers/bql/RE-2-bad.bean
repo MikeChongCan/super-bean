@@ -1,0 +1,4 @@
+2000-01-01 query "flags" "select 'ABC' ~ '(?-i)abc' from #"
+2000-01-01 query "mixed" "select grep('(?a)(?u)\d', '1') from #"
+2000-01-01 query "escape" "select grep('\x{41}', 'A') from #"
+2000-01-01 query "replace" "select subst('(a)', '\g<foo-bar>', 'a') from #"

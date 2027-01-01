@@ -1,0 +1,8 @@
+2019-01-01 open Assets:Cash
+2019-01-01 open Equity:Cash
+2020-01-01 price HOOL 3 USD ; close
+2020-01-02 * "one; two" ; header
+  ; before
+  Assets:Cash 1 USD ; first
+  Equity:Cash -1 USD ; last
+  ; after

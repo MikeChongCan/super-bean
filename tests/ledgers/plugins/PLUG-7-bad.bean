@@ -1,0 +1,5 @@
+plugin "beancount.plugins.close_tree"
+2000-01-01 open Assets:A
+2000-01-01 open Assets:A:X
+2000-01-04 close Assets:A
+2000-01-04 close Assets:A

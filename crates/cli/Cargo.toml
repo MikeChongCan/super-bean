@@ -1,0 +1,39 @@
+[package]
+name = "beancore-cli"
+description = "Command line tool"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+beancore-api.workspace = true
+
+[[bin]]
+name = "beancore"
+path = "src/main.rs"
+
+[dependencies.clap]
+version = "4"
+features = ["derive"]
+
+[dependencies.chrono]
+version = "0.4"
+
+[dependencies.tempfile]
+version = "3"
+
+[dependencies.serde_json]
+version = "1"
+
+[features]
+python = ["dep:beancore-python"]
+
+[dependencies.beancore-python]
+path = "../python"
+optional = true

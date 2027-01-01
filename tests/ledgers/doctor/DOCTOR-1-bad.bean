@@ -1,0 +1,15 @@
+2026-01-05 * "x"
+  Assets:Z  1 CAD
+  Equity:Q
+2026-01-05 * "y"
+  Assets:B  1 CAD
+  Assets:Closed  1 CAD
+  Assets:Late  1 CAD
+  Equity:Q
+2026-01-05 note Assets:Y "n"
+2026-01-05 balance Assets:X 0 CAD
+2026-01-05 custom "c" Assets:Custom
+2026-01-07 close Assets:Closed
+2026-01-08 open Assets:Late
+2026-01-09 pad Assets:P Equity:P
+2026-01-10 balance Assets:P 1 CAD

@@ -1,0 +1,22 @@
+[package]
+name = "beancore-engine"
+description = "Includes, options, pipeline and validation"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+beancore-regex.workspace = true
+beancore-types.workspace = true
+beancore-syntax.workspace = true
+beancore-booking.workspace = true
+beancore-plugin.workspace = true
+unicode-general-category = "1"
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+md5 = "0.8"

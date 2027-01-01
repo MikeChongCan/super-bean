@@ -1,0 +1,6 @@
+option "infer_tolerance_from_cost" "TRUE"
+2026-03-01 open Assets:Bag
+2026-03-01 open Equity:Start
+2026-03-02 * "buy"
+  Assets:Bag 2.00 COIN @ 101.00 CAD
+  Equity:Start -200 CAD

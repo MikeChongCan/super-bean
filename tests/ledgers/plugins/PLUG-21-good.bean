@@ -1,0 +1,3 @@
+plugin "beancount.plugins.commodity_attr" "{r'ki' u'nd': ('''cash''', b'a', ..., 2j)}"
+2000-01-01 commodity USD
+  kind: "cash"

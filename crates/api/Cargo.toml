@@ -1,0 +1,22 @@
+[package]
+name = "beancore-api"
+description = "The one public interface"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+beancore-types.workspace = true
+beancore-engine.workspace = true
+beancore-query.workspace = true
+beancore-syntax.workspace = true
+beancore-plugin.workspace = true
+beancore-booking.workspace = true
+sha2 = "0.10"
+unicode-normalization = "0.1"

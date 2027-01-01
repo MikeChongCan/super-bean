@@ -1,0 +1,5 @@
+option "insert_pythonpath" "TRUE"
+plugin "safe7session" "start"
+plugin "safe7session" "finish"
+
+2000-01-01 open Assets:A

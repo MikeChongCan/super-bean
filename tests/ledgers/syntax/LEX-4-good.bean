@@ -1,0 +1,41 @@
+2000-01-01 open Assets:A
+2000-01-01 open Equity:B
+2000-01-02 * "t"
+  ! Assets:A  1 USD
+  Equity:B
+2000-01-02 ! "t"
+  ! Assets:A  1 USD
+  Equity:B
+2000-01-02 & "t"
+  ! Assets:A  1 USD
+  Equity:B
+2000-01-02 # "t"
+  ! Assets:A  1 USD
+  Equity:B
+2000-01-02 ? "t"
+  ! Assets:A  1 USD
+  Equity:B
+2000-01-02 % "t"
+  ! Assets:A  1 USD
+  Equity:B
+2000-01-02 P "t"
+  ! Assets:A  1 USD
+  Equity:B
+2000-01-02 S "t"
+  ! Assets:A  1 USD
+  Equity:B
+2000-01-02 T "t"
+  ! Assets:A  1 USD
+  Equity:B
+2000-01-02 C "t"
+  ! Assets:A  1 USD
+  Equity:B
+2000-01-02 U "t"
+  ! Assets:A  1 USD
+  Equity:B
+2000-01-02 R "t"
+  ! Assets:A  1 USD
+  Equity:B
+2000-01-02 M "t"
+  ! Assets:A  1 USD
+  Equity:B

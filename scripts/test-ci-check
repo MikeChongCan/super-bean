@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# SAFE-13. Exercise the real push path with a local remote and no GitHub access.
+set -euo pipefail
+script="$(cd "$(dirname "$0")" && pwd)/ci-check"
+fixtures="$(dirname "$script")/../tests/ledgers/safety"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+export GIT_ALLOW_PROTOCOL=file
+git init -q --bare "$tmp/remote"
+git init -q "$tmp/repo"
+cd "$tmp/repo"
+git config user.name Test
+git config user.email test@example.invalid
+git remote add origin "$tmp/remote"
+printf 'ignored/\n' >.gitignore
+touch tracked.bean
+git add .
+git commit -qm initial
+cat > "$tmp/gh" <<'GH'
+#!/usr/bin/env bash
+if [ "$2" = list ]; then echo 1; fi
+GH
+chmod +x "$tmp/gh"
+export PATH="$tmp:$PATH"
+mkdir -p tests/ledgers/bql crates/python/tests/fixtures ignored personal
+cp "$fixtures/SAFE-13-good.bean" tests/ledgers/bql/new.bean
+touch crates/python/tests/fixtures/new.ledger ignored/private.beancount
+echo edited > tracked.bean
+for file in personal/private.bean "x y.beancount" $'line\nbreak.ledger' mixed.BeAn tests/private.bean; do
+  cp "$fixtures/SAFE-13-bad.bean" "$file"
+  if "$script" guard >"$tmp/log" 2>&1 || git ls-remote origin | grep -q .; then
+    echo "Unsafe push: $file" >&2
+    exit 1
+  fi
+  grep -q 'untracked ledger' "$tmp/log"
+  rm "$file"
+done
+"$script" guard
+git --git-dir="$tmp/remote" ls-tree -r --name-only refs/heads/wip/guard > "$tmp/files"
+grep -qx tests/ledgers/bql/new.bean "$tmp/files"
+! grep -q '^ignored/' "$tmp/files" || exit 1
+git diff --cached --exit-code

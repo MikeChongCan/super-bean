@@ -1,0 +1,1 @@
+2000-01-01 query "probe" "select decimal('1e1000000') % decimal('1') as x from #"

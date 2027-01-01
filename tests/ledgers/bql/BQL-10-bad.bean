@@ -1,0 +1,8 @@
+2000-01-01 open Assets:A
+2000-01-03 query "targets" "select *, 1"
+2000-01-03 query "comparator" "select 1 < 2 < 3"
+2000-01-03 query "subscript" "select meta[1]"
+2000-01-03 query "clause" "select account having count(*) > 0"
+2000-01-03 query "pivot" "select account pivot by 1,2,3"
+2000-01-03 query "order" "select 1 order by 1+2"
+2000-01-03 query "date" "select 2000-02-30"

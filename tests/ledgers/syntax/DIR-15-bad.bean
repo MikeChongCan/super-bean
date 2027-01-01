@@ -1,0 +1,4 @@
+option "name_assets" "cash"
+option "account_rounding" "lower"
+option "display_precision" "USD:-2"
+2000-01-01 open Assets:A

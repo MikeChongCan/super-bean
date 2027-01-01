@@ -1,0 +1,2 @@
+plugin "beancount.plugins.auto_accounts"
+include "../pipeline/price-hole.inc"

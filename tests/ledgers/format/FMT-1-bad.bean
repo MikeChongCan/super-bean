@@ -1,0 +1,10 @@
+2025-01-01 price not-a-symbol 9 USD
+2025-01-02 * "Test"
+  Assets:A  .1 USD
+  Assets:A  3 USDfoo
+  Assets:A  - 2 USD {1 / 2 USD}
+   Assets:Longer ^bad
+   Assets:Longer
+  Assets:Wrong  2
+  Assets:A .1.0 USD
+2025-01-03 custom "skip" 1 USD

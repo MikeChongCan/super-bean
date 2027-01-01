@@ -1,0 +1,21 @@
+2000-01-01 open Assets:A
+2000-01-01 open Equity:B
+2000-01-02 * "t" #alpha
+  ratio: "2.50"
+  enabled: TRUE
+  Assets:A  1 USD
+  Equity:B
+2000-01-03 query "q0" "select true = false limit 1"
+2000-01-03 query "q1" "select 'a' * 3 limit 1"
+2000-01-03 query "q2" "select 1 between 0 and 'two' limit 1"
+2000-01-03 query "q3" "select 'a' ~ '[' limit 1"
+2000-01-03 query "q4" "select grep('[','x') limit 1"
+2000-01-03 query "q5" "select grepn('(a)','a',2) limit 1"
+2000-01-03 query "q6" "select maxwidth('abcdef',3) limit 1"
+2000-01-03 query "q7" "select splitcomp('one:two',':',2) limit 1"
+2000-01-03 query "q8" "select parse_date('bad') limit 1"
+2000-01-03 query "q9" "select bool(balance) limit 1"
+2000-01-03 query "q10" "select date_bin('0 days',date,date) limit 1"
+2000-01-03 query "q11" "select 1 in 2 limit 1"
+2000-01-03 query "q12" "select 'USD' in position limit 1"
+2000-01-03 query "q13" "select parse_date('2000-01-02 09:99') limit 1"

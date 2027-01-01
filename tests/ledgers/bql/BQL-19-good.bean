@@ -1,0 +1,5 @@
+option "plugin_processing_mode" "raw"
+2020-01-01 custom "budget"
+  filename: "budget.bean"
+2020-01-02 query "empty" "select id from #entries where type='custom'"
+2020-01-02 query "row" "print from type='custom'"

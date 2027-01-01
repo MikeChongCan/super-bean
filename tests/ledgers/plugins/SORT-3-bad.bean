@@ -1,0 +1,3 @@
+plugin "beancount.plugins.check_drained"
+2025-01-01 open Assets:Vault USD
+2025-01-02 close Assets:Vault

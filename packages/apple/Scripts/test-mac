@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+apple=$(cd "$(dirname "$0")/.." && pwd)
+cd "$apple/../.."
+super-build spm test --package-path packages/apple --build-system native
+xcodegen generate --spec "$apple/Sample/project-mac-smoke.yml"
+result="$apple/Artifacts/macos-smoke.json"
+if ! super-build xcode build --project packages/apple/Sample/BeancoreMacSmoke.xcodeproj \
+    --scheme BeancoreMacSmoke --platform macos --configuration Release --json > "$result"; then
+    cat "$result" >&2
+    exit 1
+fi
+app="$(jq -er .paths.products_dir "$result")/BeancoreMacSmoke.app"
+"$app/Contents/MacOS/BeancoreMacSmoke"

@@ -1,0 +1,19 @@
+2020-01-01 open Assets:A
+2020-01-01 open Equity:B
+2020-01-02 * "x" #x
+  Assets:A  1 USD
+  Equity:B -1 USD
+2020-01-02 * "y" #y
+  key: "3"
+  Assets:A  1 USD
+  Equity:B -1 USD
+2020-01-02 * "z" #y #x
+  Assets:A  1 USD
+  Equity:B -1 USD
+2020-03-01 query "order" "select tags,narration where narration!='y' order by tags,narration"
+2020-03-01 query "minmax" "select min(tags), max(tags) where narration!='z'"
+2020-03-01 query "distinct" "select distinct tags,narration"
+2020-03-01 query "implicit" "select tags,count(*)"
+2020-03-01 query "pivot" "select tags,account,count(*) where narration!='y' pivot by tags,account"
+2020-03-01 query "mixed-distinct" "select distinct getitem(entry.meta,'key',2)"
+2020-03-01 query "mixed-group" "select getitem(entry.meta,'key',2),count(*) group by 1"

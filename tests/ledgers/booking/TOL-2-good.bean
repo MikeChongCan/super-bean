@@ -1,0 +1,5 @@
+2000-01-01 open Assets:A
+2000-01-01 open Equity:B
+2000-01-02 * "t"
+  Assets:A  1.00 USD
+  Equity:B  -1.005 USD

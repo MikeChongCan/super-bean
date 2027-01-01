@@ -1,0 +1,4 @@
+ ; close
+2020-01-02 * "one; two" ; header
+  Assets:Cash 1 USD ; first
+  Equity:Cash -1 USD ; last

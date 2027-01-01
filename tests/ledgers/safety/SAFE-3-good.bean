@@ -1,0 +1,5 @@
+2000-01-01 open Assets:Region:Branch:Desk
+2000-01-01 open Equity:Opening
+2000-01-02 * "open"
+  Assets:Region:Branch:Desk  (2 * (3 + 4)) USD
+  Equity:Opening

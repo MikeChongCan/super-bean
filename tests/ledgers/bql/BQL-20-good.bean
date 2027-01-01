@@ -1,0 +1,6 @@
+2020-01-01 open Assets:Cash
+  filename: "manual.bean"
+  lineno: 999
+2020-01-02 close Assets:Cash
+2020-01-03 query "location" "select filename,lineno,meta from #entries where type='open'"
+2020-01-03 query "dates" "select open.date,open_date(account),close.date,close_date(account) from #accounts"

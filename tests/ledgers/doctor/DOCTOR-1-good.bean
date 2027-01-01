@@ -1,0 +1,6 @@
+2026-01-01 open Assets:A
+2026-01-01 open Equity:E
+2026-01-05 * "x"
+  Assets:A   1 CAD
+  Equity:E  -1 CAD
+2026-01-06 balance Assets:A 1 CAD

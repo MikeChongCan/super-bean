@@ -1,0 +1,7 @@
+plugin "beancount_interpolate.recur"
+2000-01-01 open Assets:A
+2000-01-01 open Equity:B
+2000-01-02 * "t"
+  recur: "Month"
+  Assets:A  1 USD
+  Equity:B

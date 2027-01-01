@@ -1,0 +1,13 @@
+2000-01-01 open Assets:Cash
+2000-01-01 open Assets:Broker
+2000-01-01 open Assets:Broker:Shares
+2000-01-01 open Equity:Opening
+2000-01-01 open Expenses:Food
+2000-01-02 pad Assets:Cash Equity:Opening
+2000-01-03 balance Assets:Cash 100 USD
+2000-01-04 * "Lot and cash"
+  Assets:Broker:Shares 2 HOOL {7 USD}
+  Assets:Broker 5 CAD @ 2 USD
+  Assets:Cash -24 USD
+2000-01-05 custom "Example" Assets:Cash "Equity:Other" Assets:Broker:Shares Assets:Cash
+2000-01-06 close Expenses:Food

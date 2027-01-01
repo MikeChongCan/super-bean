@@ -1,0 +1,46 @@
+2000-01-01 open Assets:Cash
+2000-01-01 open Assets:Cost
+2000-01-01 open Assets:Pad
+2000-01-01 open Equity:Cash
+2000-01-01 open Assets:Stock "HIFO"
+2000-01-02 * "Generated"
+  Assets:Stock 4 ABC {5 CAD, "lot0"}
+  Equity:Cash
+2000-01-03 * "Generated"
+  Assets:Stock 7 ABC {3 CAD, "lot1"}
+  Equity:Cash
+2000-01-04 * "Generated"
+  Assets:Stock 3 ABC {5 CAD, "lot2"}
+  Equity:Cash
+2000-01-05 * "Generated"
+  Assets:Stock -15 ABC {}
+  Equity:Cash
+2000-01-06 * "Generated"
+  Assets:Stock -2 ABC {"lot2"}
+  Equity:Cash
+2000-01-07 * "Generated"
+  Assets:Stock -12 ABC {}
+  Equity:Cash
+2000-01-08 * "Generated"
+  Equity:Cash -30 CAD
+  Assets:Cost FUND {3 CAD}
+  Assets:Cash 0 CAD
+  Assets:Cash 0 CAD
+  Assets:Cash 0 CAD
+  Assets:Cash 0 CAD
+2000-01-09 * "Generated"
+  Equity:Cash -9 CAD
+  Assets:Cost 3 FUND {# 9 CAD}
+  Assets:Cash 0 CAD
+  Assets:Cash 0 CAD
+2000-01-10 * "Generated"
+  Assets:Cash 1.0 CAD
+  Equity:Cash -1.05 CAD
+2000-01-11 price CHF 5 CAD
+2000-01-12 pad Assets:Pad Equity:Cash
+2000-01-13 balance Assets:Pad 1 CAD
+2000-01-14 * "Generated"
+  Assets:Cash 1 CAD
+  Equity:Cash
+  Assets:Pad
+2000-01-15 close Assets:Pad

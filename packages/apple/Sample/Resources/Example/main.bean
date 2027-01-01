@@ -1,0 +1,15 @@
+option "title" "Sample Ledger"
+option "operating_currency" "USD"
+plugin "sample_plugin"
+
+2026-01-01 open Assets:Cash USD
+2026-01-01 open Expenses:Food USD
+2026-01-01 open Equity:Opening USD
+
+2026-01-01 * "Opening balance"
+  Assets:Cash     100.00 USD
+  Equity:Opening -100.00 USD
+
+2026-01-02 * "Lunch"
+  Expenses:Food  12.00 USD
+  Assets:Cash   -12.00 USD

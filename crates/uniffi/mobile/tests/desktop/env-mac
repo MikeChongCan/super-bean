@@ -1,0 +1,4 @@
+export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-6}" CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$(git rev-parse --show-toplevel)/target/mobile/desktop}"
+export SPIKE_HOME="$PWD/.cache/mac/python"
+export PYO3_PYTHON="$SPIKE_HOME/bin/python3"
+export LIBRARY_PATH="$SPIKE_HOME/lib" DYLD_LIBRARY_PATH="$SPIKE_HOME/lib"

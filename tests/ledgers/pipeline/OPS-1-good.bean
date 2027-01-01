@@ -1,0 +1,8 @@
+2000-01-01 * "a" #t ^l
+  Assets:A 1 USD
+  Equity:E
+2000-01-02 * "b" ^l
+  Assets:A -1 USD
+  Equity:E
+1999-01-01 open Assets:A
+1999-01-01 open Equity:E

@@ -1,0 +1,4 @@
+plugin "beancount_reds_plugins.autoclose_tree.autoclose_tree"
+2000-01-01 open Assets:A
+2000-01-01 open Assets:A:X
+2000-01-04 close Assets:A

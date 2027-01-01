@@ -1,0 +1,33 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.rockiestar.beancore.sample'
+    compileSdk 36
+    defaultConfig {
+        applicationId = rootProject.qaBuild ? 'com.rockiestar.beancore.sample.qa' : 'com.rockiestar.beancore.sample'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '0.1.1'
+        ndk { abiFilters 'arm64-v8a' }
+    }
+    sourceSets.named('main') {
+        if (rootProject.qaBuild) {
+            kotlin.directories.add('src/qa/kotlin')
+            assets.srcDir('src/qa/assets')
+            assets.srcDir(new File(rootProject.generated, 'qa/assets'))
+        }
+    }
+    sourceSets.named('debug') {
+        if (rootProject.qaBuild) manifest.srcFile 'src/qa/AndroidManifest.xml'
+    }
+    buildTypes.release {
+        signingConfig signingConfigs.debug
+    }
+}
+
+dependencies {
+    implementation project(':python')
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:${rootProject.coroutinesVersion}"
+}

@@ -1,0 +1,9 @@
+2024-04-01 open Assets:Transit
+2024-04-02 * "exchange"
+  Assets:Transit 3.00 EUR @ 0 CHF
+  Assets:Transit -2.00 CAD @ CHF
+2023-01-01 open Assets:Stock
+2023-01-01 open Assets:Bank
+2023-01-02 * "grant"
+  Assets:Stock -2.00 AAA {CAD}
+  Assets:Bank 0.00 CAD

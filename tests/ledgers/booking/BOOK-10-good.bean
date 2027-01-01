@@ -1,0 +1,12 @@
+2020-01-01 open Assets:Shares
+2020-01-01 open Assets:Cash
+2020-01-02 * "Hold shares with both signs"
+  Assets:Shares 7 XYZ {9 USD}
+  Assets:Shares -4 XYZ {16 USD}
+  Assets:Cash 1 USD
+2020-01-03 * "Increase at the old cost"
+  Assets:Shares 2 XYZ {9 USD}
+  Assets:Cash -18 USD
+2020-01-04 * "Close the signed sum"
+  Assets:Shares -5 XYZ {}
+  Assets:Cash 17 USD

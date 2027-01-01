@@ -1,0 +1,20 @@
+[package]
+name = "beancore-regex"
+description = "Python string patterns for BQL and native plugins"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+regex = "1"
+unicode_names2 = "4"
+unicode-ident = "1"
+
+[dev-dependencies]
+serde_json = "1"

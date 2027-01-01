@@ -1,0 +1,3 @@
+plugin "beancount.plugins.unique_prices"
+2000-01-02 price ABC 1 USD
+2000-01-02 price ABC 2 USD

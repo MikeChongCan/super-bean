@@ -1,0 +1,6 @@
+plugin "beancount.plugins.leafonly"
+2000-01-01 open Assets:A
+2000-01-01 open Equity:B
+2000-01-02 * "t"
+  Assets:A  1 USD
+  Equity:B

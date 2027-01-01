@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Run as an app target build phase after copying resources, before app signing.
+set -eo pipefail
+apple=$(cd "$(dirname "$0")/.." && pwd)
+artifacts="$apple/Artifacts"
+resources="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
+case "$PLATFORM_NAME" in
+    iphoneos|iphonesimulator)
+        # The upstream helper expects the XCFramework path relative to PROJECT_DIR.
+        PROJECT_DIR="$artifacts/ios"
+        source "$PROJECT_DIR/Python.xcframework/build/utils.sh"
+        install_python Python.xcframework
+        ;;
+    macosx)
+        frameworks="$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH"
+        mkdir -p "$resources/python/lib" "$frameworks"
+        rsync -a --delete "$artifacts/macos/lib/" "$resources/python/lib/"
+        identity=${EXPANDED_CODE_SIGN_IDENTITY:--}
+        for library in "$artifacts/macos/tcl/"*.dylib; do
+            name=$(basename "$library")
+            cp -f "$library" "$frameworks/$name"
+            /usr/bin/codesign --force --sign "$identity" --timestamp=none "$frameworks/$name"
+        done
+        extensions="$resources/python/lib/python3.15/lib-dynload"
+        while IFS= read -r -d '' path; do
+            name=$(basename "$path")
+            mv -f "$path" "$frameworks/$name"
+            ln -s "../../../../../Frameworks/$name" "$path"
+            /usr/bin/codesign --force --sign "$identity" --timestamp=none "$frameworks/$name"
+        done < <(find "$extensions" -name '*.so' -type f -print0)
+        ;;
+    *) echo "Unsupported Python platform: $PLATFORM_NAME" >&2; exit 1 ;;
+esac
+mkdir -p "$resources/python/compat"
+rsync -a --delete "$artifacts/compat/" "$resources/python/compat/"

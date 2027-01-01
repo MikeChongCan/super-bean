@@ -1,0 +1,2 @@
+option "display_precision" "USD:0.00"
+2000-01-01 price ABC 1234.56789 USD

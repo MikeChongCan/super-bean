@@ -1,0 +1,5 @@
+option "long_string_maxlines" "1"
+option "allow_pipe_separator" "TRUE"
+2000-01-01 * "a" | "b
+c
+d"

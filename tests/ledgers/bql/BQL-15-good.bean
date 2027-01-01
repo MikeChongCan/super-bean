@@ -1,0 +1,15 @@
+2000-01-01 open Assets:A
+2000-01-01 open Equity:B
+2000-01-02 * "t"
+  Assets:A  1 USD
+  Equity:B
+2000-01-03 query "q0" "select 9223372036854775808 as literal, -9223372036854775808 as min_i64, -9223372036854775809 as negative, int('99_999_999_999_999_999_999') as int_str, int(-99999999999999999999.9) as int_dec, decimal(9223372036854775808) as decimal_int, int(decimal('1e100')) as int_exponent limit 1"
+2000-01-03 query "q1" "select 9223372036854775807+1 as overflow_add, 9223372036854775808-1 as narrow_subtract, 12345678901234567890*12345678901234567890 as product, 9223372036854775808/3 as quotient, -45 % 9223372036854775808 as positive_remainder, 45 % -9223372036854775808 as negative_remainder, 1.0 + 9223372036854775809 as mixed, safediv(1.0,9223372036854775809) as safe_quotient, 9223372036854775809/0 as zero_division limit 1"
+2000-01-03 query "q2" "select 9223372036854775808 = 9223372036854775808.0 as equal, 9223372036854775808 < 9223372036854775809.0 as smaller, 9223372036854775808 in (9223372036854775808.0,1) as member, 9223372036854775808 between 9223372036854775807 and 9223372036854775809 as in_range, int(decimal('1e100')) = decimal('1e100') as exponent_equal, bool(9223372036854775808) as truth, str(9223372036854775808) as digits, repr(9223372036854775808) as repr_int limit 1"
+2000-01-03 query "q3" "select round(92233720368547758085,-1) as ties_down, round(92233720368547758095,-1) as ties_up, round(-92233720368547758095,-1) as negative_tie, round(92233720368547758085,9223372036854775809) as many_places, round(1,-100000) as zeroed limit 1"
+2000-01-03 query "q4" "select sum(9223372036854775807) as sum_small, sum(9223372036854775808) as sum_big, min(9223372036854775808 + int(number)) as min_sorted, max(9223372036854775808 + int(number)) as max_sorted"
+2000-01-03 query "q5" "select distinct 9223372036854775808 as digest"
+2000-01-03 query "q6" "select 9223372036854775808+int(number) as n order by n"
+2000-01-03 query "q7" "select substr('abcd',-9223372036854775809,9223372036854775809) as bounded, maxwidth('abcd',9223372036854775809) as width, root('Assets:X',9223372036854775809) as account_root limit 1"
+2000-01-03 query "q8" "select 100000000000000000000+int(number) as n order by n"
+2000-01-03 query "q9" "select int(decimal('1e4200')) = decimal('1e4200') as exact, int(decimal('-1e4200')) < decimal('-9e4199') as less, int(decimal('1e4200')) in (1.0,2) as member limit 1"

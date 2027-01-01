@@ -1,0 +1,4 @@
+option "insert_pythonpath" "TRUE"
+plugin "py2mutation" "fail"
+
+2000-01-01 open Assets:A

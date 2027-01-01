@@ -1,0 +1,15 @@
+[workspace]
+
+[package]
+name = "spike"
+version = "0.1.1"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["rlib", "staticlib"]
+
+[dependencies]
+pyo3 = "=0.30.1"
+libc = "0.2"

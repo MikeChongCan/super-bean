@@ -1,0 +1,138 @@
+# pytest node id # reason
+beancount/parser/booking_full_test.py::TestBasicBooking::test_augment__at_cost__different_cost # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBasicBooking::test_augment__at_cost__different_date # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBasicBooking::test_augment__at_cost__same_date # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBook::test_augment__at_cost__different_cost # Direct call to the baseline book_reductions booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestBook::test_augment__at_cost__different_currency # Direct call to the baseline book_reductions booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestBook::test_augment__at_cost__different_label # Direct call to the baseline book_reductions booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestBook::test_reduce__any_spec # Direct call to the baseline book_reductions booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestBook::test_reduce__no_cost # Direct call to the baseline book_reductions booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestBook::test_reduce__same_cost # Direct call to the baseline book_reductions booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestBook::test_reduce__same_cost__per # Direct call to the baseline book_reductions booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestBook::test_reduce__same_cost__total # Direct call to the baseline book_reductions booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestBook::test_reduce__same_currency # Direct call to the baseline book_reductions booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestBook::test_reduce__same_date # Direct call to the baseline book_reductions booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestBook::test_reduce__same_label # Direct call to the baseline book_reductions booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestBookAmbiguous::test_ambiguous__NONE__matching_existing1 # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAmbiguous::test_ambiguous__NONE__matching_existing2 # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAmbiguous::test_ambiguous__NONE__notmatching_mixed1 # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAmbiguous::test_ambiguous__NONE__notmatching_mixed2 # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAmbiguous::test_ambiguous__NONE__notmatching_nonmixed1 # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAmbiguous::test_ambiguous__NONE__notmatching_nonmixed2 # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAmbiguous::test_ambiguous__STRICT_1 # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAmbiguous::test_ambiguous__STRICT_2 # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAmbiguous::test_ambiguous__STRICT__mixed # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAmbiguousFIFO::test_ambiguous__FIFO__no_match_against_any_lots # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAmbiguousFIFO::test_ambiguous__FIFO__test_complete_match_against_first_three_lots # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAmbiguousFIFO::test_ambiguous__FIFO__test_complete_match_against_first_two_lots # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAmbiguousFIFO::test_ambiguous__FIFO__test_match_against_complete_first_lot # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAmbiguousFIFO::test_ambiguous__FIFO__test_match_against_partial_first_lot # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAmbiguousFIFO::test_ambiguous__FIFO__test_matching_more_than_is_available # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAmbiguousFIFO::test_ambiguous__FIFO__test_partial_match_against_first_three_lots # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAmbiguousFIFO::test_ambiguous__FIFO__test_partial_match_against_first_two_lots # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAmbiguousLIFO::test_ambiguous__LIFO__no_match_against_any_lots # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAmbiguousLIFO::test_ambiguous__LIFO__test_complete_match_against_first_three_lots # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAmbiguousLIFO::test_ambiguous__LIFO__test_complete_match_against_first_two_lots # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAmbiguousLIFO::test_ambiguous__LIFO__test_match_against_complete_first_lot # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAmbiguousLIFO::test_ambiguous__LIFO__test_match_against_partial_first_lot # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAmbiguousLIFO::test_ambiguous__LIFO__test_matching_more_than_is_available # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAmbiguousLIFO::test_ambiguous__LIFO__test_partial_match_against_first_three_lots # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAmbiguousLIFO::test_ambiguous__LIFO__test_partial_match_against_first_two_lots # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAugmentations::test_augment__from_empty__at_cost__neg # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAugmentations::test_augment__from_empty__at_cost__pos # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAugmentations::test_augment__from_empty__incomplete_cost__empty # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAugmentations::test_augment__from_empty__incomplete_cost__with_currency # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAugmentations::test_augment__from_empty__no_cost__neg # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookAugmentations::test_augment__from_empty__no_cost__pos # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookReductions::test_reduce__ambiguous__none # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookReductions::test_reduce__ambiguous__none__from_mixed # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookReductions::test_reduce__ambiguous__strict # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookReductions::test_reduce__missing_units_number # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookReductions::test_reduce__multiple_reductions # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookReductions::test_reduce__multiple_reductions__competing__with_error # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookReductions::test_reduce__multiple_reductions__no_error_because_total # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookReductions::test_reduce__multiple_reductions__overflowing__with_error # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookReductions::test_reduce__multiple_reductions_hifo # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookReductions::test_reduce__no_cost # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookReductions::test_reduce__no_match # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookReductions::test_reduce__other_currency # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookReductions::test_reduce__reduction_with_same_currency_not_at_cost # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookReductions::test_reduce__sign_change_simple # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookReductions::test_reduce__unambiguous # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookReductionsSelf::test_reduce__augment_and_reduce_with_empty_balance # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestBookReductionsSelf::test_reduce__augment_and_reduce_with_empty_balance__matching_neg # Upstream skips this private reduction-stage variant. Pytest also deselects it by prefix when it deselects the parent test.
+beancount/parser/booking_full_test.py::TestBookReductionsSelf::test_reduce__augment_and_reduce_with_empty_balance__matching_pos # Upstream skips this private reduction-stage variant. Pytest also deselects it by prefix when it deselects the parent test.
+beancount/parser/booking_full_test.py::TestCategorizeCurrencyGroup::test_categorize__against_mixed # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestCategorizeCurrencyGroup::test_categorize__multiple_auto_postings # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestCategorizeCurrencyGroup::test_categorize__redundant_auto_postings # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestCategorizeCurrencyGroup::test_categorize__two_unknown_postings # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestCategorizeCurrencyGroup::test_categorize__units__ambiguous # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestCategorizeCurrencyGroup::test_categorize__units__unambiguous # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestCategorizeCurrencyGroup::test_categorize__units_cost__ambiguous # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestCategorizeCurrencyGroup::test_categorize__units_cost__unambiguous # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestCategorizeCurrencyGroup::test_categorize__units_cost_price__ambiguous # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestCategorizeCurrencyGroup::test_categorize__units_cost_price__unambiguous # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestCategorizeCurrencyGroup::test_categorize__units_price__ambiguous # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestCategorizeCurrencyGroup::test_categorize__units_price__unambiguous # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestHasSelfReductions::test_has_self_reductions__augmenting_without_cost # Direct call to the baseline has_self_reduction booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestHasSelfReductions::test_has_self_reductions__booking_method_allowed # Direct call to the baseline has_self_reduction booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestHasSelfReductions::test_has_self_reductions__different_account # Direct call to the baseline has_self_reduction booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestHasSelfReductions::test_has_self_reductions__different_currency # Direct call to the baseline has_self_reduction booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestHasSelfReductions::test_has_self_reductions__inverted_signs # Direct call to the baseline has_self_reduction booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestHasSelfReductions::test_has_self_reductions__multiple # Direct call to the baseline has_self_reduction booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestHasSelfReductions::test_has_self_reductions__reducing_without_cost # Direct call to the baseline has_self_reduction booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestHasSelfReductions::test_has_self_reductions__simple # Direct call to the baseline has_self_reduction booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestInterpolateCurrencyGroup::test_auto_posting__quantize_with_tolerances # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestInterpolateCurrencyGroup::test_auto_posting__superfluous_needed_one_side # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestInterpolateCurrencyGroup::test_auto_posting__superfluous_unneeded # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestInterpolateCurrencyGroup::test_auto_posting__superfluous_unused # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestInterpolateCurrencyGroup::test_complete # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestInterpolateCurrencyGroup::test_incomplete_cost_both # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestInterpolateCurrencyGroup::test_incomplete_cost_per # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestInterpolateCurrencyGroup::test_incomplete_cost_total # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestInterpolateCurrencyGroup::test_incomplete_impossible_miss_same_posting # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestInterpolateCurrencyGroup::test_incomplete_impossible_twomiss_diff_cost_and_units # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestInterpolateCurrencyGroup::test_incomplete_impossible_twomiss_diff_units # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestInterpolateCurrencyGroup::test_incomplete_price # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestInterpolateCurrencyGroup::test_incomplete_underdefined # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestInterpolateCurrencyGroup::test_incomplete_underdefined2 # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestInterpolateCurrencyGroup::test_incomplete_units # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestInterpolateCurrencyGroup::test_multiple_groups # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestInterpolateCurrencyGroup::test_negative_units # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestReplaceCurrenciesInGroup::test_auto_posting # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestReplaceCurrenciesInGroup::test_missing # Direct call to the baseline categorize_by_currency booking stage. The compat API books whole lists of directives.
+beancount/parser/booking_full_test.py::TestStrictWithSize::test_strict_with_size_multiple # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_full_test.py::TestStrictWithSize::test_strict_with_size_single # Direct call to the baseline private _book function and its per-account inventory return.
+beancount/parser/booking_test.py::TestBookingValidation::test_mixed_lots_in_multiple_transactions_augmenting # Tests the baseline booking intermediate records and isolated inventory validation stage.
+beancount/parser/booking_test.py::TestBookingValidation::test_mixed_lots_in_multiple_transactions_reducing # Tests the baseline booking intermediate records and isolated inventory validation stage.
+beancount/parser/booking_test.py::TestBookingValidation::test_mixed_lots_in_single_transaction # Tests the baseline booking intermediate records and isolated inventory validation stage.
+beancount/parser/booking_test.py::TestBookingValidation::test_simple_negative_lots # Tests the baseline booking intermediate records and isolated inventory validation stage.
+beancount/parser/booking_test.py::TestBookingValidation::test_validate_inventory_booking # Tests the baseline booking intermediate records and isolated inventory validation stage.
+beancount/parser/booking_test.py::TestBookingValidation::test_validate_inventory_booking__same_day # Tests the baseline booking intermediate records and isolated inventory validation stage.
+beancount/parser/grammar_test.py::TestLexerAndParserErrors::test_grammar_exceptions__amount # Patches a callback internal to the baseline C grammar and checks its exception recovery.
+beancount/parser/grammar_test.py::TestLexerAndParserErrors::test_grammar_exceptions__balance # Patches a callback internal to the baseline C grammar and checks its exception recovery.
+beancount/parser/grammar_test.py::TestLexerAndParserErrors::test_grammar_exceptions__close # Patches a callback internal to the baseline C grammar and checks its exception recovery.
+beancount/parser/grammar_test.py::TestLexerAndParserErrors::test_grammar_exceptions__commodity # Patches a callback internal to the baseline C grammar and checks its exception recovery.
+beancount/parser/grammar_test.py::TestLexerAndParserErrors::test_grammar_exceptions__compound_amount # Patches a callback internal to the baseline C grammar and checks its exception recovery.
+beancount/parser/grammar_test.py::TestLexerAndParserErrors::test_grammar_exceptions__document # Patches a callback internal to the baseline C grammar and checks its exception recovery.
+beancount/parser/grammar_test.py::TestLexerAndParserErrors::test_grammar_exceptions__event # Patches a callback internal to the baseline C grammar and checks its exception recovery.
+beancount/parser/grammar_test.py::TestLexerAndParserErrors::test_grammar_exceptions__include # Patches a callback internal to the baseline C grammar and checks its exception recovery.
+beancount/parser/grammar_test.py::TestLexerAndParserErrors::test_grammar_exceptions__key_value # Patches a callback internal to the baseline C grammar and checks its exception recovery.
+beancount/parser/grammar_test.py::TestLexerAndParserErrors::test_grammar_exceptions__lot_cost_date # Patches a callback internal to the baseline C grammar and checks its exception recovery.
+beancount/parser/grammar_test.py::TestLexerAndParserErrors::test_grammar_exceptions__note # Patches a callback internal to the baseline C grammar and checks its exception recovery.
+beancount/parser/grammar_test.py::TestLexerAndParserErrors::test_grammar_exceptions__open # Patches a callback internal to the baseline C grammar and checks its exception recovery.
+beancount/parser/grammar_test.py::TestLexerAndParserErrors::test_grammar_exceptions__option # Patches a callback internal to the baseline C grammar and checks its exception recovery.
+beancount/parser/grammar_test.py::TestLexerAndParserErrors::test_grammar_exceptions__pad # Patches a callback internal to the baseline C grammar and checks its exception recovery.
+beancount/parser/grammar_test.py::TestLexerAndParserErrors::test_grammar_exceptions__plugin # Patches a callback internal to the baseline C grammar and checks its exception recovery.
+beancount/parser/grammar_test.py::TestLexerAndParserErrors::test_grammar_exceptions__poptag # Patches a callback internal to the baseline C grammar and checks its exception recovery.
+beancount/parser/grammar_test.py::TestLexerAndParserErrors::test_grammar_exceptions__posting # Patches a callback internal to the baseline C grammar and checks its exception recovery.
+beancount/parser/grammar_test.py::TestLexerAndParserErrors::test_grammar_exceptions__price # Patches a callback internal to the baseline C grammar and checks its exception recovery.
+beancount/parser/grammar_test.py::TestLexerAndParserErrors::test_grammar_exceptions__pushtag # Patches a callback internal to the baseline C grammar and checks its exception recovery.
+beancount/parser/grammar_test.py::TestLexerAndParserErrors::test_grammar_exceptions__tag_link_LINK # Patches a callback internal to the baseline C grammar and checks its exception recovery.
+beancount/parser/grammar_test.py::TestLexerAndParserErrors::test_grammar_exceptions__tag_link_TAG # Patches a callback internal to the baseline C grammar and checks its exception recovery.
+beancount/parser/grammar_test.py::TestLexerAndParserErrors::test_grammar_exceptions__tag_link_new # Patches a callback internal to the baseline C grammar and checks its exception recovery.
+beancount/parser/grammar_test.py::TestLexerAndParserErrors::test_grammar_exceptions__transaction # Patches a callback internal to the baseline C grammar and checks its exception recovery.
+beancount/parser/parser_test.py::TestReferenceCounting::test_parser_lex # Asserts the reference ownership of the baseline C extension, which the Rust bridge does not expose.
+beancount/parser/parser_test.py::TestReferenceCounting::test_parser_lex_filename # Asserts the reference ownership of the baseline C extension, which the Rust bridge does not expose.
+beancount/parser/parser_test.py::TestReferenceCounting::test_parser_lex_multi # Private C-ABI ownership test. Passes when run without deselection. Pytest also deselects it by prefix when it deselects test_parser_lex.
+beancount/parser/parser_test.py::TestReferenceCounting::test_parser_parse # Asserts the reference ownership of the baseline C extension, which the Rust bridge does not expose.

@@ -1,0 +1,14 @@
+include: project.yml
+name: BeancoreSampleQA
+targets:
+  BeancoreSample:
+    sources:
+      - path: TestResources/Fixtures
+        type: folder
+    settings:
+      base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: '$(inherited) BEANCORE_FIXTURES'
+    postBuildScripts:
+      - name: Install fixture extension
+        script: '"$PROJECT_DIR/../Scripts/install-fixture-extension"'
+        basedOnDependencyAnalysis: false

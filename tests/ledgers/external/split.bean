@@ -1,0 +1,7 @@
+plugin "beancount_interpolate.split"
+2000-01-01 open Assets:A
+2000-01-01 open Equity:B
+2000-01-02 * "t"
+  split: "Month"
+  Assets:A  1 USD
+  Equity:B

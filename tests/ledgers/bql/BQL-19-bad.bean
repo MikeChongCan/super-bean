@@ -1,0 +1,3 @@
+2020-01-01 custom "budget"
+2020-01-02 query "entry" "select str(entry) from #entries"
+2020-01-02 query "print" "print where str(entry) ~ 'values=None'"

@@ -1,0 +1,8 @@
+plugin "beancount_interpolate.spread"
+2000-01-01 open Assets:Current:A
+2000-01-01 open Expenses:A
+2000-01-01 open Equity:B
+2000-01-02 * "t"
+  spread: "Month"
+  Expenses:A  31 USD
+  Equity:B

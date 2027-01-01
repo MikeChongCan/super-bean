@@ -1,0 +1,20 @@
+2020-01-01 open Assets:A
+  bank: "A"
+2020-01-01 open Income:B
+2020-01-01 commodity EUR
+  kind: "cash"
+2020-01-01 price EUR 1.20 USD
+2020-02-01 * "a" #tax
+  Assets:A  4.00 EUR
+  Income:B -4.00 EUR
+2020-02-02 * "Shop" "b"
+  Assets:A  3.0 USD
+  Income:B -3.0 USD
+2020-03-01 query "entry" "select entry in tags"
+2020-03-01 query "meta" "select min(meta)"
+2020-03-01 query "order" "select entry order by 1"
+2020-03-01 query "interval" "select max(interval('1 month'))"
+2020-03-01 query "set" "select accounts is null"
+2020-03-01 query "attr" "select accounts.foo"
+2020-03-01 query "key" "select accounts['k']"
+2020-03-01 query "overwrite" "select upper(a) from (select account as a,number as a)"

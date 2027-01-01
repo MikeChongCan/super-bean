@@ -1,0 +1,8 @@
+plugin "beancount_interpolate.depreciate"
+2000-01-01 open Expenses:Depreciation:A
+2000-01-01 open Assets:Fixed:A
+2000-01-01 open Equity:B
+2000-01-02 * "t"
+  Assets:Fixed:A  31 USD
+    depr: "Month"
+  Equity:B

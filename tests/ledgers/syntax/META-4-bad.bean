@@ -1,0 +1,5 @@
+pushmeta key: "a"
+2000-01-01 *
+  key: "b"
+  key: "c"
+popmeta key:

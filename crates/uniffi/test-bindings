@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target/uniffi}" CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-6}"
+cargo build --locked --release -p beancore-uniffi --features bindgen
+out="$CARGO_TARGET_DIR/bindings"
+mkdir -p "$out"
+out="$(cd "$out" && pwd)"
+lib="$CARGO_TARGET_DIR/release/libbeancore_uniffi.dylib"
+"$CARGO_TARGET_DIR/release/bindgen" generate "$lib" -n -o "$out" -l python -l swift -l kotlin
+cp "$lib" "$out/"
+tests=crates/uniffi/tests
+tools=target/tools
+mkdir -p "$tools"
+fetch() {
+    local file="$tools/$1"
+    if [[ ! -f "$file" ]]; then
+        curl --retry 3 -fsSL "$2" -o "$file.part"
+        mv "$file.part" "$file"
+    fi
+    echo "$3  $file" | shasum -a 256 -c -
+}
+kotlin_test() {
+    if [[ ! -x "${JAVA_HOME:-}/bin/java" && -x /opt/homebrew/opt/openjdk@21/bin/java ]]; then
+        export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+    fi
+    export PATH="${JAVA_HOME:-/usr}/bin:$PATH"
+    java -version
+    fetch kotlin.zip https://github.com/JetBrains/kotlin/releases/download/v2.2.21/kotlin-compiler-2.2.21.zip a623871f1cd9c938946948b70ef9170879f0758043885bbd30c32f024e511714
+    fetch jna.jar https://repo.maven.apache.org/maven2/net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar b3a9408e7c51e08ef0e3bfcc08f443f6ec0f6191ba8cd7c18d53d2b22e5bdbc0
+    unzip -qo "$tools/kotlin.zip" -d "$tools"
+    "$tools/kotlinc/bin/kotlinc" "$out"/uniffi/beancore_uniffi/*.kt "$tests/Check.kt" -cp "$tools/jna.jar" -include-runtime -d "$out/check.jar"
+    java -Djna.library.path="$out" -cp "$out/check.jar:$tools/jna.jar" CheckKt
+}
+swift_test() {
+    swiftc -O -Xcc "-fmodule-map-file=$out/beancore_uniffiFFI.modulemap" \
+        "$out/beancore_uniffi.swift" "$tests/main.swift" -L "$out" -lbeancore_uniffi \
+        -Xlinker -rpath -Xlinker "$out" -o "$out/check-swift"
+    DYLD_LIBRARY_PATH="$out" "$out/check-swift"
+    DYLD_LIBRARY_PATH="$out" "$out/check-swift" --benchmark
+}
+swift_test & swift_pid=$!
+kotlin_test & kotlin_pid=$!
+PYTHONPATH="$out" python3 "$tests/check.py" & python_pid=$!
+failed=0
+for pid in "$swift_pid" "$kotlin_pid" "$python_pid"; do
+    wait "$pid" || failed=1
+done
+exit "$failed"

@@ -1,0 +1,18 @@
+2020-01-01 open Assets:Fund
+2020-01-01 open Assets:Cash
+2020-01-02 * "normal"
+  Assets:Fund 1 XYZ @ 2 EUR
+  Assets:Cash -2 EUR
+2020-01-03 * "cost"
+  Assets:Fund 1 XYZ {2 USD}
+  Assets:Cash -2 USD
+2020-01-04 * "label"
+  Assets:Fund 1 XYZ {2 USD, 2020-01-03, "a"}
+  Assets:Cash -2 USD
+2020-01-06 query "lot" "select max(position) where account='Assets:Fund'"
+2020-01-06 query "label" "select max(position) where account='Assets:Fund' and cost_date is not null"
+2020-01-06 query "min" "select min(position.cost)"
+2020-01-06 query "max" "select max(position.cost)"
+2020-01-06 query "order" "select position.cost order by position.cost"
+2020-01-06 query "null-price" "select price order by price desc"
+2020-01-06 query "null-position" "select filter_currency(position,'USD') as p order by p"

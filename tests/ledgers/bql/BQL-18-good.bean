@@ -1,0 +1,20 @@
+2020-01-01 open Assets:Fund
+2020-01-01 open Assets:Cash
+2020-01-02 * "first"
+  Assets:Fund 1 XYZ {2 USD, "a"}
+  Assets:Cash -2 USD
+2020-01-03 * "later"
+  Assets:Fund 1 XYZ {2 USD, "b"}
+  Assets:Cash -2 USD
+2020-01-04 * "label"
+  Assets:Fund 1 XYZ {2 USD, 2020-01-03, "c"}
+  Assets:Cash -2 USD
+2020-01-05 * "currency"
+  Assets:Fund 1 XYZ {2 EUR, "d"}
+  Assets:Cash -2 EUR
+2020-01-06 query "lot" "select min(position),max(position),first(position),last(position) where account='Assets:Fund'"
+2020-01-06 query "cost" "select min(position.cost),max(position.cost),first(position.cost),last(position.cost)"
+2020-01-06 query "units" "select min(position.units),max(position.units),first(position.units),last(position.units)"
+2020-01-06 query "inv" "select min(balance),max(balance),first(balance),last(balance)"
+2020-01-06 query "orders" "select position,position.cost,position.units order by position,position.cost,position.units"
+2020-01-06 query "balances" "select balance order by balance"

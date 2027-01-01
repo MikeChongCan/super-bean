@@ -1,0 +1,10 @@
+option "title" "Sample Ledger"
+option "operating_currency" "USD"
+plugin "sample_plugin"
+
+2026-01-01 open Assets:Cash USD
+2026-01-01 open Equity:Opening USD
+
+2026-01-02 * "Opening balance"
+  Assets:Cash       20.00 USD
+  Equity:Opening   -20.00 USD

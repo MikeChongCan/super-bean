@@ -1,0 +1,24 @@
+[package]
+name = "beancore-booking-fuzz"
+version = "0.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+arbitrary = "1"
+libfuzzer-sys = "0.4"
+beancore-booking = { path = ".." }
+beancore-types = { path = "../../types" }
+
+[[bin]]
+name = "book"
+path = "fuzz_targets/book.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]

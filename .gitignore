@@ -1,0 +1,10 @@
+/target/
+.DS_Store
+.venv/
+# real ledgers: never commit
+/private-ledgers/
+.scratch/
+__pycache__/
+
+/packages/web/node_modules/
+/packages/web/dist/

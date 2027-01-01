@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Test the working tree on our CI runner, without a commit on the current branch.
+# Use: scripts/ci-check <name>     (one name per agent; it becomes the branch wip/<name>)
+# Exit code: 0 = CI passed. On a failure it prints the log of the failed steps.
+set -euo pipefail
+name="${1:?use: scripts/ci-check <name>}"
+[[ "$name" =~ ^[a-z0-9-]+$ ]] || { echo "name: only a-z, 0-9 and -" >&2; exit 2; }
+cd "$(git rev-parse --show-toplevel)"
+
+# A temporary index keeps the real index and HEAD unchanged.
+index="$(mktemp)"
+trap 'rm -f "$index"' EXIT
+cp "$(git rev-parse --git-path index)" "$index"
+before="$(GIT_INDEX_FILE="$index" git write-tree)"
+GIT_INDEX_FILE="$index" git add -A
+tree="$(GIT_INDEX_FILE="$index" git write-tree)"
+# Check the exact tree we push. A separate working-tree scan can miss new files.
+git diff-tree -r --no-renames --diff-filter=A --name-only -z "$before" "$tree" |
+  while IFS= read -r -d '' path; do
+    case "$path" in
+      tests/ledgers/*|crates/python/tests/fixtures/*|crates/uniffi/tests/*) continue ;;
+    esac
+    case "$path" in
+      *.[Bb][Ee][Aa][Nn]|*.[Bb][Ee][Aa][Nn][Cc][Oo][Uu][Nn][Tt]|*.[Ll][Ee][Dd][Gg][Ee][Rr])
+        printf 'Refusing to push untracked ledger: %q\n' "$path" >&2
+        exit 1 ;;
+    esac
+  done
+sha="$(git commit-tree "$tree" -p HEAD -m "wip: $name")"
+git push -q --force origin "$sha:refs/heads/wip/$name"
+echo "pushed $sha to wip/$name"
+
+run=""
+for _ in $(seq 60); do
+  run="$(gh run list --commit "$sha" --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
+  [ -n "$run" ] && break
+  sleep 2
+done
+[ -n "$run" ] || { echo "CI did not start for $sha" >&2; exit 3; }
+if gh run watch "$run" --exit-status --interval 5 >/dev/null 2>&1; then
+  echo "CI passed: run $run"
+else
+  echo "CI FAILED: run $run"
+  gh run view "$run" --log-failed | cut -f3- | sed -E 's/^[0-9T:.-]+Z //' | tail -n "${CI_LOG_LINES:-200}"
+  exit 1
+fi

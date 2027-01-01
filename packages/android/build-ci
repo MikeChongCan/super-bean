@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+set -euo pipefail
+[[ $(uname) == Linux ]]
+: "${ANDROID_HOME:?need Android SDK 36}" "${ANDROID_NDK_HOME:?need the NDK}"
+cd "$(dirname "$0")/../.."
+root="$PWD"
+android="$root/packages/android"
+work="$android/build/native"
+release="$android/build/generated/release"
+qa="$android/build/generated/qa"
+artifacts="$android/build/artifacts"
+cache="${RUNNER_TOOL_CACHE:-$work/cache}/beancore-android"
+mkdir -p "$work" "$cache"
+rm -rf "$release" "$qa" "$artifacts"
+mkdir -p "$artifacts" "$release/core/libs" "$release/python/libs/arm64-v8a"
+export CARGO_TARGET_DIR="$work/rust" CARGO_BUILD_JOBS=6
+bin="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+cc="$bin/aarch64-linux-android24-clang"
+export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$cc"
+export CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$bin/x86_64-linux-android24-clang"
+export CARGO_TARGET_AARCH64_LINUX_ANDROID_RUSTFLAGS='-Clink-arg=-Wl,-z,max-page-size=16384'
+export CARGO_TARGET_X86_64_LINUX_ANDROID_RUSTFLAGS="$CARGO_TARGET_AARCH64_LINUX_ANDROID_RUSTFLAGS"
+export CC_aarch64_linux_android="$cc" CC_x86_64_linux_android="$CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER"
+rustup target add aarch64-linux-android x86_64-linux-android
+
+fetch() {
+    local file="$cache/$1"
+    if [[ ! -f "$file" ]]; then
+        curl --retry 3 -fsSL "$2" -o "$file.part"
+        mv "$file.part" "$file"
+    fi
+    echo "$3  $file" | sha256sum -c -
+}
+
+fetch python-android.tar.gz https://www.python.org/ftp/python/3.15.3/python-3.15.3-aarch64-linux-android.tar.gz d15c5fd798d5e159754a75ac7a20af3915a6204f2afa49fbc82b49eb367dbdeb
+fetch python-src.tar.xz https://www.python.org/ftp/python/3.15.3/Python-3.15.3.tar.xz 56662f9aa410e0477977b21dcda5f81884e5e0083c915e7259d2f4ccde4fb1a8
+fetch gradle.zip https://services.gradle.org/distributions/gradle-9.5.0-bin.zip 553c78f50dafcd54d65b9a444649057857469edf836431389695608536d6b746
+if [[ ! -x "$cache/gradle-9.5.0/bin/gradle" ]]; then
+    python3 -m zipfile -e "$cache/gradle.zip" "$cache"
+    chmod +x "$cache/gradle-9.5.0/bin/gradle"
+fi
+gradle="$cache/gradle-9.5.0/bin/gradle"
+
+rm -rf "$work/cpython"
+mkdir -p "$work/cpython"/{android,host,cross}
+python_work="$work/cpython"
+tar -xf "$cache/python-src.tar.xz" -C "$python_work"
+tar -xzf "$cache/python-android.tar.gz" -C "$python_work/android"
+src="$python_work/Python-3.15.3"
+prefix="$python_work/android/prefix"
+(
+    cd "$python_work/host"
+    "$src/configure" --without-ensurepip CFLAGS=-O0
+    make -j6 python
+)
+(
+    cd "$python_work/cross"
+    export PATH="$bin:$PATH" CC="$cc" AR=llvm-ar RANLIB=llvm-ranlib READELF=llvm-readelf
+    export CFLAGS="-D__BIONIC_NO_PAGE_SIZE_MACRO -I$prefix/include"
+    export LDFLAGS="-Wl,--no-rosegment,-z,max-page-size=16384,--no-undefined -lm -L$prefix/lib"
+    export PKG_CONFIG_LIBDIR="$prefix/lib/pkgconfig"
+    "$src/configure" --host=aarch64-linux-android --build=x86_64-pc-linux-gnu \
+        --with-build-python="$python_work/host/python" --enable-shared --without-static-libpython \
+        --without-ensurepip --without-system-libmpdec --with-computed-gotos --with-openssl="$prefix"
+    make -j6 Modules/_decimal.cpython-315-aarch64-linux-android.so
+    llvm-strip Modules/_decimal.*.so
+)
+python3 "$android/package-python.py" "$python_work/host/python" "$prefix/lib/python3.15" \
+    "$python_work"/cross/Modules/_decimal.*.so "$root/crates/python/compat" "$release/python/assets/beancore-python"
+
+mobile="$root/crates/uniffi/mobile"
+lib="$release/python/libs/arm64-v8a"
+cp "$prefix"/lib/{libpython3.15,lib*_python}.so "$lib/"
+
+build_worker() {
+    local destination="$1" features="$2"
+    local link_flags
+    link_flags="$(printf '%s\037%s\037%s' "$CARGO_TARGET_AARCH64_LINUX_ANDROID_RUSTFLAGS" \
+        "-Lnative=$prefix/lib" "-ldylib=python3.15")"
+    CARGO_ENCODED_RUSTFLAGS="$link_flags" PYO3_CONFIG_FILE="$mobile/mobile-config" \
+        cargo build --manifest-path "$mobile/Cargo.toml" --locked --release \
+        --features "$features" --target aarch64-linux-android
+    "$cc" -shared -O3 -Wl,-z,max-page-size=16384 -Wl,--no-undefined \
+        -o "$destination/libbeancore_python_android.so" \
+        "$android/python/native/worker.c" "$CARGO_TARGET_DIR/aarch64-linux-android/release/libbeancore_mobile.a" \
+        -L"$destination" -lpython3.15 -llog -landroid -ldl -lm
+    "$bin/llvm-strip" "$destination/libbeancore_python_android.so"
+}
+
+build_worker "$lib" python
+
+build_core() {
+    local dest="$1"
+    shift
+    local target abi args=("$@")
+    cargo build --locked --release "${args[@]}" --features bindgen
+    "$CARGO_TARGET_DIR/release/bindgen" generate \
+        "$CARGO_TARGET_DIR/release/libbeancore_uniffi.so" -n -o "$dest/kotlin" -l kotlin
+    for target in aarch64-linux-android x86_64-linux-android; do
+        if [[ $target == aarch64* ]]; then abi=arm64-v8a; else abi=x86_64; fi
+        cargo build --locked --release --lib "${args[@]}" --target "$target"
+        mkdir -p "$dest/core/libs/$abi"
+        cp "$CARGO_TARGET_DIR/$target/release/libbeancore_uniffi.so" "$dest/core/libs/$abi/"
+    done
+}
+
+build_core "$release" -p beancore-uniffi
+"$gradle" -p "$android" --no-daemon --max-workers=6 \
+    :core:publishReleasePublicationToMavenRepository :python:publishReleasePublicationToMavenRepository \
+    :core:testDebugUnitTest :python:testDebugUnitTest :sample:assembleRelease
+cp "$android/sample/build/outputs/apk/release/sample-release.apk" "$artifacts/beancore-sample.apk"
+cp -R "$android/build/maven" "$artifacts/maven"
+
+mkdir -p "$qa/qa/assets"
+cp -R "$release/python" "$qa/python"
+build_worker "$qa/python/libs/arm64-v8a" python,fixtures
+fixture_stage="$qa/qa/assets/staged"
+python_source="$work/xxhash"
+rm -rf "$python_source"
+"$root/crates/uniffi/fixtures/stage.sh" "$fixture_stage" --xxhash-source "$python_source"
+xxhash="$python_source/xxhash-4.1.0"
+"$cc" -shared -O3 -fPIC -Wl,-z,max-page-size=16384 -Wl,--no-undefined \
+    -I"$src/Include" -I"$python_work/cross" -I"$xxhash/deps/xxhash" \
+    "$xxhash/src/_xxhash.c" "$xxhash/deps/xxhash/xxhash.c" -L"$lib" -lpython3.15 \
+    -o "$fixture_stage/plugins/xxhash/_xxhash.so"
+python3 -m zipfile -c "$qa/qa/assets/beancore-fixtures.zip" "$fixture_stage"
+rm -rf "$fixture_stage"
+
+build_core "$qa" --manifest-path "$root/crates/uniffi/fixtures/Cargo.toml"
+"$gradle" -p "$android" --no-daemon --max-workers=6 -PbeancoreQa=true :sample:assembleDebug
+cp "$android/sample/build/outputs/apk/debug/sample-debug.apk" "$artifacts/beancore-qa.apk"
+python3 "$android/verify-packages.py" "$artifacts"
+zipalign="$(find "$ANDROID_HOME/build-tools" -name zipalign | sort -V | tail -1)"
+for apk in "$artifacts"/*.apk; do
+    "$zipalign" -c -P 16 4 "$apk"
+done
+find "$artifacts" -type f \( -name '*.aar' -o -name '*.apk' \) -exec wc -c '{}' +

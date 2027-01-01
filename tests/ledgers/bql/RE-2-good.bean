@@ -1,0 +1,3 @@
+2000-01-01 query "class" "select grep('[a-z--m]', 'm'), grep('(?x)[ ]', ' '), grep('(?x)[#]', '#') from #"
+2000-01-01 query "flags" "select grep('(?a:\w+)', 'café'), grep('(?a)(?u:\w+)', 'é'), grep('\€[0-9]+', '€10') from #"
+2000-01-01 query "advanced" "select grep('(?<=a)b', 'abc'), grep('a++a', 'aa'), subst('(?=a)|a','x','a'), grep('(a)\1', 'aa') from #"

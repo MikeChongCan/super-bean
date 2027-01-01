@@ -1,0 +1,5 @@
+-dontwarn java.awt.**
+-keep class com.sun.jna.** { *; }
+-keep class * implements com.sun.jna.Library { *; }
+-keep class * implements com.sun.jna.Callback { *; }
+-keepclassmembers class * extends com.sun.jna.Structure { public <fields>; }

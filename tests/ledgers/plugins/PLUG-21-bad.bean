@@ -1,0 +1,3 @@
+plugin "beancount.plugins.commodity_attr" "dict(kind=[missing])"
+2000-01-01 commodity USD
+  kind: "cash"

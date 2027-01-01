@@ -1,0 +1,23 @@
+[package]
+name = "beancore-query-fuzz"
+version = "0.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+beancore-query = { path = ".." }
+beancore-types = { path = "../../types" }
+libfuzzer-sys = "0.4"
+
+[[bin]]
+name = "query"
+path = "fuzz_targets/query.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]

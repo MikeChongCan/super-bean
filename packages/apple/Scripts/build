@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+set -euo pipefail
+apple=$(cd "$(dirname "$0")/.." && pwd)
+cd "$apple/../.."
+repo=$PWD
+export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-6}" CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$repo/target/mobile}"
+eval "$(scripts/python-env)"
+artifacts="$apple/Artifacts"
+mkdir -p "$artifacts"
+case "${1:-all}" in
+  all|core|fixtures) mode=${1:-all} ;;
+  *) echo 'Usage: Scripts/build [all|core|fixtures]' >&2; exit 2 ;;
+esac
+if [[ "$mode" == fixtures ]]; then
+    bindgen=(--manifest-path crates/uniffi/fixtures/Cargo.toml)
+else
+    bindgen=(-p beancore-uniffi)
+fi
+time cargo build --locked --release "${bindgen[@]}" --features bindgen
+bindings="$artifacts/bindings"
+mkdir -p "$bindings"
+"$CARGO_TARGET_DIR/release/bindgen" generate "$CARGO_TARGET_DIR/release/libbeancore_uniffi.dylib" -n -o "$bindings" -l swift
+
+package_variant() {
+    local name=$1 module=$2 library=$3
+    shift 3
+    local args=() arch assembly contents plist python_framework platform
+    for arch in aarch64-apple-ios aarch64-apple-ios-sim aarch64-apple-darwin; do
+        case "$arch" in
+            aarch64-apple-ios)
+                python_framework="$artifacts/ios/Python.xcframework/ios-arm64"
+                platform=iPhoneOS ;;
+            aarch64-apple-ios-sim)
+                python_framework="$artifacts/ios/Python.xcframework/ios-arm64_x86_64-simulator"
+                platform=iPhoneSimulator ;;
+            aarch64-apple-darwin)
+                python_framework="$artifacts/macos"
+                platform=MacOSX ;;
+        esac
+        if [[ "$name" == BeancoreWithPython ]]; then
+            time env "CARGO_ENCODED_RUSTFLAGS=-Lframework=$python_framework"$'\x1f''-lframework=Python' "$@" --target "$arch"
+        else
+            time "$@" --target "$arch"
+        fi
+
+        # Frameworks keep each product's headers and module map in its own namespace.
+        assembly="$artifacts/assembly/$arch/$module.framework"
+        rm -rf "$assembly"
+        if [[ "$platform" == MacOSX ]]; then
+            contents="$assembly/Versions/A"
+            mkdir -p "$contents/Resources"
+            ln -s A "$assembly/Versions/Current"
+            for component in Headers Modules Resources "$module"; do
+                ln -s "Versions/Current/$component" "$assembly/$component"
+            done
+            plist="$contents/Resources/Info.plist"
+        else
+            contents="$assembly"
+            plist="$contents/Info.plist"
+        fi
+        mkdir -p "$contents/Headers" "$contents/Modules"
+        cp "$bindings/beancore_uniffiFFI.h" "$contents/Headers/"
+        sed "s/^module beancore_uniffiFFI/framework module $module/" \
+            "$bindings/beancore_uniffiFFI.modulemap" > "$contents/Modules/module.modulemap"
+        if [[ "$name" == BeancoreWithPython ]]; then
+            cp crates/uniffi/mobile/mobile.h "$contents/Headers/"
+            sed -i '' '/header "beancore_uniffiFFI.h"/a\
+    header "mobile.h"
+' "$contents/Modules/module.modulemap"
+        fi
+        cat > "$plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>com.rockiestar.beancore.$module</string>
+<key>CFBundleExecutable</key><string>$module</string>
+<key>CFBundlePackageType</key><string>FMWK</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleSupportedPlatforms</key><array><string>$platform</string></array>
+</dict></plist>
+PLIST
+        cp "$CARGO_TARGET_DIR/$arch/release/$library" "$contents/$module"
+        args+=(-framework "$assembly")
+    done
+    rm -rf "$artifacts/$module.xcframework"
+    xcrun xcodebuild -create-xcframework "${args[@]}" -output "$artifacts/$module.xcframework"
+    mkdir -p "$apple/Sources/$name"
+    sed "s/beancore_uniffiFFI/$module/g" "$bindings/beancore_uniffi.swift" > "$apple/Sources/$name/Generated.swift"
+}
+
+package_variant Beancore BeancoreFFI libbeancore_uniffi.a     cargo build --locked --release "${bindgen[@]}" --lib
+if [[ "$mode" == core ]]; then exit 0; fi
+
+"$apple/Scripts/fetch-python"
+case "$mode" in
+    all) features=python,apple-core ;;
+    fixtures) features=python,fixtures ;;
+esac
+export PYO3_CONFIG_FILE="$repo/crates/uniffi/mobile/mobile-config"
+package_variant BeancoreWithPython BeancorePythonFFI libbeancore_mobile.a     cargo build --locked --release --manifest-path crates/uniffi/mobile/Cargo.toml --features "$features"
+cp "$apple/Sources/Beancore/LedgerFolder.swift" "$apple/Sources/BeancoreWithPython/"

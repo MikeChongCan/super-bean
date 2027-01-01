@@ -1,0 +1,7 @@
+2020-01-01 query "in" "select true and 1 = 2 in (true,false) from #"
+2020-01-01 query "null" "select true and 1 = 1 is null from #"
+2020-01-01 query "lt" "select true and 1 < 2 < 3 from #"
+2020-01-01 query "not" "select true or not 2 = abs(number) in null"
+2020-01-01 query "column" "select select_x from (select 1 as select_x from #)"
+2020-01-01 query "function" "select select_foo() from #"
+2020-01-01 query "scalar" "select (select 1 from #) from #"

@@ -1,0 +1,14 @@
+2000-01-01 open Assets:A
+2000-01-01 open Equity:B
+2000-01-02 * "t" #alpha
+  ratio: "2.50"
+  enabled: TRUE
+  Assets:A  1 USD
+  Equity:B
+2000-01-03 query "q0" "select not null as neg_null, true and null as pending, false and null as blocked, null or true as accepted, false or null as unknown, -true as neg_bool, 1 = 1.0 as mixed_equal, 'ell' in 'hello' as member, 2 not in (1,null) as absent, 1 between 1.0 and 2 as in_range limit 1"
+2000-01-03 query "q1" "select 5 % -3 as int_rem, -5.0 % 3 as dec_rem, 100 / 3 as quotient, 0.0 / 0 as undefined, round(12.50) as nearest_even, round(-0.5) as negative_zero, round(15,-1) as integer_tens, round(125.0,-1) as decimal_tens, safediv(1.0,0) as safe_zero, int(' -2_000 ') as parsed_int, decimal('1__00.50') as parsed_decimal, int(-10.7) as truncated limit 1"
+2000-01-03 query "q2" "select 'foo' ~ 'O' as matched, 'foo' !~ 'F' as excluded, grep('a(.)','zabc') as capture, grepn('a(.)','zabc',1) as capture_group, subst('a','Z','aba') as replaced, lower('ΟΣ') as lowered, upper('ß') as uppered, substr('abcde',2,-1) as sliced, splitcomp('one:two',':',-1) as component, maxwidth('a b c defg',8) as shortened, length(tags) as tag_count, findfirst('al',tags) as first_tag, findfirst('ph',tags) as inner_tag, joinstr(tags) as all_tags limit 1"
+2000-01-03 query "q3" "select date('2020-2-9') as short_month, date('Jan 9 2020') as invalid_date, parse_date('Feb 29, 2020') as flexible, parse_date('03/02/2020','%d/%m/%Y') as formatted, date(2020,1,31) + interval('1 month') as leap_month, date(2020,2,29) - interval('1 year') as previous_year, date + 2 as future_date, date_diff(date,date(2000,1,1)) as days_apart, date_part('dow',date) as weekday_index, date_part('day',date) as invalid_part, date_trunc('century',date) as century_start, date_bin('1 month',date(2020,4,30),date(2020,1,31)) as month_bin, date_bin('3 days',date(2020,1,1),date(2020,1,3)) as day_bin, interval('1 month 2 days') as invalid_interval, weekday(date) as weekday_name, quarter(date) as quarter_name, yearmonth(date) as month_start limit 1"
+2000-01-03 query "q4" "select 1 + entry_meta('ratio') as numeric_meta, entry_meta('enabled') = 'TRUE' as text_meta, int(entry_meta('enabled')) as int_meta, date_add(date,-1) as prev_date, date_bin('1 month',date(2020,3,29),date(2020,1,31)) as month_edge, length((1,2)) as list_length limit 1"
+2000-01-03 query "q5" "select date in entry as entry_date, 1 in weight as amount_number, 'USD' in weight as amount_currency, weight in position as position_units, null and false as null_left, str(true) as bool_str, repr(true) as bool_repr limit 1"
+2000-01-03 query "q6" "select parse_date('Fri Jan 2 20:03:55 2000') as clock_before_year, parse_date('20000102T0506') as compact_clock limit 1"

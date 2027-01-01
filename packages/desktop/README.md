@@ -1,0 +1,35 @@
+# Desktop Packages
+
+Build platform bundles with `packages/desktop/unix.sh` (macOS/Linux), `packages/desktop/windows.ps1` (Windows), and `packages/desktop/jar.sh` (Kotlin/JVM), or download workflow artifacts from the **Desktop** GitHub Actions workflow.
+
+Extract the archive into a new directory and keep the entire directory intact—no system Python installation or environment variables are required.
+
+| Platform | Archive | Check Command (from extracted directory) |
+| --- | --- | --- |
+| Apple Silicon macOS | `macos-arm64.tar.gz` | `./beancore check "ledger.bean"` |
+| Linux x86_64 | `linux-x86_64.tar.gz` | `./beancore check "ledger.bean"` |
+| Windows x64 | `windows-x86_64.zip` | `.\beancore.exe check "ledger.bean"` |
+
+Keep ledgers outside the installation directory and pass their full paths. Use `beancore format` to print formatted output or `beancore query "ledger.bean" "SELECT account"` to query accounts. Only run trusted Python plugins—they have the current user's filesystem permissions.
+
+License notices for `beancore` (`MIT OR Apache-2.0`), CPython (`PSF-2.0`), and all bundled crates are placed under `licenses/`.
+
+To upgrade, exit the program, extract into a new directory, verify your ledger, and remove the old directory. Uninstall by deleting the installation directory. The bundle version is recorded in `beancore.version`.
+
+## Language Bindings
+
+- **Python**: Inside a virtual environment, run `python -m pip install --force-reinstall <wheel>.whl`, then `import beancore_uniffi`. Uninstall with `python -m pip uninstall beancore-uniffi`.
+- **Kotlin/JVM**: Place `beancore.jar` in your project's `libs/` directory and add:
+  - `implementation(files("libs/beancore.jar"))`
+  - `implementation("net.java.dev.jna:jna:5.17.0")`
+  Targets Kotlin 2.2.21. Replace or delete the JAR and dependency to upgrade or uninstall.
+
+## Verification
+
+From the repository root using Python 3.15.3:
+
+```sh
+python packages/desktop/test.py <archive-path>
+```
+
+The smoke script extracts the archive into a temporary directory and checks CLI commands, Unicode paths, plugin execution, Ctrl-C cleanup, and timeouts (~30 s).

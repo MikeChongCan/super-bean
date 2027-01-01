@@ -1,0 +1,2 @@
+option "operating_currency" "USD"
+include "tree/a.inc"

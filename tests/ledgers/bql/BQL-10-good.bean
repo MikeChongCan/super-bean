@@ -1,0 +1,9 @@
+2000-01-01 open Assets:A
+2000-01-01 open Equity:B
+2000-01-02 * "t"
+  Assets:A  1.00 USD
+  Equity:B
+2000-01-03 query "operators" "select ( +001 ), - 01, 2 + /* c */ 3 * 4, 8 % 3, not 1 between 0 and 2, 'a' !~ 'b', 1 not in (2, null,), 2000-02-29 from #"
+2000-01-03 query "subqueries" "select n, 1 in (select 1 from #), 2 not in (select 1 from #) from (select number as n) where n > 0 order by (1), 1 desc limit 1"
+2000-01-03 query "postfix" "select position.units.number, meta['lineno'], 'a''b' order by 1; ignored"
+2000-01-03 query "special" "balances at units where account ~ 'Assets'"

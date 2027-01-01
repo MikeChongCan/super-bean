@@ -1,0 +1,6 @@
+2000-01-01 * "a"
+  Assets:A 1 USD @ 2 CAD
+  Equity:E
+2000-01-02 price USD 1 EUR
+1999-01-01 open Assets:A
+1999-01-01 open Equity:E

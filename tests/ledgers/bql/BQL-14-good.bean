@@ -1,0 +1,25 @@
+2020-01-01 open Assets:A
+  bank: "A"
+2020-01-01 open Income:B
+2020-01-01 commodity EUR
+  kind: "cash"
+2020-01-01 price EUR 1.20 USD
+2020-02-01 * "a" #tax
+  Assets:A  4.00 EUR
+  Income:B -4.00 EUR
+2020-02-02 * "Shop" "b"
+  Assets:A  3.0 USD
+  Income:B -3.0 USD
+2020-03-01 query "lazy" "select account,balance where empty(balance)"
+2020-03-01 query "once" "select account,balance,balance where not empty(balance)"
+2020-03-01 query "short" "select account,balance where number<0 and empty(balance)"
+2020-03-01 query "position" "select min(position),max(position),min(weight),max(weight)"
+2020-03-01 query "order" "select position order by 1"
+2020-03-01 query "date" "select entry.date,entry.meta['lineno'] order by 2"
+2020-03-01 query "one" "select min(meta) where number>3"
+2020-03-01 query "sort" "select account, number order by sum(number)"
+2020-03-01 query "hidden" "select account, number order by coalesce(sum(number),number)"
+2020-03-01 query "last" "select account, count(*) where number>0 group by 1 having count(*)>0 and account='Income:B'"
+2020-03-01 query "nested" "select account group by 1 having sum(count(*))=0"
+2020-03-01 query "overwrite" "select * from (select account as a,currency,number as a) where a>0"
+2020-03-01 query "having-last-row" "select account, count(*) where number>0 group by 1 having count(*)>0 and account='Assets:A'"

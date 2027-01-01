@@ -1,0 +1,15 @@
+2000-01-01 open Assets:A
+2000-01-01 open Equity:B
+2000-01-02 * "t"
+  Assets:A  1 USD
+  Equity:B
+2000-01-03 query "q0" "select 9223372036854775809 + 'x' limit 1"
+2000-01-03 query "q1" "select splitcomp('a:b',':',9223372036854775809) limit 1"
+2000-01-03 query "q2" "select grepn('(a)','a',9223372036854775809) limit 1"
+2000-01-03 query "q3" "select date(9223372036854775809,1,1) limit 1"
+2000-01-03 query "q4" "select date_add(date,9223372036854775809) limit 1"
+2000-01-03 query "q5" "select date + 9223372036854775809 limit 1"
+2000-01-03 query "q6" "select round(1.0,9223372036854775809) limit 1"
+2000-01-03 query "q7" "select 1 limit 9223372036854775809"
+2000-01-03 query "q8" "select account group by 9223372036854775809"
+2000-01-03 query "q9" "select date(2147483648,1,1) limit 1"

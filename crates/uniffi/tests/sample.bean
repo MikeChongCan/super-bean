@@ -1,0 +1,5 @@
+2025-01-01 open Assets:A
+2025-01-01 open Equity:B
+2025-01-02 * "東京 ☕" #test ^ref
+  Assets:A  12345678901234567890123456.00 USD
+  Equity:B

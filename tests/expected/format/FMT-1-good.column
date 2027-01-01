@@ -1,0 +1,11 @@
+option "render_commas" "TRUE"
+2025-01-01 open Assets:A USD
+2025-01-01 open Assets:Öl USD
+2025-01-01 open Equity:B USD
+2025-01-01 price EUR   12.50 USD
+2025-01-02 * "Test" #tag ^link
+  detail: "note"
+    Assets:A        1,000.00 USD ; keep this
+    Assets:Öl         -2.000 USD
+  ! Equity:B  -998.00 USD
+2025-01-03 balance Assets:A  1000.00 ~  0.01 USD

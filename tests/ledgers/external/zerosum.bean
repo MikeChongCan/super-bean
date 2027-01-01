@@ -1,0 +1,9 @@
+plugin "beancount_reds_plugins.zerosum.zerosum" "{'zerosum_accounts':{'Assets:A':('Assets:Matched',30)}}"
+2000-01-01 open Assets:A
+2000-01-01 open Equity:B
+2000-01-02 * "t"
+  Assets:A  1 USD
+  Equity:B
+2000-01-03 * "return"
+  Assets:A -1 USD
+  Equity:B

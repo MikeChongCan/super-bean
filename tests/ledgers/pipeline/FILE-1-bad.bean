@@ -1,0 +1,4 @@
+2000-01-01 open Assets:A
+2000-01-02 document Assets:A "."
+2000-01-03 document Assets:A "FILE-1-bad.bean"
+2000-01-04 document Assets:A "FILE-1"

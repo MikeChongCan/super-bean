@@ -1,0 +1,43 @@
+name: CI
+on:
+  push:
+    branches: [main, 'wip/**']
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install the pinned CPython
+        run: BEANCORE_PYTHON_CACHE="$RUNNER_TOOL_CACHE/beancore-python-3.15.3" scripts/python-env --github
+      # own toolchain folder: do not change the Rust setup of a shared machine
+      - name: Install Rust
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TOOL_CACHE/beancore-rust"
+          export RUSTUP_HOME="$root/rustup" CARGO_HOME="$root/cargo"
+          if [ ! -x "$CARGO_HOME/bin/rustup" ]; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
+              sh -s -- -y --no-modify-path --profile minimal --default-toolchain none
+          fi
+          "$CARGO_HOME/bin/rustup" toolchain install 1.95.0 --profile minimal -c rustfmt -c clippy
+          "$CARGO_HOME/bin/rustup" default 1.95.0
+          echo "RUSTUP_HOME=$RUSTUP_HOME" >> "$GITHUB_ENV"
+          echo "CARGO_HOME=$CARGO_HOME" >> "$GITHUB_ENV"
+          echo "$CARGO_HOME/bin" >> "$GITHUB_PATH"
+          # keep compiled dependencies between runs; start again when the folder is too large
+          target="$root/target"
+          mkdir -p "$target"
+          if [ "$(du -sm "$target" | cut -f1)" -gt 8000 ]; then rm -rf "$target"; fi
+          echo "CARGO_TARGET_DIR=$target" >> "$GITHUB_ENV"
+      - run: cargo --version && cargo fmt --version && cargo clippy --version
+      - run: cargo fmt --all --check
+      - run: python3 scripts/audit-licenses.py
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked

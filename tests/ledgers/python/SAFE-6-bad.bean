@@ -1,0 +1,8 @@
+option "insert_pythonpath" "TRUE"
+plugin "safe6nesting" "16"
+
+2000-01-01 open Assets:A
+2000-01-01 open Equity:E
+2000-01-02 * "Metadata"
+  Assets:A   1 USD
+  Equity:E  -1 USD

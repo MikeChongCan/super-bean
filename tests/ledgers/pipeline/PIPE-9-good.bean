@@ -1,0 +1,5 @@
+2000-01-01 * "t"
+  Assets:A 1 USD @ 2 CAD
+  Equity:E
+1999-01-01 open Assets:A
+1999-01-01 open Equity:E

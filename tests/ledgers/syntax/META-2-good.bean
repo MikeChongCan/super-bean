@@ -1,0 +1,3 @@
+pushmeta key: "hi"
+2000-01-01 open Assets:A
+popmeta key:

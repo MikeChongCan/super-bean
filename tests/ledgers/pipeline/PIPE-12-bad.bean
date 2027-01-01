@@ -1,0 +1,9 @@
+option "plugin_processing_mode" "raw"
+option "documents" "docs"
+plugin "beancount.ops.documents"
+plugin "beancount.ops.pad" "x"
+plugin "beancount.ops.balance"
+2000-01-01 open Assets:A
+2000-01-01 open Equity:E
+2000-01-02 pad Assets:A Equity:E
+2000-01-03 balance Assets:A 2 USD

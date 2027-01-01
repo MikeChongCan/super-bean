@@ -1,0 +1,4 @@
+plugin "beancount.plugins.auto_accounts"
+2000-01-02 * "t"
+  Assets:A  1 USD
+  Equity:B

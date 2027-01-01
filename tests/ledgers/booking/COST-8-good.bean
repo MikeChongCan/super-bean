@@ -1,0 +1,9 @@
+2000-01-01 open Assets:A
+2000-01-01 open Assets:B
+2000-01-01 open Assets:C
+2001-01-01 * ""
+  Assets:A ABC {3 # 1 USD}
+  Assets:B -10.00 USD
+2001-01-02 * ""
+  Assets:A 2 DEF {1 # USD}
+  Assets:B -4 USD

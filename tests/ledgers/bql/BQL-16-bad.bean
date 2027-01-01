@@ -1,0 +1,7 @@
+2000-01-01 query "second" "select grep('a**','aa') from #"
+2000-01-01 query "third" "select grep('a+*','aa') from #"
+2000-01-01 query "flag" "select grep('a(?i)b','ab') from #"
+2000-01-01 query "name" "select grep('(?<n>a)','a') from #"
+2000-01-01 query "greedy" "select grep('(?U)a','a') from #"
+2000-01-01 query "unicode" "select grep('\p{L}', 'a') from #"
+2000-01-01 query "end" "select grep('\z', 'a') from #"

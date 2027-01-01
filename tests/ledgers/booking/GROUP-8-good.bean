@@ -1,0 +1,14 @@
+2000-01-01 open Assets:A
+2000-01-01 open Equity:B
+2000-01-01 open Assets:C
+2000-01-02 * "lot"
+  Assets:A 2 ABC {2 USD}
+  Equity:B
+2000-01-03 * "price"
+  Assets:A 1 DEF @ 2
+  Equity:B
+2000-01-04 * "order"
+  Assets:A -1 ABC {}
+  Equity:B 1 EUR
+  Equity:B 2 USD
+  Assets:C -1 EUR

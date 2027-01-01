@@ -1,0 +1,14 @@
+2020-01-01 open Assets:Cash
+2020-01-01 open Equity:Open
+2020-01-02 * "first"
+  marker: "visible"
+  Assets:Cash 1 USD
+  Equity:Open -1 USD
+2020-01-03 * "last"
+  Assets:Cash 2 USD
+  Equity:Open -2 USD
+2020-01-04 query "meta" "select first(meta),last(meta) from #transactions"
+2020-01-04 query "attribute" "select first(entry.meta),last(entry.meta),first(meta),last(meta)"
+2020-01-04 query "having" "select date from #transactions group by date having coalesce(meta,first(meta)) is not null"
+2020-01-04 query "single" "select min(meta),max(meta) from #transactions where narration='first'"
+2020-01-04 query "same" "select min(entry),max(entry) where narration='first'"

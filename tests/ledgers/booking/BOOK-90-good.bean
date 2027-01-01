@@ -1,0 +1,44 @@
+option "infer_tolerance_from_cost" "TRUE"
+2000-01-01 open Assets:Cash
+2000-01-01 open Assets:Cost
+2000-01-01 open Assets:Pad
+2000-01-01 open Equity:Cash
+2000-01-01 open Assets:Stock "STRICT"
+2000-01-02 * "Generated"
+  Assets:Stock 4 ABC {3 EUR, "lot0"}
+  Equity:Cash
+2000-01-03 * "Generated"
+  Assets:Stock 2 ABC {5 EUR, "lot1"}
+  Equity:Cash
+2000-01-04 * "Generated"
+  Assets:Stock 6 ABC {3 EUR, "lot2"}
+  Equity:Cash
+2000-01-05 * "Generated"
+  Assets:Stock -3 ABC {"lot0"}
+  Equity:Cash
+2000-01-06 * "Generated"
+  Assets:Cash 4
+  Equity:Cash -4 EUR
+2000-01-07 * "Generated"
+  Assets:Cash 6 EUR
+  Assets:Cash 0 EUR
+  Assets:Cash 0 EUR
+  Assets:Cash 0 EUR
+  Equity:Cash EUR
+2000-01-08 * "Generated"
+  Assets:Cash 1.00 EUR
+  Equity:Cash -1.004 EUR
+2000-01-09 price CHF 8 EUR
+2000-01-10 pad Assets:Pad Equity:Cash
+2000-01-11 balance Assets:Pad 1 EUR
+2000-01-12 close Assets:Pad
+2000-01-13 * "Generated"
+  Assets:Cash 6 CHF @ 3
+  Equity:Cash -18 EUR
+2000-01-14 * "Generated"
+  Assets:Cost 6 NEW {3}
+  Equity:Cash -18 EUR
+2000-01-15 * "Generated"
+  Assets:Cost 6 SELF {3 EUR}
+  Assets:Cost -1 SELF {3 EUR}
+  Equity:Cash

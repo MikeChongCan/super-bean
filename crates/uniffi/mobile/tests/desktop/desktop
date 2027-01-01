@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+./fetch mac
+source env-mac
+cargo test --release --locked
+cargo build --release --locked --bin spike
+cp "$CARGO_TARGET_DIR/release/spike" .cache/mac/
+unset DYLD_LIBRARY_PATH LIBRARY_PATH SPIKE_HOME PYO3_PYTHON
+rm -rf ".cache/moved runtime"
+mv .cache/mac ".cache/moved runtime"
+cd ".cache/moved runtime"
+uptime
+./spike
+find python/lib -type f \( -name '*.so' -o -name '*.dylib' \) -exec codesign --force --sign - --options runtime {} +
+codesign --force --sign - --options runtime --entitlements ../../adhoc.plist spike
+codesign --verify --strict spike
+codesign -dv spike 2>&1 | grep "adhoc,runtime"
+uptime
+./spike
+uptime

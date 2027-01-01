@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+apk="$(realpath "${1:?use: device-test QA.apk [log-file]}")"
+log="${2:-android-qa.log}"
+mkdir -p "$(dirname "$log")"
+app=com.rockiestar.beancore.sample.qa
+if command -v aapt2 >/dev/null; then
+    aapt2="$(command -v aapt2)"
+else
+    sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}}"
+    aapt2="$(find "$sdk/build-tools" -name aapt2 | sort -V | tail -1)"
+fi
+actual="$("$aapt2" dump badging "$apk" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
+[[ $actual == "$app" ]] || { echo "Expected QA APK $app, found $actual" >&2; exit 1; }
+serial="$(adb get-serialno)"
+device() { adb -s "$serial" "$@"; }
+[[ $serial != emulator-* && $(device shell getprop ro.kernel.qemu | tr -d '\r') != 1 ]]
+device shell getprop ro.product.model
+device shell getprop ro.product.cpu.abilist
+device shell getconf PAGESIZE
+[[ -z "$(device shell pm path "$app" | tr -d '\r')" ]]
+device install "$apk"
+trap 'device uninstall "$app"' EXIT
+token="run-$$-$(date +%s)"
+since="$(device shell date +%s.%3N | tr -d '\r')"
+device shell am start -W -n "$app/com.rockiestar.beancore.sample.DeviceCheckActivity" --es run "$token"
+for ((i=0; i<600; i++)); do
+    device logcat -d -T "$since" -s BeanAndroid:I AndroidRuntime:E > "$log"
+    if grep -q "$token " "$log"; then
+        cat "$log"
+        if device shell run-as "$app" test -f files/fixtures-report.json; then
+            device exec-out run-as "$app" cat files/fixtures-report.json > "${log%.log}-fixtures.json"
+        fi
+        grep -q "$token PASS" "$log"
+        exit
+    fi
+    sleep 1
+done
+cat "$log"
+echo 'Timed out waiting for Android QA' >&2
+exit 1

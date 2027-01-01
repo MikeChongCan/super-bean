@@ -1,0 +1,4 @@
+2000-01-01 open Assets:A
+plugin "reverse"
+plugin "probe"
+2000-01-01 open Equity:B

@@ -1,0 +1,9 @@
+2020-01-01 open Assets:Shares XYZ "FIFO"
+2020-01-01 open Assets:Cash
+2020-01-02 * "Hold shares with both signs"
+  Assets:Shares 7 XYZ {9 USD}
+  Assets:Shares -4 XYZ {16 USD}
+  Assets:Cash 1 USD
+2020-01-03 * "Match a cost with insufficient opposite units"
+  Assets:Shares 2 XYZ {9 USD}
+  Assets:Cash -18 USD

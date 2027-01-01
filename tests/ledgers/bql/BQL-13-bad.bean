@@ -1,0 +1,22 @@
+2020-01-01 open Assets:A
+  bank: "A"
+2020-01-01 open Income:B
+2020-01-01 commodity EUR
+  kind: "cash"
+2020-01-01 price EUR 1.20 USD
+2020-02-01 * "a" #tax
+  Assets:A  4.00 EUR
+  Income:B -4.00 EUR
+2020-02-02 * "Shop" "b"
+  Assets:A  3.0 USD
+  Income:B -3.0 USD
+2020-03-01 query "nested" "select sum(sum(number))"
+2020-03-01 query "mixed" "select sum(number)+number"
+2020-03-01 query "where" "select account where count(*)>0"
+2020-03-01 query "group" "select account,sum(number) group by currency"
+2020-03-01 query "having" "select account,count(*) group by 1 having account='A'"
+2020-03-01 query "order" "select account order by 0"
+2020-03-01 query "pivot" "select account,currency,sum(number) group by 1,2 pivot by 1,1"
+2020-03-01 query "period" "select date from open on 2020-02-02 close on 2020-02-01"
+2020-03-01 query "alias" "select number as n where n>0"
+2020-03-01 query "coalesce" "select coalesce(1,2.0)"
